@@ -2428,6 +2428,84 @@ html[data-theme="light"] .insta-feed-section {
 }
 .insta-feed-link:hover { text-decoration: underline; }
 
+.insta-stories-wrap {
+  max-width: 900px;
+  margin: 0 auto 18px;
+}
+
+.insta-stories-grid {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: thin;
+}
+
+.insta-story,
+.insta-story-skeleton {
+  width: 78px;
+  height: 78px;
+  border-radius: 999px;
+  flex: 0 0 78px;
+}
+
+.insta-story {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  text-decoration: none;
+}
+
+.insta-story-ring {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  padding: 3px;
+  background: linear-gradient(45deg, #833AB4, #E1306C, #FCAF45);
+  display: block;
+}
+
+.insta-story-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 2px solid #0a0a0a;
+  display: block;
+}
+
+html[data-theme="light"] .insta-story-ring img {
+  border-color: #f7f4ec;
+}
+
+.insta-story-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(0,0,0,.68);
+  border: 1px solid rgba(255,255,255,.35);
+  color: #fff;
+  font-size: .65em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.insta-story-skeleton {
+  background: linear-gradient(90deg, #1e1e1e 25%, #2a2a2a 50%, #1e1e1e 75%);
+  background-size: 200% 100%;
+  animation: insta-shimmer 1.4s infinite;
+}
+
+html[data-theme="light"] .insta-story-skeleton {
+  background: linear-gradient(90deg, #e0ddd5 25%, #f0ede5 50%, #e0ddd5 75%);
+  background-size: 200% 100%;
+}
+
 .insta-feed-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -2438,6 +2516,12 @@ html[data-theme="light"] .insta-feed-section {
 
 @media (max-width: 600px) {
   .insta-feed-grid { grid-template-columns: repeat(2, 1fr); }
+  .insta-story,
+  .insta-story-skeleton {
+    width: 68px;
+    height: 68px;
+    flex-basis: 68px;
+  }
 }
 
 /* Skeleton loader */

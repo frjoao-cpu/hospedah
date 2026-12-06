@@ -1968,6 +1968,8 @@ function gerarPropostaPDF() {
 /* ── FEED DO INSTAGRAM ── */
 (function () {
   var grid = document.getElementById('insta-feed-grid');
+  var storiesWrap = document.getElementById('insta-stories-wrap');
+  var storiesGrid = document.getElementById('insta-stories-grid');
   if (!grid) return;
 
   /* URL da Edge Function — fallback silencioso se não configurada */
@@ -2012,11 +2014,35 @@ function gerarPropostaPDF() {
     }).join('');
   }
 
+  function renderStories(stories) {
+    if (!storiesWrap || !storiesGrid) return;
+    if (!stories || stories.length === 0) {
+      storiesWrap.style.display = 'none';
+      return;
+    }
+
+    storiesWrap.style.display = '';
+    storiesGrid.innerHTML = stories.map(function (s) {
+      var isVideo = s.media_type === 'VIDEO';
+      var imgSrc = isVideo ? (s.thumbnail_url || s.media_url) : s.media_url;
+      var storyLink = s.permalink || 'https://www.instagram.com/flaviorjoao';
+      var storyType = isVideo ? '<span class="insta-story-badge" aria-hidden="true">▶</span>' : '';
+      return '<a class="insta-story" href="' + escHtml(storyLink) + '" target="_blank" rel="noopener" aria-label="Ver story no Instagram">'
+        + '<span class="insta-story-ring"><img src="' + escHtml(imgSrc) + '" alt="Story do Instagram" loading="lazy"></span>'
+        + storyType
+        + '</a>';
+    }).join('');
+  }
+
   fetch(EDGE_URL)
     .then(function (res) { return res.json(); })
-    .then(function (data) { renderPosts(data.posts); })
+    .then(function (data) {
+      renderStories(data.stories || []);
+      renderPosts(data.posts);
+    })
     .catch(function () {
       /* Falha de rede — exibe estado vazio para o visitante poder acessar o perfil */
+      renderStories([]);
       renderPosts([]);
     });
 }());

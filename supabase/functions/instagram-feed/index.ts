@@ -26,8 +26,9 @@
 //   - Em caso de erro na API, retorna o cache desatualizado (graceful degradation)
 //
 // Parâmetros de query (GET):
-//   limit  → número de posts a retornar (padrão: 12, max: 24)
-//   force  → "1" para ignorar o cache e buscar direto da API
+//   limit         → número de posts a retornar (padrão: 12, max: 24)
+//   stories_limit → número de stories a retornar (padrão: 10, max: 24)
+//   force         → "1" para ignorar o cache e buscar direto da API
 // ============================================================
 
 import { serve }                from 'https://deno.land/std@0.224.0/http/server.ts';
@@ -37,6 +38,8 @@ import { getSupabaseSecretKey } from '../_shared/secret-key.ts';
 const CACHE_TTL_MINUTES   = 60;
 const DEFAULT_LIMIT       = 12;
 const MAX_LIMIT           = 24;
+const DEFAULT_STORIES_LIMIT = 10;
+const MAX_STORIES_LIMIT     = 24;
 // Renova o token quando restar menos de 7 dias para expirar
 const TOKEN_REFRESH_DAYS  = 7;
 
@@ -65,6 +68,39 @@ async function refreshToken(token: string): Promise<string | null> {
         return data.access_token ?? null;
     } catch {
         return null;
+    }
+
+    type StoryItem = {
+        id: string;
+        media_type: string;
+        media_url?: string;
+        thumbnail_url?: string;
+        permalink?: string;
+        timestamp: string;
+    };
+
+    async function fetchStories(accessToken: string, userId: string, limit: number): Promise<StoryItem[]> {
+        const profileUrl = Deno.env.get('INSTAGRAM_PROFILE_URL') ?? 'https://www.instagram.com/flaviorjoao';
+        const fields = 'id,media_type,media_url,thumbnail_url,permalink,timestamp';
+        const storiesUrl = `https://graph.instagram.com/${userId}/stories?fields=${encodeURIComponent(fields)}&limit=${limit}&access_token=${accessToken}`;
+
+        try {
+            const res = await fetch(storiesUrl);
+            const data = await res.json() as { data?: StoryItem[] };
+            if (!data.data || !Array.isArray(data.data)) return [];
+            return data.data
+                .filter((s) => Boolean(s.media_url || s.thumbnail_url))
+                .map((s) => ({
+                    id: s.id,
+                    media_type: s.media_type,
+                    media_url: s.media_url,
+                    thumbnail_url: s.thumbnail_url,
+                    permalink: s.permalink || profileUrl,
+                    timestamp: s.timestamp,
+                }));
+        } catch {
+            return [];
+        }
     }
 }
 
@@ -118,9 +154,11 @@ serve(async (req: Request): Promise<Response> => {
         }
     }
 
-    const url   = new URL(req.url);
-    const limit = Math.min(parseInt(url.searchParams.get('limit') ?? String(DEFAULT_LIMIT), 10) || DEFAULT_LIMIT, MAX_LIMIT);
-    const force = url.searchParams.get('force') === '1';
+    const url         = new URL(req.url);
+    const limit       = Math.min(parseInt(url.searchParams.get('limit') ?? String(DEFAULT_LIMIT), 10) || DEFAULT_LIMIT, MAX_LIMIT);
+    const storiesLimit = Math.min(parseInt(url.searchParams.get('stories_limit') ?? String(DEFAULT_STORIES_LIMIT), 10) || DEFAULT_STORIES_LIMIT, MAX_STORIES_LIMIT);
+    const force       = url.searchParams.get('force') === '1';
+    const storiesPromise = fetchStories(ACCESS_TOKEN, USER_ID, storiesLimit);
 
     // ── Lê cache do banco ────────────────────────────────────────
     if (!force) {
@@ -133,7 +171,7 @@ serve(async (req: Request): Promise<Response> => {
             .limit(limit);
 
         if (cached && cached.length > 0) {
-            return json({ source: 'cache', posts: cached });
+            return json({ source: 'cache', posts: cached, stories: await storiesPromise });
         }
     }
 
@@ -173,7 +211,7 @@ serve(async (req: Request): Promise<Response> => {
             .limit(limit);
 
         if (stale && stale.length > 0) {
-            return json({ source: 'stale_cache', posts: stale });
+            return json({ source: 'stale_cache', posts: stale, stories: await storiesPromise });
         }
         return json({ error: 'Falha ao buscar o feed do Instagram.' }, 502);
     }
@@ -222,5 +260,5 @@ serve(async (req: Request): Promise<Response> => {
             .upsert(rows, { onConflict: 'id' });
     }
 
-    return json({ source: 'api', posts });
+    return json({ source: 'api', posts, stories: await storiesPromise });
 });
