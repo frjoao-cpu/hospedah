@@ -2017,7 +2017,10 @@ function gerarPropostaPDF() {
   function renderStories(stories) {
     if (!storiesWrap || !storiesGrid) return;
     if (!stories || stories.length === 0) {
-      storiesWrap.style.display = 'none';
+      storiesWrap.style.display = '';
+      storiesGrid.innerHTML = '<a class="insta-story insta-story-empty" href="https://www.instagram.com/flaviorjoao" target="_blank" rel="noopener" aria-label="Abrir Instagram">'
+        + '<span class="insta-story-ring"><span class="insta-story-empty-text">Sem stories agora</span></span>'
+        + '</a>';
       return;
     }
 

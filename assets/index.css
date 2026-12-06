@@ -2479,6 +2479,23 @@ html[data-theme="light"] .insta-story-ring img {
   border-color: #f7f4ec;
 }
 
+.insta-story-empty .insta-story-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.insta-story-empty-text {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-size: .62rem;
+  line-height: 1.2;
+  color: #fff;
+  opacity: .9;
+}
+
 .insta-story-badge {
   position: absolute;
   right: 2px;
