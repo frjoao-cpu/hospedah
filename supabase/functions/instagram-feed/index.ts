@@ -69,39 +69,50 @@ async function refreshToken(token: string): Promise<string | null> {
     } catch {
         return null;
     }
+}
 
-    type StoryItem = {
-        id: string;
-        media_type: string;
-        media_url?: string;
-        thumbnail_url?: string;
-        permalink?: string;
-        timestamp: string;
-    };
+type StoryItem = {
+    id: string;
+    media_type: string;
+    media_url?: string;
+    thumbnail_url?: string;
+    permalink?: string;
+    timestamp: string;
+};
 
-    async function fetchStories(accessToken: string, userId: string, limit: number): Promise<StoryItem[]> {
-        const profileUrl = Deno.env.get('INSTAGRAM_PROFILE_URL') ?? 'https://www.instagram.com/flaviorjoao';
-        const fields = 'id,media_type,media_url,thumbnail_url,permalink,timestamp';
-        const storiesUrl = `https://graph.instagram.com/${userId}/stories?fields=${encodeURIComponent(fields)}&limit=${limit}&access_token=${accessToken}`;
-
-        try {
-            const res = await fetch(storiesUrl);
-            const data = await res.json() as { data?: StoryItem[] };
-            if (!data.data || !Array.isArray(data.data)) return [];
-            return data.data
-                .filter((s) => Boolean(s.media_url || s.thumbnail_url))
-                .map((s) => ({
-                    id: s.id,
-                    media_type: s.media_type,
-                    media_url: s.media_url,
-                    thumbnail_url: s.thumbnail_url,
-                    permalink: s.permalink || profileUrl,
-                    timestamp: s.timestamp,
-                }));
-        } catch {
-            return [];
-        }
+async function fetchStoriesFromUrl(url: string, profileUrl: string): Promise<StoryItem[]> {
+    try {
+        const res = await fetch(url);
+        const data = await res.json() as { data?: StoryItem[] };
+        if (!data.data || !Array.isArray(data.data)) return [];
+        return data.data
+            .filter((s) => Boolean(s.media_url || s.thumbnail_url))
+            .map((s) => ({
+                id: s.id,
+                media_type: s.media_type,
+                media_url: s.media_url,
+                thumbnail_url: s.thumbnail_url,
+                permalink: s.permalink || profileUrl,
+                timestamp: s.timestamp,
+            }));
+    } catch {
+        return [];
     }
+}
+
+async function fetchStories(accessToken: string, userId: string, limit: number): Promise<StoryItem[]> {
+    const profileUrl = Deno.env.get('INSTAGRAM_PROFILE_URL') ?? 'https://www.instagram.com/flaviorjoao';
+    const fields = 'id,media_type,media_url,thumbnail_url,permalink,timestamp';
+    const encodedFields = encodeURIComponent(fields);
+
+    // 1) Instagram Graph endpoint
+    const igGraphUrl = `https://graph.instagram.com/${userId}/stories?fields=${encodedFields}&limit=${limit}&access_token=${encodeURIComponent(accessToken)}`;
+    const viaInstagramGraph = await fetchStoriesFromUrl(igGraphUrl, profileUrl);
+    if (viaInstagramGraph.length > 0) return viaInstagramGraph;
+
+    // 2) Facebook Graph endpoint (alguns tokens/contas respondem por aqui)
+    const fbGraphUrl = `https://graph.facebook.com/v23.0/${userId}/stories?fields=${encodedFields}&limit=${limit}&access_token=${encodeURIComponent(accessToken)}`;
+    return await fetchStoriesFromUrl(fbGraphUrl, profileUrl);
 }
 
 serve(async (req: Request): Promise<Response> => {
