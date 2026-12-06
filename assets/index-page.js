@@ -13,7 +13,7 @@ const CONFIG = {
   },
   iaChatUrl: 'https://hospedah.tur.br/chat.html',
   reservasUrl: 'https://hospedah.tur.br/reservas.html',
-  instagram: 'https://www.instagram.com/julianasilvaoliveira.joao',
+  instagram: 'https://www.instagram.com/flaviorjoao',
   economiaDesconto: 0.20
 };
 window.CONFIG = CONFIG;
