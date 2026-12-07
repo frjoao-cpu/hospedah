@@ -2410,6 +2410,25 @@ html[data-theme="light"] .insta-feed-section {
   background: #f7f4ec;
 }
 
+.insta-only-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+}
+
+.insta-only-icon {
+  width: 96px;
+  height: 96px;
+  transition: transform .2s ease, filter .2s ease;
+}
+
+.insta-only-link:hover .insta-only-icon,
+.insta-only-link:focus-visible .insta-only-icon {
+  transform: scale(1.06);
+  filter: drop-shadow(0 6px 12px rgba(225, 48, 108, .35));
+}
+
 .insta-feed-sub {
   text-align: center;
   font-size: .95em;
