@@ -1,6 +1,6 @@
-# HOSPEDAH — Resorts e Experiências Exclusivas
+# HOSPEDAH — Plataforma Inteligente de Hospedagens e Imóveis de Temporada
 
-Site oficial da **HOSPEDAH**, agência especializada em hospedagem em resorts e experiências exclusivas.  
+Site oficial da **HOSPEDAH**, plataforma inteligente para proprietários, gestores e viajantes, com busca e operação assistidas por tecnologia, automação e IA.  
 🌐 **https://hospedah.tur.br**
 
 ---

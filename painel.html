@@ -446,7 +446,7 @@ body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--c
 
     <!-- ── SEÇÃO: DASHBOARD (admin + proprietario) ── -->
     <section class="painel-section" id="sec-dashboard" data-roles="admin,proprietario">
-      <h2 style="color:var(--dourado);margin-bottom:20px;">📊 Dashboard</h2>
+      <h2 style="color:var(--dourado);margin-bottom:20px;">📊 Dashboard de Conversão e Operação</h2>
       <div class="stats-grid" id="dashStats">
         <div class="loading-spinner"><div class="spinner"></div> Carregando...</div>
       </div>
@@ -1087,24 +1087,43 @@ async function carregarDashboard(email, role) {
       { count: totalPend },
       { count: totalConf },
       { data: recentes },
-      { data: valores }
+      { data: valores },
+      { data: leads }
     ] = await Promise.all([
       _sb.from('reservas_hospede').select('*', { count: 'exact', head: true }).eq('status', 'pendente'),
       _sb.from('reservas_hospede').select('*', { count: 'exact', head: true }).eq('status', 'confirmada'),
       _sb.from('reservas_hospede').select('*').order('criado_em', { ascending: false }).limit(5),
-      _sb.from('reservas_hospede').select('valor_total')
+      _sb.from('reservas_hospede').select('valor_total'),
+      _sb.from('leads').select('status_pipeline,whatsapp,criado_em,atualizado_em').gte('criado_em', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
     ]);
 
     const pend  = totalPend || 0;
     const conf  = totalConf || 0;
     const total = (valores || []).reduce((sum, r) => sum + Number(r.valor_total || 0), 0);
     const recList = recentes || [];
+    const leads30 = leads || [];
+    const leadsComWhats = leads30.filter(l => String(l.whatsapp || '').replace(/\D/g, '').length >= 10);
+    const contatos = leads30.filter(l => ['contatado', 'proposta_enviada', 'negociacao', 'fechado'].includes(l.status_pipeline));
+    const propostas = leads30.filter(l => ['proposta_enviada', 'negociacao', 'fechado'].includes(l.status_pipeline));
+    const fechados = leads30.filter(l => l.status_pipeline === 'fechado');
+    const taxaResposta = leadsComWhats.length ? Math.round((contatos.length / leadsComWhats.length) * 100) : 0;
+    const taxaFechamento = leadsComWhats.length ? Math.round((fechados.length / leadsComWhats.length) * 100) : 0;
+    const tempoMedioFechamento = fechados.length
+      ? Math.round(
+          fechados.reduce((sum, l) => sum + Math.max(0, (new Date(l.atualizado_em) - new Date(l.criado_em)) / 86400000), 0) / fechados.length
+        )
+      : 0;
+    const ticketMedio = conf ? total / conf : 0;
 
     document.getElementById('dashStats').innerHTML = `
-      <div class="stat-card"><div class="stat-val">${pend + conf}</div><div class="stat-lbl">Total (pend+conf)</div></div>
-      <div class="stat-card"><div class="stat-val">${pend}</div><div class="stat-lbl">Pendentes</div></div>
-      <div class="stat-card"><div class="stat-val">${conf}</div><div class="stat-lbl">Confirmadas</div></div>
-      <div class="stat-card"><div class="stat-val">${fmtMoney(total)}</div><div class="stat-lbl">Volume estimado</div></div>
+      <div class="stat-card"><div class="stat-val">${leadsComWhats.length}</div><div class="stat-lbl">Leads WhatsApp (30d)</div></div>
+      <div class="stat-card"><div class="stat-val">${taxaResposta}%</div><div class="stat-lbl">Taxa de resposta</div></div>
+      <div class="stat-card"><div class="stat-val">${propostas.length}</div><div class="stat-lbl">Propostas enviadas</div></div>
+      <div class="stat-card"><div class="stat-val">${fechados.length}</div><div class="stat-lbl">Reservas fechadas</div></div>
+      <div class="stat-card"><div class="stat-val">${taxaFechamento}%</div><div class="stat-lbl">Taxa de fechamento</div></div>
+      <div class="stat-card"><div class="stat-val">${tempoMedioFechamento}d</div><div class="stat-lbl">Tempo médio p/ fechar</div></div>
+      <div class="stat-card"><div class="stat-val">${fmtMoney(ticketMedio)}</div><div class="stat-lbl">Ticket médio (confirmadas)</div></div>
+      <div class="stat-card"><div class="stat-val">${pend + conf}</div><div class="stat-lbl">Reservas em operação</div></div>
     `;
 
     document.getElementById('dashRecentBody').innerHTML = recList.map(r => `

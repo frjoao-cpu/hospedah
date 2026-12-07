@@ -1473,7 +1473,7 @@ function exitIntentSubmit(e) {
           '@context': 'https://schema.org',
           '@type': 'TravelAgency',
           '@id': 'https://hospedah.tur.br/#organization',
-          'name': 'HOSPEDAH — Especialista em Hospedagens e Resorts',
+          'name': 'HOSPEDAH — Plataforma Inteligente de Hospedagens e Imóveis de Temporada',
           'alternateName': 'HOSPEDAH',
           'url': 'https://hospedah.tur.br',
           'aggregateRating': {
@@ -1614,7 +1614,7 @@ function gerarPropostaPDF() {
 
   doc.setFontSize(11);
   doc.setTextColor(200, 210, 230);
-  doc.text('Resorts & Experiências Exclusivas', 105, 30, { align: 'center' });
+  doc.text('Plataforma Inteligente de Hospedagens e Imóveis de Temporada', 105, 30, { align: 'center' });
 
   /* Linha dourada separadora */
   doc.setDrawColor(212, 175, 55);

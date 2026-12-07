@@ -12,7 +12,7 @@ const { test, expect } = require('@playwright/test');
 test.describe('Páginas públicas', () => {
   test('homepage carrega e exibe título correto', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle('HOSPEDAH — Especialista em Hospedagens e Resorts');
+    await expect(page).toHaveTitle('HOSPEDAH — Plataforma Inteligente de Hospedagens e Imóveis de Temporada');
   });
 
   test('homepage publica a identidade oficial em JSON-LD válido', async ({ page }) => {
@@ -24,7 +24,7 @@ test.describe('Páginas públicas', () => {
 
     expect(agency).toMatchObject({
       '@type': 'TravelAgency',
-      name: 'HOSPEDAH — Especialista em Hospedagens e Resorts',
+      name: 'HOSPEDAH — Plataforma Inteligente de Hospedagens e Imóveis de Temporada',
       alternateName: 'HOSPEDAH',
       url: 'https://hospedah.tur.br'
     });
