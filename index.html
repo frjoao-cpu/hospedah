@@ -181,7 +181,7 @@
 <script type="application/ld+json" id="schema-aggregate">
 {"@context":"https://schema.org","@type":"TravelAgency","@id":"https://hospedah.tur.br/#organization","name":"HOSPEDAH — Especialista em Hospedagens e Resorts","alternateName":"HOSPEDAH","url":"https://hospedah.tur.br"}
 </script>
-<link rel="stylesheet" href="/assets/index.css?v=20261207-1915">
+<link rel="stylesheet" href="/assets/index.css?v=20261207-1930">
 <link rel="stylesheet" href="/assets/index-inline.css">
 </head>
 <body>
@@ -517,6 +517,43 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p class="smart-index-legend"><span class="badge-alta">Alta</span> até 35% bloqueado · <span class="badge-media">Média</span> de 36% a 65% · <span class="badge-baixa">Baixa</span> acima de 65%</p>
     </div>
 
+    <div class="smart-ops-box" aria-labelledby="ops-titulo">
+      <h3 id="ops-titulo">Confiabilidade operacional (tempo real)</h3>
+      <p class="smart-index-note">Monitoramento das etapas com alerta automático para solicitações acima do SLA de 2 horas.</p>
+      <div class="smart-ops-grid">
+        <article class="smart-kpi-card">
+          <span class="smart-kpi-label">Recebido</span>
+          <strong id="opRecebidoQtd">—</strong>
+        </article>
+        <article class="smart-kpi-card">
+          <span class="smart-kpi-label">Em validação</span>
+          <strong id="opValidandoQtd">—</strong>
+        </article>
+        <article class="smart-kpi-card">
+          <span class="smart-kpi-label">Confirmado</span>
+          <strong id="opConfirmadoQtd">—</strong>
+        </article>
+        <article class="smart-kpi-card">
+          <span class="smart-kpi-label">Atrasados &gt; 2h</span>
+          <strong id="opAtrasadoQtd">—</strong>
+        </article>
+      </div>
+      <p id="opSlaStatus" class="smart-sla-status">Carregando status operacional…</p>
+      <p class="smart-updated-at">Atualizado: <span id="opAtualizadoEm">—</span></p>
+    </div>
+
+    <div class="smart-funnel-box" aria-labelledby="funnel-titulo">
+      <h3 id="funnel-titulo">Observabilidade ponta a ponta</h3>
+      <p class="smart-index-note">Funil integrado de conversão (site, IA, CRM, proposta e confirmação).</p>
+      <div class="smart-funnel-grid">
+        <article class="smart-kpi-card"><span class="smart-kpi-label">Leads captados</span><strong id="funilLeads">—</strong></article>
+        <article class="smart-kpi-card"><span class="smart-kpi-label">Leads qualificados</span><strong id="funilQualificados">—</strong></article>
+        <article class="smart-kpi-card"><span class="smart-kpi-label">Propostas enviadas</span><strong id="funilPropostas">—</strong></article>
+        <article class="smart-kpi-card"><span class="smart-kpi-label">Reservas confirmadas</span><strong id="funilConfirmados">—</strong></article>
+      </div>
+      <p class="smart-conversion-rate">Conversão atual do funil: <strong id="funilConversao">—</strong></p>
+    </div>
+
     <div class="smart-timeline-box" aria-labelledby="timeline-solicitacao-titulo">
       <h3 id="timeline-solicitacao-titulo">Timeline da solicitação</h3>
       <ol class="smart-timeline" role="list">
@@ -525,6 +562,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <li><strong>Proposta enviada</strong><span>Retorno com opções e valores atualizados.</span></li>
         <li><strong>Confirmado</strong><span>Reserva concluída com acompanhamento da equipe.</span></li>
       </ol>
+    </div>
+
+    <div class="smart-playbook-box" aria-labelledby="playbook-titulo">
+      <h3 id="playbook-titulo">Manual de jogadas inteligentes</h3>
+      <ul class="smart-playbook-list">
+        <li><strong>Lead quente:</strong> atendimento imediato e proposta em até 30 minutos.</li>
+        <li><strong>Lead em validação:</strong> retorno com status a cada etapa para reduzir ansiedade do cliente.</li>
+        <li><strong>Lead morno:</strong> follow-up automatizado em WhatsApp/e-mail com prova social e urgência.</li>
+        <li><strong>Abandono:</strong> reengajamento com opção similar e janela de disponibilidade próxima.</li>
+      </ul>
+      <a class="smart-partner-link" href="/sistema.html#prop-disponibilidade">Acessar portal do parceiro para atualizar disponibilidade</a>
     </div>
   </div>
 </section>
@@ -1920,6 +1968,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 
 
-<script src="/assets/index-page.js?v=20261207-1915"></script>
+<script src="/assets/index-page.js?v=20261207-1930"></script>
 </body>
 </html>

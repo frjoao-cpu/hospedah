@@ -353,6 +353,50 @@
     return !isNaN(date.getTime()) && date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
   }
 
+  function toDate(value) {
+    if (!value) return null;
+    var d = new Date(value);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function getLeadSlaHours(lead) {
+    var ref = toDate(lead.status_pipeline_alterado_em) || toDate(lead.atualizado_em) || toDate(lead.criado_em);
+    if (!ref) return 0;
+    return (Date.now() - ref.getTime()) / 3600000;
+  }
+
+  function getLeadSlaChip(lead) {
+    var stage = (lead.status_pipeline || 'novo').toLowerCase();
+    if (stage === 'fechado' || stage === 'perdido') return '';
+    var hours = getLeadSlaHours(lead);
+    var cls = hours > 2 ? 'sla-chip-over' : 'sla-chip-ok';
+    return '<span class="sla-chip ' + cls + '">SLA ' + hours.toFixed(1).replace('.', ',') + 'h</span>';
+  }
+
+  function calcularPrioridadeLead(lead) {
+    var scoreBase = Number(lead.score || 0);
+    var origem = String(lead.origem || '').toLowerCase();
+    var origemPeso = origem === 'chat' ? 18 : (origem === 'orcamento' ? 16 : (origem === 'busca' ? 12 : 8));
+
+    var dataEntrada = toDate(lead.data_entrada);
+    var urgencia = 4;
+    if (dataEntrada) {
+      var dias = Math.max(0, Math.ceil((dataEntrada.getTime() - Date.now()) / 86400000));
+      urgencia = dias <= 7 ? 30 : (dias <= 20 ? 22 : (dias <= 45 ? 14 : 8));
+    }
+
+    var ticket = Number(lead.ticket_estimado || 0);
+    var ticketPeso = ticket > 0 ? Math.min(20, Math.round(ticket / 300)) : 8;
+    var pessoasPeso = Math.min(12, Math.max(2, Number(lead.num_pessoas || 1) * 2));
+    var contatoPeso = lead.whatsapp ? 10 : 0;
+    var slaPenalty = getLeadSlaHours(lead) > 2 ? -10 : 0;
+
+    var prioridade = Math.max(0, Math.min(100,
+      Math.round(scoreBase * 0.35 + origemPeso + urgencia + ticketPeso + pessoasPeso + contatoPeso + slaPenalty)
+    ));
+    return prioridade;
+  }
+
   function renderCrm() {
     var search = (document.getElementById('crmSearch') || {}).value || '';
     var stage = (document.getElementById('crmStage') || {}).value || '';
@@ -364,6 +408,15 @@
       return (!term || searchable.indexOf(term) !== -1) &&
         (!stage || lead.status_pipeline === stage) &&
         (!source || lead.origem === source);
+    });
+    rows = rows.slice().sort(function (a, b) {
+      var aOver = getLeadSlaHours(a) > 2 ? 1 : 0;
+      var bOver = getLeadSlaHours(b) > 2 ? 1 : 0;
+      if (aOver !== bOver) return bOver - aOver;
+      var pa = calcularPrioridadeLead(a);
+      var pb = calcularPrioridadeLead(b);
+      if (pa !== pb) return pb - pa;
+      return new Date(b.criado_em || 0).getTime() - new Date(a.criado_em || 0).getTime();
     });
     renderCrmTable(rows);
     setText('crmResultCount', rows.length + (rows.length === 1 ? ' lead encontrado' : ' leads encontrados'));
@@ -389,13 +442,14 @@
       var sourceLabels = { orcamento: 'Orçamento', exit_intent: 'Saída do site', busca: 'Busca', chat: 'Chat' };
       var resortAndDates = [lead.resort_nome, lead.data_entrada ? fmtDate(lead.data_entrada) : '']
         .filter(Boolean).map(escapeHtml).join(' · ');
+      var prioridade = calcularPrioridadeLead(lead);
       return '<tr>' +
         '<td>' + escapeHtml(lead.nome || '—') + '</td>' +
         '<td>' + (lead.email ? '<a href="mailto:' + encodeURIComponent(lead.email) + '">' + escapeHtml(lead.email) + '</a>' : '—') + '</td>' +
         '<td>' + (phone ? '<a class="wpp-link" href="https://wa.me/' + phone + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(lead.whatsapp) + '</a>' : '—') + '</td>' +
         '<td>' + (resortAndDates || '—') + '</td>' +
         '<td>' + escapeHtml(sourceLabels[lead.origem] || lead.origem || '—') + '</td>' +
-        '<td>' + escapeHtml(lead.score == null ? 0 : lead.score) + '/100</td>' +
+        '<td><strong>' + prioridade + '/100</strong>' + getLeadSlaChip(lead) + '</td>' +
         '<td><select class="crm-stage-select" data-id="' + escapeHtml(lead.id) + '" aria-label="Etapa de ' + escapeHtml(lead.nome || 'lead') + '">' + stageOptions + '</select></td>' +
         '<td>' + escapeHtml(fmtDate(lead.criado_em)) + '</td>' +
         '<td><button type="button" class="admin-btn admin-btn-sm crm-details-btn" data-id="' + escapeHtml(lead.id) + '" aria-label="Detalhes de ' + escapeHtml(lead.nome || 'lead') + '">Detalhes</button></td>' +

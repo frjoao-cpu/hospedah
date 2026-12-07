@@ -70,6 +70,47 @@ function openWhatsApp(key) {
   openExternalUrl('https://wa.me/' + numero + '?text=' + encodeURIComponent(mensagem));
 }
 
+function getAbVariant() {
+  return localStorage.getItem('hospedah_ab_hero') || 'A';
+}
+
+function rememberJourney(eventName, payload) {
+  try {
+    var key = 'hospedah_journey_ctx';
+    var raw = localStorage.getItem(key);
+    var ctx = raw ? JSON.parse(raw) : { events: [] };
+    ctx.events = Array.isArray(ctx.events) ? ctx.events : [];
+    ctx.events.push({
+      event: eventName,
+      ts: new Date().toISOString(),
+      ab: getAbVariant(),
+      data: payload || {}
+    });
+    if (ctx.events.length > 12) ctx.events = ctx.events.slice(-12);
+    localStorage.setItem(key, JSON.stringify(ctx));
+  } catch (_) {}
+}
+
+function buildJourneySummary() {
+  try {
+    var raw = localStorage.getItem('hospedah_journey_ctx');
+    if (!raw) return '';
+    var ctx = JSON.parse(raw);
+    var events = Array.isArray(ctx.events) ? ctx.events : [];
+    if (!events.length) return '';
+    var last = events[events.length - 1];
+    var data = last.data || {};
+    var parts = [];
+    if (data.resort) parts.push('resort=' + data.resort);
+    if (data.entrada) parts.push('entrada=' + data.entrada);
+    if (data.saida) parts.push('saida=' + data.saida);
+    if (data.pessoas) parts.push('pessoas=' + data.pessoas);
+    return '[Jornada: ' + last.event + ' | AB ' + (last.ab || 'A') + (parts.length ? ' | ' + parts.join(', ') : '') + ']';
+  } catch (_) {
+    return '';
+  }
+}
+
 function atualizarTextoEconomia() {
   var el = document.getElementById('economiaPercent');
   if (el) el.textContent = Math.round(CONFIG.economiaDesconto * 100) + '%';
@@ -275,7 +316,11 @@ function buildHospedagemBuscaUrl() {
 
 function buscarHospedagem() {
   var destino = (document.getElementById('destinoHospedagem') || {}).value || '';
+  var entrada = (document.getElementById('checkin') || {}).value || '';
+  var saida = (document.getElementById('checkout') || {}).value || '';
+  var pessoas = (document.getElementById('pessoas') || {}).value || '';
   trackEvent('busca', { event_category: 'engajamento', event_label: 'hospedagem', destino: destino || 'todos' });
+  rememberJourney('busca_hospedagem', { resort: destino, entrada: entrada, saida: saida, pessoas: pessoas });
   navigateTo(buildHospedagemBuscaUrl());
 }
 
@@ -285,6 +330,7 @@ function buscarCota() {
   var semanas = (document.getElementById('cotaSemanas') || {}).value || '';
   var temporada = (document.getElementById('cotaTemporada') || {}).value || '';
   trackEvent('busca', { event_category: 'engajamento', event_label: 'cota', destino: destino || 'a definir' });
+  rememberJourney('busca_cota', { resort: destino, dormitorios: dormitorios, temporada: temporada });
   var op = document.getElementById('oportunidades');
   if (op) op.scrollIntoView({ behavior: 'smooth', block: 'start' });
   openWhatsApp('cota', destino, dormitorios, semanas, temporada);
@@ -292,6 +338,7 @@ function buscarCota() {
 
 function abrirChatIA() {
   trackEvent('ia_click', { event_category: 'engajamento' });
+  rememberJourney('abrir_chat_ia', {});
   openExternalUrl(CONFIG.iaChatUrl);
 }
 
@@ -306,6 +353,7 @@ function heroSearch() {
   if (saida) params.set('saida', saida);
   if (pessoas) params.set('hospedes', pessoas);
   trackEvent('busca', { event_category: 'engajamento', event_label: 'hospedagem', destino: resort || 'todos' });
+  rememberJourney('hero_busca', { resort: resort, entrada: entrada, saida: saida, pessoas: pessoas });
   navigateTo(getReservasUrlBase() + (params.toString() ? '?' + params.toString() : ''));
 }
 
@@ -553,6 +601,8 @@ function consultar(nome, preco) {
   var dormEl  = document.getElementById('filtroDorm') || document.getElementById('cotaDormitorios');
   var dorm    = dormEl ? dormEl.value : '';
   if (!cliente || !contato) { alert('Preencha seu nome e WhatsApp.'); return; }
+  rememberJourney('consultar_imovel', { resort: nome, entrada: entrada, saida: saida, pessoas: pessoas });
+  var journey = buildJourneySummary();
 
   // ✅ Evento de conversão Meta Pixel
   if (typeof fbq === 'function') fbq('track', 'InitiateCheckout', { content_name: nome, value: preco, currency: 'BRL' });
@@ -568,6 +618,7 @@ function consultar(nome, preco) {
     '👥 Pessoas: '      + (pessoas || 'A definir') + '\n' +
     '🛏️ Dormitórios: '  + (dorm    || 'Qualquer') + '\n' +
     '💰 Valor base: R$ ' + Number(preco).toLocaleString('pt-BR') + '\n' +
+    (journey ? journey + '\n' : '') +
     getUtmSuffix()
   );
   var waConsultUrl = 'https://wa.me/5517982006382?text=' + msg;
@@ -621,6 +672,8 @@ function enviarOrcamento(e) {
   if (!nome || !wpp || !resort || !pessoas || !entrada || !saida) {
     alert('Preencha todos os campos obrigatórios.'); return;
   }
+  rememberJourney('orcamento_enviado', { resort: resort, entrada: entrada, saida: saida, pessoas: pessoas });
+  var journey = buildJourneySummary();
 
   /* ── 2. Construir URL do WhatsApp PRIMEIRO — nada pode bloquear isso ── */
   var waMsg = encodeURIComponent(
@@ -633,6 +686,7 @@ function enviarOrcamento(e) {
     '📅 Entrada: '  + fmtDataOrc(entrada) + '\n' +
     '📅 Saída: '    + fmtDataOrc(saida)   + '\n' +
     (obs ? '📝 Obs: ' + obs + '\n' : '') +
+    (journey ? journey + '\n' : '') +
     getUtmSuffix()
   );
   var waUrl = 'https://wa.me/5517982006382?text=' + waMsg;
@@ -672,7 +726,7 @@ function enviarOrcamento(e) {
       body: JSON.stringify({
         tipo: 'orcamento', nome: nome, whatsapp: wpp, email: email,
         resort: resort, pessoas: pessoas, entrada: entrada, saida: saida,
-        obs: obs, utm: getUtmStr()
+        obs: obs, jornada: journey, utm: getUtmStr()
       })
     }).catch(function () {});
   } catch (_) {}
@@ -703,7 +757,7 @@ function enviarOrcamento(e) {
         num_pessoas:  parseInt(pessoas, 10) || null,
         data_entrada: entrada || null,
         data_saida:   saida   || null,
-        observacoes:  obs     || null,
+        observacoes:  (obs ? obs + ' ' : '') + (journey || ''),
         origem:       'orcamento',
         utm_source:   utmParts.utm_source   || null,
         utm_medium:   utmParts.utm_medium   || null,
@@ -1597,6 +1651,101 @@ function exitIntentSubmit(e) {
       });
   }
 
+  function parseDateSafe(value) {
+    if (!value) return null;
+    var d = new Date(value);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function atualizarConfiabilidadeOperacional() {
+    var recebidoEl = document.getElementById('opRecebidoQtd');
+    if (!recebidoEl) return;
+    var validandoEl = document.getElementById('opValidandoQtd');
+    var confirmadoEl = document.getElementById('opConfirmadoQtd');
+    var atrasadoEl = document.getElementById('opAtrasadoQtd');
+    var slaStatusEl = document.getElementById('opSlaStatus');
+    var updatedEl = document.getElementById('opAtualizadoEm');
+    var funilLeadsEl = document.getElementById('funilLeads');
+    var funilQualificadosEl = document.getElementById('funilQualificados');
+    var funilPropostasEl = document.getElementById('funilPropostas');
+    var funilConfirmadosEl = document.getElementById('funilConfirmados');
+    var funilConversaoEl = document.getElementById('funilConversao');
+
+    Promise.all([
+      sb.from('leads').select('id,status_pipeline,criado_em,status_pipeline_alterado_em').order('criado_em', { ascending: false }).limit(400),
+      sb.from('reservas_hospede').select('id,status,criado_em,atualizado_em').order('criado_em', { ascending: false }).limit(400)
+    ]).then(function (results) {
+      var leadsRes = results[0];
+      var reservasRes = results[1];
+      if (leadsRes.error) throw leadsRes.error;
+      if (reservasRes.error) throw reservasRes.error;
+
+      var leads = leadsRes.data || [];
+      var reservas = reservasRes.data || [];
+      var now = Date.now();
+      var twoHours = 2 * 60 * 60 * 1000;
+      var last30 = now - (30 * 24 * 60 * 60 * 1000);
+
+      var recebido = 0;
+      var validando = 0;
+      var atrasados = 0;
+      var qualificados = 0;
+      var propostas = 0;
+
+      leads.forEach(function (lead) {
+        var stage = (lead.status_pipeline || 'novo').toLowerCase();
+        if (stage === 'novo') recebido++;
+        if (stage === 'contatado' || stage === 'negociacao') validando++;
+        if (stage !== 'novo' && stage !== 'perdido') qualificados++;
+        if (stage === 'proposta_enviada' || stage === 'negociacao') propostas++;
+        if (stage !== 'fechado' && stage !== 'perdido') {
+          var ref = parseDateSafe(lead.status_pipeline_alterado_em) || parseDateSafe(lead.criado_em);
+          if (ref && (now - ref.getTime()) > twoHours) atrasados++;
+        }
+      });
+
+      var confirmados = reservas.filter(function (r) {
+        return r.status === 'confirmada' || r.status === 'concluida';
+      }).length;
+
+      var leads30 = leads.filter(function (lead) {
+        var d = parseDateSafe(lead.criado_em);
+        return d && d.getTime() >= last30;
+      }).length;
+      var confirmados30 = reservas.filter(function (r) {
+        var d = parseDateSafe(r.criado_em);
+        return d && d.getTime() >= last30 && (r.status === 'confirmada' || r.status === 'concluida');
+      }).length;
+      var conversao = leads30 ? (confirmados30 / leads30) * 100 : 0;
+
+      recebidoEl.textContent = String(recebido);
+      if (validandoEl) validandoEl.textContent = String(validando);
+      if (confirmadoEl) confirmadoEl.textContent = String(confirmados);
+      if (atrasadoEl) atrasadoEl.textContent = String(atrasados);
+      if (funilLeadsEl) funilLeadsEl.textContent = String(leads30);
+      if (funilQualificadosEl) funilQualificadosEl.textContent = String(qualificados);
+      if (funilPropostasEl) funilPropostasEl.textContent = String(propostas);
+      if (funilConfirmadosEl) funilConfirmadosEl.textContent = String(confirmados30);
+      if (funilConversaoEl) funilConversaoEl.textContent = conversao.toFixed(1) + '%';
+
+      if (slaStatusEl) {
+        if (atrasados > 0) {
+          slaStatusEl.className = 'smart-sla-status warn';
+          slaStatusEl.textContent = '⚠️ ' + atrasados + ' solicitação(ões) acima do SLA de 2 horas.';
+        } else {
+          slaStatusEl.className = 'smart-sla-status ok';
+          slaStatusEl.textContent = '✅ Todas as solicitações estão dentro do SLA de 2 horas.';
+        }
+      }
+      if (updatedEl) updatedEl.textContent = new Date().toLocaleTimeString('pt-BR');
+    }).catch(function () {
+      if (slaStatusEl) {
+        slaStatusEl.className = 'smart-sla-status warn';
+        slaStatusEl.textContent = 'Não foi possível atualizar o painel operacional agora.';
+      }
+    });
+  }
+
   /* ── 3. Salvar lead no Supabase para CRM e retargeting ── */
   window.salvarLeadSupabase = function (dados) {
     try {
@@ -1641,6 +1790,8 @@ function exitIntentSubmit(e) {
   atualizarAggregateRating();
   injetarSocialProofReal();
   carregarIndiceConfirmacao();
+  atualizarConfiabilidadeOperacional();
+  setInterval(atualizarConfiabilidadeOperacional, 120000);
 })();
 
 /* ── 4. Geração de Proposta em PDF com jsPDF ── */

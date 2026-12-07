@@ -161,6 +161,25 @@ body {
   max-width: 180px;
   padding: 6px 8px;
 }
+.sla-chip {
+  display: inline-flex;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.sla-chip-ok {
+  background: rgba(30, 190, 100, .15);
+  color: #7ef5be;
+  border: 1px solid rgba(30, 190, 100, .35);
+}
+.sla-chip-over {
+  background: rgba(255, 180, 30, .18);
+  color: #ffd26b;
+  border: 1px solid rgba(255, 180, 30, .35);
+}
 
 .crm-alerts,
 .crm-timeline {
