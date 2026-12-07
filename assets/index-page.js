@@ -1490,6 +1490,113 @@ function exitIntentSubmit(e) {
     return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
 
+  function normalizarTxtIndice(txt) {
+    return String(txt || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  function getBadgeIndice(rate) {
+    if (rate <= 0.35) return '<span class="badge-alta">Alta</span>';
+    if (rate <= 0.65) return '<span class="badge-media">Média</span>';
+    return '<span class="badge-baixa">Baixa</span>';
+  }
+
+  function calcularBloqueioPeriodo(datas, inicio, fim) {
+    var totalDias = Math.max(1, Math.round((fim - inicio) / 86400000) + 1);
+    var bloqueados = 0;
+    for (var i = 0; i < datas.length; i++) {
+      var d = datas[i];
+      if (d >= inicio && d <= fim) bloqueados++;
+    }
+    return {
+      taxa: bloqueados / totalDias,
+      bloqueados: bloqueados,
+      totalDias: totalDias
+    };
+  }
+
+  function carregarIndiceConfirmacao() {
+    var tbody = document.getElementById('confirmacaoIndiceBody');
+    if (!tbody) return;
+
+    var resorts = [
+      { nome: 'Hot Beach Suites', aliases: ['hot beach suites', 'hot beach'] },
+      { nome: 'São Pedro Thermas', aliases: ['sao pedro thermas', 'sao pedro'] },
+      { nome: 'Olimpia Park Resort', aliases: ['olimpia park resort', 'olimpia park'] },
+      { nome: 'Solar das Águas', aliases: ['solar das aguas', 'solar'] },
+      { nome: 'Wyndham Royal', aliases: ['wyndham royal', 'wyndham'] },
+      { nome: 'Praia de Juquehy', aliases: ['praia de juquehy', 'juquehy'] },
+      { nome: 'Ipioca Beach Resort', aliases: ['ipioca beach resort', 'ipioca'] },
+      { nome: 'Porto 2 Life', aliases: ['porto 2 life', 'porto 2'] }
+    ];
+
+    var hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    var fim90 = new Date(hoje);
+    fim90.setDate(fim90.getDate() + 89);
+    var fim30 = new Date(hoje);
+    fim30.setDate(fim30.getDate() + 29);
+    var ini31 = new Date(hoje);
+    ini31.setDate(ini31.getDate() + 30);
+    var fim60 = new Date(hoje);
+    fim60.setDate(fim60.getDate() + 59);
+    var ini61 = new Date(hoje);
+    ini61.setDate(ini61.getDate() + 60);
+
+    var toIso = function (d) { return d.toISOString().slice(0, 10); };
+
+    sb.from('disponibilidade')
+      .select('resort_nome,data_bloqueada')
+      .gte('data_bloqueada', toIso(hoje))
+      .lte('data_bloqueada', toIso(fim90))
+      .then(function (res) {
+        if (res.error) throw res.error;
+        var rows = res.data || [];
+        var byResort = {};
+        resorts.forEach(function (r) { byResort[r.nome] = []; });
+
+        rows.forEach(function (row) {
+          var nome = normalizarTxtIndice(row.resort_nome);
+          var data = new Date(String(row.data_bloqueada) + 'T12:00:00');
+          if (isNaN(data.getTime())) return;
+          for (var i = 0; i < resorts.length; i++) {
+            var r = resorts[i];
+            var ok = r.aliases.some(function (alias) {
+              return nome.indexOf(alias) !== -1 || alias.indexOf(nome) !== -1;
+            });
+            if (ok) {
+              byResort[r.nome].push(data);
+              break;
+            }
+          }
+        });
+
+        var html = resorts.map(function (resort) {
+          var datas = byResort[resort.nome] || [];
+          var p1 = calcularBloqueioPeriodo(datas, hoje, fim30);
+          var p2 = calcularBloqueioPeriodo(datas, ini31, fim60);
+          var p3 = calcularBloqueioPeriodo(datas, ini61, fim90);
+          var detalhes = function (p) {
+            return '<small>' + p.bloqueados + '/' + p.totalDias + ' dias bloqueados</small>';
+          };
+          return '<tr>' +
+            '<td>' + escHtmlSP(resort.nome) + '</td>' +
+            '<td>' + getBadgeIndice(p1.taxa) + detalhes(p1) + '</td>' +
+            '<td>' + getBadgeIndice(p2.taxa) + detalhes(p2) + '</td>' +
+            '<td>' + getBadgeIndice(p3.taxa) + detalhes(p3) + '</td>' +
+          '</tr>';
+        }).join('');
+
+        tbody.innerHTML = html || '<tr><td colspan="4">Sem dados disponíveis para o índice neste momento.</td></tr>';
+      })
+      .catch(function () {
+        tbody.innerHTML = '<tr><td colspan="4">Não foi possível carregar o índice agora. Tente novamente em instantes.</td></tr>';
+      });
+  }
+
   /* ── 3. Salvar lead no Supabase para CRM e retargeting ── */
   window.salvarLeadSupabase = function (dados) {
     try {
@@ -1533,6 +1640,7 @@ function exitIntentSubmit(e) {
   /* ── Inicializar ── */
   atualizarAggregateRating();
   injetarSocialProofReal();
+  carregarIndiceConfirmacao();
 })();
 
 /* ── 4. Geração de Proposta em PDF com jsPDF ── */

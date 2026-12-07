@@ -1041,6 +1041,164 @@ html[data-theme="dark"] .panel-box textarea { background: #f8f7f3; color: #222; 
 html[data-theme="light"] .panel-box textarea { background: #fafaf6; color: #222; border-color: #ccc; }
 
 /* ==========================================
+   PAINEL INTELIGENTE — HOME
+========================================== */
+.smart-panel-section {
+  padding: 18px 4vw 28px;
+}
+.smart-panel-sub {
+  max-width: 760px;
+  margin: 0 auto 20px;
+  text-align: center;
+  color: var(--cor-sub, #aab4c4);
+}
+.smart-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.smart-highlight-card {
+  background: rgba(15, 30, 60, 0.6);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 12px;
+  padding: 14px;
+}
+.smart-highlight-card h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: var(--dourado);
+}
+.smart-highlight-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.smart-index-box,
+.smart-timeline-box {
+  background: rgba(8, 15, 29, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.smart-index-box h3,
+.smart-timeline-box h3 {
+  margin: 0 0 6px;
+  color: var(--dourado);
+  font-size: 1.05rem;
+}
+.smart-index-note {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  color: var(--cor-sub, #aab4c4);
+}
+.smart-index-wrap {
+  overflow-x: auto;
+}
+.smart-index-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+}
+.smart-index-table th,
+.smart-index-table td {
+  border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+  padding: 10px 8px;
+  text-align: left;
+  font-size: 0.86rem;
+}
+.smart-index-table th {
+  font-size: 0.79rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cor-sub, #aab4c4);
+}
+.smart-index-table td small {
+  display: block;
+  margin-top: 4px;
+  color: var(--cor-sub, #aab4c4);
+  font-size: 0.75rem;
+}
+.badge-alta,
+.badge-media,
+.badge-baixa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.badge-alta {
+  background: rgba(30, 190, 100, 0.2);
+  color: #7ef5be;
+  border: 1px solid rgba(30, 190, 100, 0.35);
+}
+.badge-media {
+  background: rgba(255, 180, 30, 0.2);
+  color: #ffd26b;
+  border: 1px solid rgba(255, 180, 30, 0.35);
+}
+.badge-baixa {
+  background: rgba(220, 60, 60, 0.2);
+  color: #ffb6b6;
+  border: 1px solid rgba(220, 60, 60, 0.35);
+}
+.smart-index-legend {
+  margin: 10px 0 0;
+  font-size: 0.78rem;
+  color: var(--cor-sub, #aab4c4);
+}
+.smart-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.smart-timeline li {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.smart-timeline li strong {
+  color: var(--dourado);
+}
+.smart-timeline li span {
+  color: var(--cor-sub, #aab4c4);
+  font-size: 0.85rem;
+}
+html[data-theme="light"] .smart-highlight-card {
+  background: #ffffff;
+  border-color: rgba(139, 105, 20, 0.2);
+}
+html[data-theme="light"] .smart-index-box,
+html[data-theme="light"] .smart-timeline-box {
+  background: #ffffff;
+  border-color: rgba(139, 105, 20, 0.2);
+}
+html[data-theme="light"] .smart-panel-sub,
+html[data-theme="light"] .smart-index-note,
+html[data-theme="light"] .smart-index-legend,
+html[data-theme="light"] .smart-timeline li span,
+html[data-theme="light"] .smart-index-table th,
+html[data-theme="light"] .smart-index-table td small {
+  color: #5b6270;
+}
+@media (max-width: 700px) {
+  .smart-timeline li {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================
    FORMULÁRIOS PADRÃO (orçamento, multi, contato)
 ========================================== */
 .section-form {
