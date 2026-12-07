@@ -271,10 +271,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Instalar Supabase CLI
-        uses: supabase/setup-cli@v1
+      - name: Configurar Node.js (para Supabase CLI)
+        uses: actions/setup-node@v4
         with:
-          version: latest
+          node-version: '20'
+
+      - name: Instalar Supabase CLI (npm)
+        run: |
+          npm install -g supabase@2
+          supabase --version
 
       # A checagem do token é só um pré-diagnóstico: uma
       # instabilidade momentânea da API do Supabase (429/5xx)
