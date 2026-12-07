@@ -1052,6 +1052,31 @@ html[data-theme="light"] .panel-box textarea { background: #fafaf6; color: #222;
   text-align: center;
   color: var(--cor-sub, #aab4c4);
 }
+.smart-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 0 auto 16px;
+  max-width: 920px;
+}
+.smart-proof-item {
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: center;
+  background: rgba(15, 30, 60, 0.45);
+}
+.smart-proof-item strong {
+  display: block;
+  color: var(--dourado);
+  font-size: 1.15rem;
+  margin-bottom: 4px;
+}
+.smart-proof-item span {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--cor-sub, #aab4c4);
+}
 .smart-highlights {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -1245,6 +1270,10 @@ html[data-theme="light"] .smart-highlight-card {
   background: #ffffff;
   border-color: rgba(139, 105, 20, 0.2);
 }
+html[data-theme="light"] .smart-proof-item {
+  background: #ffffff;
+  border-color: rgba(139, 105, 20, 0.2);
+}
 html[data-theme="light"] .smart-index-box,
 html[data-theme="light"] .smart-timeline-box,
 html[data-theme="light"] .smart-ops-box,
@@ -1262,7 +1291,8 @@ html[data-theme="light"] .smart-index-table th,
 html[data-theme="light"] .smart-index-table td small,
 html[data-theme="light"] .smart-kpi-label,
 html[data-theme="light"] .smart-updated-at,
-html[data-theme="light"] .smart-conversion-rate {
+html[data-theme="light"] .smart-conversion-rate,
+html[data-theme="light"] .smart-proof-item span {
   color: #5b6270;
 }
 html[data-theme="light"] .smart-kpi-card strong {
