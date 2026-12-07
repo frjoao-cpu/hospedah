@@ -225,10 +225,10 @@
       </div>
 
       <button class="btn btn-primary" id="btnReservar" onclick="enviarReserva()" style="margin-bottom:10px;">
-        📩 Enviar Solicitação de Reserva
+        📩 Consultar disponibilidade
       </button>
       <button class="btn btn-whatsapp" id="btnWhatsApp" onclick="abrirWhatsAppReserva()" style="margin-bottom:10px;">
-        📱 Reservar via WhatsApp
+        📱 Consultar disponibilidade via WhatsApp
       </button>
 
       <p style="font-size:0.72em; color:var(--cor-sub); text-align:center; margin-top:8px; line-height:1.5;">
@@ -1142,7 +1142,7 @@ async function enviarReserva() {
     toast('Redirecionando para WhatsApp com resumo da reserva...', 'success');
   } finally {
     btn.disabled = false;
-    btn.innerHTML = '📩 Enviar Solicitação de Reserva';
+    btn.innerHTML = '📩 Consultar disponibilidade';
   }
 }
 
