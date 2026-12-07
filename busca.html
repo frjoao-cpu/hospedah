@@ -141,6 +141,7 @@
         </div>
       </div>
     </div>
+    <div id="smartRecommendations" class="smart-recommendations" style="display:none;"></div>
 
     <div class="cards-list" id="cardsList">
       <!-- skeleton cards shown while Supabase prices load -->
@@ -189,7 +190,16 @@
 // ============================================================
 const SUPABASE_URL = 'https://ydrmjoppjxtmnwtvtinb.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlkcm1qb3Bwanh0bW53dHZ0aW5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyNzA3MzksImV4cCI6MjA5MTg0NjczOX0.Gp4ed332v62sC5e5GXXbPqOIBNpS4EzMCFawnBJE_Cw';
-const _sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const _sb = (window.supabase && typeof window.supabase.createClient === 'function')
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : {
+      from() {
+        return {
+          select: async () => ({ data: [] }),
+        };
+      },
+      rpc: async () => ({ data: [] }),
+    };
 
 // ============================================================
 // DADOS DOS RESORTS (fallback estático enquanto Supabase carrega)
@@ -294,6 +304,97 @@ let amenitiesSel = new Set();
 let currentView = 'list';
 let todasRegrasPreco = [];   // todas as regras carregadas do Supabase
 const MS_PER_DAY = 86400000;
+let smartMatchState = { active: false, fallback: false, intent: null };
+
+function normalizeText(v) {
+  return String(v || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function buildSmartIntent(rawQuery) {
+  const q = normalizeText(rawQuery);
+  const tokens = q.split(/\s+/).filter(Boolean);
+  const has = (arr) => arr.some(t => q.includes(t));
+  const guestsMatch = q.match(/(\d{1,2})\s*(pessoas|hospedes|hóspedes)/);
+  const maxPriceMatch = q.match(/(?:ate|até|max|maximo|máximo)\s*(?:r\$)?\s*(\d{2,6})/);
+  const minPriceMatch = q.match(/(?:a partir de|min|minimo|mínimo)\s*(?:r\$)?\s*(\d{2,6})/);
+
+  return {
+    query: q,
+    tokens,
+    guests: guestsMatch ? Number(guestsMatch[1]) : null,
+    maxPrice: maxPriceMatch ? Number(maxPriceMatch[1]) : null,
+    minPrice: minPriceMatch ? Number(minPriceMatch[1]) : null,
+    praia: has(['praia', 'mar', 'beira mar']),
+    termas: has(['termas', 'spa', 'aguas', 'águas', 'quente']),
+    luxo: has(['luxo', 'premium', '5 estrelas', '5 estrela', 'alto padrao', 'alto padrão', 'exclusivo']),
+    familia: has(['familia', 'família', 'crianca', 'criança', 'kids']),
+    economico: has(['barato', 'economico', 'econômico', 'promocao', 'promoção', 'baixo custo']),
+    descanso: has(['descanso', 'calmo', 'relax', 'tranquilo']),
+    focoPiscina: has(['piscina', 'parque aquatico', 'parque aquático']),
+    focoGastronomia: has(['restaurante', 'gastronomia', 'cafe da manha', 'café da manhã']),
+  };
+}
+
+function scoreSmartMatch(resort, intent, selectedGuests) {
+  let score = resort.nota * 12;
+  const tipo = normalizeText(resort.tipo);
+  const nomeCidade = normalizeText(resort.nome + ' ' + resort.cidade);
+  const comodidades = (resort.comodidades || []).map(normalizeText);
+  const guests = Number(selectedGuests || intent.guests || 0);
+
+  if (intent.query && (nomeCidade.includes(intent.query) || intent.tokens.some(t => t.length >= 3 && nomeCidade.includes(t)))) score += 30;
+  if (intent.praia && tipo === 'praia') score += 28;
+  if (intent.termas && (tipo === 'termas' || nomeCidade.includes('thermas'))) score += 22;
+  if (intent.focoPiscina && comodidades.some(c => c.includes('piscina') || c.includes('parque aquatico'))) score += 18;
+  if (intent.focoGastronomia && comodidades.some(c => c.includes('restaurante') || c.includes('cafe da manha'))) score += 15;
+  if (intent.luxo && (resort.nota >= 4.7 || nomeCidade.includes('wyndham'))) score += 16;
+  if (intent.familia && resort.capacidade >= 4) score += 14;
+  if (intent.economico && resort.preco <= 380) score += 16;
+  if (intent.descanso && (tipo === 'termas' || comodidades.some(c => c.includes('spa')))) score += 12;
+  if (guests > 0) score += resort.capacidade >= guests ? 12 : -24;
+  if (intent.maxPrice && resort.preco <= intent.maxPrice) score += 12;
+  if (intent.minPrice && resort.preco >= intent.minPrice) score += 5;
+
+  return Math.max(0, Math.round(score));
+}
+
+function renderSmartRecommendations(lista, intent) {
+  const box = document.getElementById('smartRecommendations');
+  if (!box) return;
+  if (!smartMatchState.active || lista.length === 0) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+
+  const top = [...lista]
+    .sort((a, b) => Number(b._smartScore || 0) - Number(a._smartScore || 0))
+    .slice(0, 3);
+
+  const reason = smartMatchState.fallback
+    ? 'Não encontramos correspondência exata. Aplicamos busca semântica por intenção.'
+    : 'Resultados ordenados por intenção, perfil e aderência da busca.';
+
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="smart-recommendations-head">
+      <strong>🤖 Smart Match ativo</strong>
+      <span>${reason}</span>
+    </div>
+    <div class="smart-recommendations-grid">
+      ${top.map(r => `
+        <button class="smart-rec-item" type="button" onclick="abrirNoMapa('${r.id}')">
+          <span>${r.icon} ${r.nome}</span>
+          <small>Score ${r._smartScore || 0}% · ${r.cidade}</small>
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
 
 // ============================================================
 // PREÇOS DINÂMICOS — carregar do Supabase e aplicar por datas
@@ -436,6 +537,13 @@ function resortsComPrecoDinamico(entrada, saida) {
 // INIT MAPA
 // ============================================================
 function initMap() {
+  if (!window.L) {
+    const mapEl = document.getElementById('map');
+    if (mapEl) {
+      mapEl.innerHTML = '<div style="padding:16px;color:var(--cor-sub);font-size:.82em;">Mapa temporariamente indisponível.</div>';
+    }
+    return;
+  }
   map = L.map('map', { zoomControl: true }).setView([-21.5, -47.5], 7);
 
   L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
@@ -473,6 +581,7 @@ function createIcon(icon, highlight = false) {
 // RENDERIZAR MARCADORES
 // ============================================================
 function renderMarkers(lista) {
+  if (!window.L || !map) return;
   // Remover marcadores antigos
   Object.values(markers).forEach(m => m.remove());
   markers = {};
@@ -533,7 +642,8 @@ function renderStars(nota) {
 // ============================================================
 function renderCards(lista) {
   const el = document.getElementById('cardsList');
-  document.getElementById('resultsCount').innerHTML = `<strong>${lista.length}</strong> acomodação${lista.length !== 1 ? 'ões' : ''} encontrada${lista.length !== 1 ? 's' : ''}`;
+  const smartLabel = smartMatchState.active ? ' · <span class="smart-mode-label">Smart Match</span>' : '';
+  document.getElementById('resultsCount').innerHTML = `<strong>${lista.length}</strong> acomodação${lista.length !== 1 ? 'ões' : ''} encontrada${lista.length !== 1 ? 's' : ''}${smartLabel}`;
 
   if (lista.length === 0) {
     const hints = getActiveFilterHints();
@@ -576,6 +686,7 @@ function renderCards(lista) {
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <div class="resort-card-name" style="margin-bottom:0;">${r.nome}</div>
           <span class="card-score-badge" title="Nota dos hóspedes">⭐ ${r.nota}</span>
+          ${smartMatchState.active ? `<span class="card-score-badge" title="Aderência da IA">🤖 ${r._smartScore || 0}%</span>` : ''}
         </div>
         <div class="resort-card-city">📍 ${r.cidade}</div>
         <div class="resort-card-tags">
@@ -645,6 +756,7 @@ function renderCards(lista) {
 })();
 
 function abrirNoMapa(id) {
+  if (!window.L || !map) return;
   const m = markers[id];
   if (m) {
     map.setView(m.getLatLng(), 14, { animate: true });
@@ -653,6 +765,7 @@ function abrirNoMapa(id) {
 }
 
 function pulseMarker(id) {
+  if (!window.L || !map) return;
   Object.entries(markers).forEach(([k, m]) => {
     m.setIcon(createIcon(RESORTS.find(r => r.id === k)?.icon || '📍', k === id));
   });
@@ -753,18 +866,20 @@ function ordenar(lista) {
 }
 
 function filtrar() {
-  const destino   = document.getElementById('f_destino').value.toLowerCase();
+  const destinoRaw = document.getElementById('f_destino').value.trim();
+  const destino   = normalizeText(destinoRaw);
   const hospedes  = parseInt(document.getElementById('f_hospedes').value, 10) || 0;
   const precoMin  = parseFloat(document.getElementById('f_preco_min').value) || 0;
   const precoMax  = parseFloat(document.getElementById('f_preco_max').value) || Infinity;
   const tipo      = document.getElementById('f_tipo').value;
   const notaMin   = parseFloat(document.getElementById('f_nota').value) || 0;
+  const smartIntent = buildSmartIntent(destinoRaw);
+  const isSmartQuery = destino.length >= 3;
 
   const { entrada, saida } = getDatasFiltro();
   const listaBase = resortsComPrecoDinamico(entrada, saida);
 
-  resultados = listaBase.filter(r => {
-    if (destino && !r.nome.toLowerCase().includes(destino) && !r.cidade.toLowerCase().includes(destino)) return false;
+  let baseFiltrada = listaBase.filter(r => {
     if (hospedes && r.capacidade < hospedes) return false;
     if (r.preco < precoMin || r.preco > precoMax) return false;
     if (tipo && r.tipo !== tipo) return false;
@@ -776,8 +891,34 @@ function filtrar() {
     return true;
   });
 
-  const listaSorted = ordenar(resultados);
+  let listaFinal = baseFiltrada;
+  smartMatchState = { active: false, fallback: false, intent: null };
+
+  if (isSmartQuery) {
+    const strict = baseFiltrada.filter(r => {
+      const nome = normalizeText(r.nome);
+      const cidade = normalizeText(r.cidade);
+      return nome.includes(destino) || cidade.includes(destino);
+    });
+
+    if (strict.length > 0) {
+      listaFinal = strict.map(r => ({ ...r, _smartScore: scoreSmartMatch(r, smartIntent, hospedes) }));
+      smartMatchState = { active: true, fallback: false, intent: smartIntent };
+    } else {
+      listaFinal = baseFiltrada
+        .map(r => ({ ...r, _smartScore: scoreSmartMatch(r, smartIntent, hospedes) }))
+        .filter(r => r._smartScore >= 35)
+        .sort((a, b) => b._smartScore - a._smartScore);
+      smartMatchState = { active: true, fallback: true, intent: smartIntent };
+    }
+  }
+
+  resultados = listaFinal;
+  const listaSorted = smartMatchState.active
+    ? [...resultados].sort((a, b) => Number(b._smartScore || 0) - Number(a._smartScore || 0))
+    : ordenar(resultados);
   renderCards(listaSorted);
+  renderSmartRecommendations(listaSorted, smartIntent);
   renderMarkers(listaSorted);
   updateAdvBadge();
   updateLimparBtn();
@@ -980,32 +1121,52 @@ function setView(v) {
 // ============================================================
 // INIT FLATPICKR filtro datas
 // ============================================================
-window.fpEntrada = flatpickr('#f_entrada', {
-  locale: 'pt',
-  minDate: 'today',
-  dateFormat: 'd/m/Y',
-  onChange(d) {
-    if (d[0]) {
-      // Auto-advance: open saída picker with minDate = next day
-      const nextDay = new Date(d[0]);
-      nextDay.setDate(nextDay.getDate() + 1);
-      window.fpSaida.set('minDate', nextDay);
-      // If current saída is before the new minDate, clear it
-      if (window.fpSaida.selectedDates[0] && window.fpSaida.selectedDates[0] <= d[0]) {
-        window.fpSaida.clear();
+if (typeof window.flatpickr === 'function') {
+  window.fpEntrada = flatpickr('#f_entrada', {
+    locale: 'pt',
+    minDate: 'today',
+    dateFormat: 'd/m/Y',
+    onChange(d) {
+      if (d[0]) {
+        // Auto-advance: open saída picker with minDate = next day
+        const nextDay = new Date(d[0]);
+        nextDay.setDate(nextDay.getDate() + 1);
+        window.fpSaida.set('minDate', nextDay);
+        // If current saída is before the new minDate, clear it
+        if (window.fpSaida.selectedDates[0] && window.fpSaida.selectedDates[0] <= d[0]) {
+          window.fpSaida.clear();
+        }
+        window.fpSaida.open();
       }
-      window.fpSaida.open();
+      filtrar();
     }
-    filtrar();
-  }
-});
+  });
 
-window.fpSaida = flatpickr('#f_saida', {
-  locale: 'pt',
-  minDate: 'today',
-  dateFormat: 'd/m/Y',
-  onChange(d) { if (d[0]) filtrar(); }
-});
+  window.fpSaida = flatpickr('#f_saida', {
+    locale: 'pt',
+    minDate: 'today',
+    dateFormat: 'd/m/Y',
+    onChange(d) { if (d[0]) filtrar(); }
+  });
+} else {
+  function makeDateFallback() {
+    return {
+      selectedDates: [],
+      setDate() {},
+      clear() { this.selectedDates = []; },
+      set() {},
+      open() {},
+      formatDate(d) {
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
+    };
+  }
+  window.fpEntrada = makeDateFallback();
+  window.fpSaida = makeDateFallback();
+}
 
 // ============================================================
 // INIT

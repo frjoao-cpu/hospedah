@@ -450,6 +450,10 @@ body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--c
       <div class="stats-grid" id="dashStats">
         <div class="loading-spinner"><div class="spinner"></div> Carregando...</div>
       </div>
+      <div class="card" id="dashIntelligence" style="margin-top:14px;">
+        <div class="card-title">🧠 Inteligência operacional (30–90 dias)</div>
+        <div class="loading-spinner"><div class="spinner"></div> Carregando previsões...</div>
+      </div>
       <div class="card" style="margin-top:20px;">
         <div class="card-title">🛎️ Últimas Solicitações de Reserva</div>
         <div class="table-wrap">
@@ -1088,13 +1092,17 @@ async function carregarDashboard(email, role) {
       { count: totalConf },
       { data: recentes },
       { data: valores },
-      { data: leads }
+      { data: leads },
+      { data: reservas90 }
     ] = await Promise.all([
       _sb.from('reservas_hospede').select('*', { count: 'exact', head: true }).eq('status', 'pendente'),
       _sb.from('reservas_hospede').select('*', { count: 'exact', head: true }).eq('status', 'confirmada'),
       _sb.from('reservas_hospede').select('*').order('criado_em', { ascending: false }).limit(5),
       _sb.from('reservas_hospede').select('valor_total'),
-      _sb.from('leads').select('status_pipeline,whatsapp,criado_em,atualizado_em').gte('criado_em', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
+      _sb.from('leads').select('status_pipeline,whatsapp,criado_em,atualizado_em').gte('criado_em', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()),
+      _sb.from('reservas_hospede')
+        .select('status,resort_nome,criado_em,data_entrada,valor_total')
+        .gte('criado_em', new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString())
     ]);
 
     const pend  = totalPend || 0;
@@ -1114,6 +1122,58 @@ async function carregarDashboard(email, role) {
         )
       : 0;
     const ticketMedio = conf ? total / conf : 0;
+    const reservas90d = reservas90 || [];
+
+    const hoje = new Date();
+    const msDia = 86400000;
+    const inicio30 = new Date(hoje.getTime() - 30 * msDia);
+    const inicio60 = new Date(hoje.getTime() - 60 * msDia);
+    const futuro30 = new Date(hoje.getTime() + 30 * msDia);
+    const criadas30 = reservas90d.filter(r => r.criado_em && new Date(r.criado_em) >= inicio30);
+    const criadasPrev30 = reservas90d.filter(r => r.criado_em && new Date(r.criado_em) >= inicio60 && new Date(r.criado_em) < inicio30);
+    const confirmadas90 = reservas90d.filter(r => r.status === 'confirmada');
+    const canceladas90 = reservas90d.filter(r => r.status === 'cancelada');
+    const pendenciasAntigas = reservas90d.filter(r => r.status === 'pendente' && r.criado_em && (hoje - new Date(r.criado_em)) / msDia >= 2);
+    const reservasProximos30 = reservas90d.filter(r => {
+      if (!r.data_entrada) return false;
+      const entrada = new Date(r.data_entrada + 'T00:00:00');
+      return entrada >= hoje && entrada <= futuro30;
+    });
+
+    const tendenciaPct = criadasPrev30.length
+      ? Math.round(((criadas30.length - criadasPrev30.length) / criadasPrev30.length) * 100)
+      : 0;
+    const previsaoDemanda30 = Math.max(0, Math.round(criadas30.length + (criadas30.length * (tendenciaPct / 100))));
+    const taxaCancelamento90 = confirmadas90.length
+      ? Math.round((canceladas90.length / (confirmadas90.length + canceladas90.length)) * 100)
+      : 0;
+
+    function regiaoPorResort(nome) {
+      const n = String(nome || '').toLowerCase();
+      if (n.includes('juquehy')) return 'Litoral SP';
+      if (n.includes('ipioca') || n.includes('maceio')) return 'Nordeste';
+      if (n.includes('olimp') || n.includes('sao pedro') || n.includes('thermas') || n.includes('wyndham') || n.includes('solar') || n.includes('hot beach')) return 'Interior SP';
+      return 'Outras regiões';
+    }
+
+    const regiaoMap = {};
+    confirmadas90.forEach(r => {
+      const regiao = regiaoPorResort(r.resort_nome);
+      if (!regiaoMap[regiao]) regiaoMap[regiao] = { qtd: 0, receita: 0 };
+      regiaoMap[regiao].qtd += 1;
+      regiaoMap[regiao].receita += Number(r.valor_total || 0);
+    });
+    const performanceRegiao = Object.entries(regiaoMap)
+      .sort((a, b) => b[1].receita - a[1].receita)
+      .slice(0, 3);
+
+    const alertas = [];
+    if (taxaResposta < 70) alertas.push(`📉 Taxa de resposta em ${taxaResposta}% (meta recomendada: 70%+)`);
+    if (taxaFechamento < 20) alertas.push(`💬 Taxa de fechamento WhatsApp em ${taxaFechamento}% (meta recomendada: 20%+)`);
+    if (taxaCancelamento90 >= 15) alertas.push(`⚠️ Taxa de cancelamento em ${taxaCancelamento90}% nos últimos 90 dias`);
+    if (pendenciasAntigas.length >= 5) alertas.push(`⏱️ ${pendenciasAntigas.length} reservas pendentes há mais de 48h`);
+    if (previsaoDemanda30 < criadas30.length) alertas.push('📊 Previsão de demanda aponta desaceleração para os próximos 30 dias');
+    if (alertas.length === 0) alertas.push('✅ Operação estável: principais indicadores dentro da faixa monitorada.');
 
     document.getElementById('dashStats').innerHTML = `
       <div class="stat-card"><div class="stat-val">${leadsComWhats.length}</div><div class="stat-lbl">Leads WhatsApp (30d)</div></div>
@@ -1124,6 +1184,33 @@ async function carregarDashboard(email, role) {
       <div class="stat-card"><div class="stat-val">${tempoMedioFechamento}d</div><div class="stat-lbl">Tempo médio p/ fechar</div></div>
       <div class="stat-card"><div class="stat-val">${fmtMoney(ticketMedio)}</div><div class="stat-lbl">Ticket médio (confirmadas)</div></div>
       <div class="stat-card"><div class="stat-val">${pend + conf}</div><div class="stat-lbl">Reservas em operação</div></div>
+    `;
+
+    document.getElementById('dashIntelligence').innerHTML = `
+      <div class="card-title">🧠 Inteligência operacional (30–90 dias)</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px;">
+        <div class="stat-card"><div class="stat-val">${previsaoDemanda30}</div><div class="stat-lbl">Previsão de demanda (30d)</div></div>
+        <div class="stat-card"><div class="stat-val">${tendenciaPct >= 0 ? '+' : ''}${tendenciaPct}%</div><div class="stat-lbl">Tendência vs período anterior</div></div>
+        <div class="stat-card"><div class="stat-val">${reservasProximos30.length}</div><div class="stat-lbl">Check-ins próximos 30d</div></div>
+        <div class="stat-card"><div class="stat-val">${taxaCancelamento90}%</div><div class="stat-lbl">Risco de cancelamento (90d)</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--borda);border-radius:10px;padding:12px;">
+          <div style="font-size:0.8em;color:var(--dourado);font-weight:700;margin-bottom:8px;">📍 Performance por região</div>
+          ${performanceRegiao.length ? performanceRegiao.map(([regiao, dados]) => `
+            <div style="display:flex;justify-content:space-between;font-size:0.82em;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+              <span>${esc(regiao)}</span>
+              <strong>${dados.qtd} reservas · ${fmtMoney(dados.receita)}</strong>
+            </div>
+          `).join('') : '<p style="font-size:0.82em;color:var(--cor-sub);">Sem dados suficientes para exibir regiões.</p>'}
+        </div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--borda);border-radius:10px;padding:12px;">
+          <div style="font-size:0.8em;color:var(--dourado);font-weight:700;margin-bottom:8px;">🚨 Alertas automáticos</div>
+          <ul style="padding-left:18px;margin:0;">
+            ${alertas.map(msg => `<li style="font-size:0.82em;color:var(--cor-sub);margin-bottom:6px;">${esc(msg)}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
     `;
 
     document.getElementById('dashRecentBody').innerHTML = recList.map(r => `
@@ -1140,6 +1227,7 @@ async function carregarDashboard(email, role) {
     `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--cor-sub);padding:20px;">Nenhuma reserva encontrada.</td></tr>';
   } catch (e) {
     document.getElementById('dashStats').innerHTML = '<p style="color:var(--cor-sub);">Erro ao carregar dados.</p>';
+    document.getElementById('dashIntelligence').innerHTML = '<div class="card-title">🧠 Inteligência operacional (30–90 dias)</div><p style="color:var(--cor-sub);">Erro ao calcular previsões e alertas.</p>';
   }
 }
 

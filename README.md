@@ -63,6 +63,12 @@ hospedah/
 | Deploy | GitHub Pages (CI/CD via GitHub Actions) |
 | PWA | Service Worker + Web App Manifest |
 
+## Recursos MVP já implementados na plataforma
+
+- **HOSPEDAH Smart Match (busca inteligente):** busca semântica por intenção, fallback inteligente quando não há correspondência exata, ranking por perfil e recomendações automáticas no topo da busca.
+- **Busca resiliente:** a página de busca continua funcional mesmo sem dependências externas de CDN, preservando listagem e filtros principais.
+- **Dashboard estratégico (painel):** funil WhatsApp, previsão de demanda (30 dias), tendência vs período anterior, risco de cancelamento (90 dias), performance por região e alertas automáticos operacionais.
+
 ## Convenções de CSS
 
 A ordem correta de importação em **todas as páginas** é:

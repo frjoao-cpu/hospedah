@@ -214,6 +214,76 @@ details.adv-filters[open] > summary { color: var(--dourado); border-color: var(-
 }
 
 .results-header strong { color: var(--dourado); }
+.smart-mode-label {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(212,175,55,0.35);
+  color: var(--dourado);
+  font-size: 0.78em;
+}
+
+.smart-recommendations {
+  margin-bottom: 12px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: linear-gradient(140deg, rgba(20,40,80,0.8), rgba(11,28,61,0.88));
+  padding: 12px;
+}
+
+.smart-recommendations-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.smart-recommendations-head strong {
+  color: var(--dourado);
+  font-size: 0.86em;
+}
+
+.smart-recommendations-head span {
+  color: var(--cor-sub);
+  font-size: 0.78em;
+}
+
+.smart-recommendations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.smart-rec-item {
+  text-align: left;
+  border: 1px solid rgba(212,175,55,0.22);
+  background: rgba(255,255,255,0.03);
+  border-radius: 10px;
+  color: var(--cor-texto);
+  padding: 10px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.smart-rec-item:hover {
+  border-color: rgba(212,175,55,0.5);
+  background: rgba(212,175,55,0.08);
+}
+
+.smart-rec-item span {
+  display: block;
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+.smart-rec-item small {
+  display: block;
+  margin-top: 4px;
+  color: var(--cor-sub);
+  font-size: 0.76em;
+}
 
 .cards-list {
   display: flex;
