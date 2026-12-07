@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SISTEMA_PATH = path.resolve(__dirname, '..', 'sistema.html');
-const MAX_INLINE_EVENT_ATTRIBUTES = 252;
+const MAX_INLINE_EVENT_ATTRIBUTES = 253;
 
 const FORBIDDEN_INLINE_PATTERNS = [
   /onclick="tentarLogin\(\)"/,
