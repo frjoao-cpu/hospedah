@@ -29,7 +29,7 @@
 /* ── DROPDOWN MAIS ── */
 .nav-dropdown-wrap { position:relative; }
 .nav-more-btn {
-  background:none; border:none; color:rgba(232,234,240,.85); font-family:inherit; font-size:.84em; font-weight:500;
+  background:none; color:rgba(232,234,240,.85); font-family:inherit; font-size:.84em; font-weight:500;
   padding:6px 14px; border-radius:20px; border:1px solid rgba(212,175,55,.18); cursor:pointer;
   transition:background .2s, color .2s, border-color .2s, box-shadow .2s;
 }
