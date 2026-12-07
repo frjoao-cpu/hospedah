@@ -150,7 +150,7 @@ serve(async (req: Request): Promise<Response> => {
   <div style="max-width:600px;margin:auto;background:#fff;border-radius:12px;overflow:hidden">
     <div style="background:#0B1C3D;padding:24px;text-align:center">
       <h1 style="color:#D4AF37;margin:0;font-size:28px">HOSPEDAH</h1>
-      <p style="color:#aab4c4;margin:6px 0 0">Sua experiência começa aqui</p>
+      <p style="color:#aab4c4;margin:6px 0 0">Tecnologia que conecta. Oportunidades que transformam</p>
     </div>
     <div style="padding:24px">
       <h2 style="color:#0B1C3D">Olá, ${record.nome_hospede}! ✅</h2>
