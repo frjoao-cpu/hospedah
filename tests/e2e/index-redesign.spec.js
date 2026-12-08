@@ -38,6 +38,10 @@ test.describe('Homepage redesign integrations', () => {
     await expect(cards.nth(1)).toContainText('São Pedro Thermas Resort');
     await expect(cards.nth(2)).toContainText('Olímpia Park Resort');
     await expect(cards.nth(3)).toContainText('Hot Beach Suítes');
+    await expect(cards.nth(3)).toContainText('1 dormitório · Vista para o pôr do sol · 1 semana em média temporada');
+    await expect(cards.nth(3)).toContainText('R$ 17.400');
+    await expect(cards.nth(3).getByRole('button', { name: 'Ver oportunidade' }))
+      .toHaveAttribute('onclick', /1 dormitório, vista para o pôr do sol.*1 semana em média temporada, R\$ 17\.400/);
     await expect(cards.nth(4)).toContainText('Ipioca Beach Park Maceió');
 
     const optimizedImages = page.locator('#oportunidades .score-op-card img[loading="lazy"][decoding="async"]');
