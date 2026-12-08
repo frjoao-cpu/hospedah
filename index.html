@@ -626,6 +626,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 #hospedah-experience .hx-modal { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.85); display: grid; place-items: center; padding: 18px; }
 #hospedah-experience .hx-modal-content { position: relative; background: var(--hx-navy); border: 1px solid var(--hx-gold); border-radius: 15px; width: min(650px, 100%); max-height: 85vh; overflow: auto; padding: 25px; }
 #hospedah-experience .hx-modal-content img { width: 100%; height: auto; border-radius: 10px; }
+#hospedah-experience .hx-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#hospedah-experience .hx-gallery img { display: block; height: 150px; object-fit: cover; }
 #hospedah-experience .hx-close { position: absolute; right: 14px; top: 10px; background: transparent; border: 0; color: white; font-size: 28px; }
 @media(max-width: 900px) {
   #hospedah-experience .hx-layout { grid-template-columns: 1fr; }
@@ -648,10 +650,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   if (!root || root.dataset.initialized) return;
   root.dataset.initialized = 'true';
   const resorts = {
-    hotbeach: { name: 'Hot Beach Suites', city: 'Olímpia • SP', image: 'https://i.imgur.com/AmFSwwd.jpeg', tour: '', video: '' },
-    saopedro: { name: 'São Pedro Thermas', city: 'São Pedro • SP', image: 'https://i.imgur.com/pyEKOtQ.jpeg', tour: '', video: '' },
-    ipioca: { name: 'Ipioca Beach Resort', city: 'Maceió • AL', image: 'https://i.imgur.com/o4Esa54.jpg', tour: '', video: '' },
-    porto2life: { name: 'Porto 2 Life', city: 'Porto de Galinhas • PE', image: 'https://i.imgur.com/x23SHdy.jpeg', tour: '', video: '' }
+    hotbeach: { name: 'Hot Beach Suites', city: 'Olímpia • SP', gallery: '#hotbeach .gallery', tour: '' },
+    saopedro: { name: 'São Pedro Thermas', city: 'São Pedro • SP', gallery: '#sp-fotos-panel .gallery', tour: '' },
+    ipioca: { name: 'Ipioca Beach Resort', city: 'Maceió • AL', gallery: '#ipioca .gallery', tour: '' },
+    porto2life: { name: 'Porto 2 Life', city: 'Porto de Galinhas • PE', gallery: '#portoi2 .gallery', tour: '' }
   };
   const modal = root.querySelector('#hx-modal');
   const title = root.querySelector('#hx-modal-title');
@@ -669,8 +671,27 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if (opener) opener.focus();
   }
   function showGallery(resort) {
-    openModal(resort.name, `<img src="${resort.image}" alt="${resort.name}">
-      <p>${resort.city}</p><p>Conheça este empreendimento com a HOSPEDAH.</p>`);
+    const images = document.querySelectorAll(`${resort.gallery} img`);
+    openModal(resort.name, '');
+    const city = document.createElement('p');
+    city.textContent = resort.city;
+    body.appendChild(city);
+    if (!images.length) {
+      const message = document.createElement('p');
+      message.textContent = 'Fotos indisponíveis no momento.';
+      body.appendChild(message);
+      return;
+    }
+    const gallery = document.createElement('div');
+    gallery.className = 'hx-gallery';
+    images.forEach(image => {
+      const copy = document.createElement('img');
+      copy.src = image.src;
+      copy.alt = image.alt;
+      copy.loading = 'lazy';
+      gallery.appendChild(copy);
+    });
+    body.appendChild(gallery);
   }
   function showTour(resort) {
     if (resort.tour) {

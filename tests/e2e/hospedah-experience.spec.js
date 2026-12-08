@@ -7,18 +7,21 @@ test('exibe os empreendimentos e abre a galeria de cada um', async ({ page }) =>
   const modal = section.getByRole('dialog');
   await expect(section.getByRole('heading', { name: 'Destinos que encantam.' })).toBeVisible();
   await expect(section.locator('.hx-card')).toHaveCount(4);
-  for (const [id, name, city] of [
-    ['hotbeach', 'Hot Beach Suites', 'Olímpia • SP'],
-    ['saopedro', 'São Pedro Thermas', 'São Pedro • SP'],
-    ['ipioca', 'Ipioca Beach Resort', 'Maceió • AL'],
-    ['porto2life', 'Porto 2 Life', 'Porto de Galinhas • PE']
+  for (const [id, name, city, source, count] of [
+    ['hotbeach', 'Hot Beach Suites', 'Olímpia • SP', '#hotbeach .gallery img', 10],
+    ['saopedro', 'São Pedro Thermas', 'São Pedro • SP', '#sp-fotos-panel .gallery img', 10],
+    ['ipioca', 'Ipioca Beach Resort', 'Maceió • AL', '#ipioca .gallery img', 11],
+    ['porto2life', 'Porto 2 Life', 'Porto de Galinhas • PE', '#portoi2 .gallery img', 12]
   ]) {
     const button = section.locator(`[data-hx-resort="${id}"]`);
     await button.click();
     await expect(modal).toBeVisible();
     await expect(modal.getByRole('heading')).toHaveText(name);
     await expect(modal).toContainText(city);
-    await expect(modal.locator('img')).toHaveAttribute('alt', name);
+    const images = modal.locator('.hx-gallery img');
+    await expect(images).toHaveCount(count);
+    expect(await images.evaluateAll(nodes => nodes.map(node => [node.getAttribute('src'), node.getAttribute('alt')])))
+      .toEqual(await page.locator(source).evaluateAll(nodes => nodes.map(node => [node.getAttribute('src'), node.getAttribute('alt')])));
     await page.keyboard.press('Tab');
     await expect(modal.getByRole('button', { name: 'Fechar' })).toBeFocused();
     await page.keyboard.press('Escape');
