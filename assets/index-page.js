@@ -384,27 +384,110 @@ function heroCTAClick() {
    TABS GALERIA
 ===================== */
 document.addEventListener('DOMContentLoaded', function () {
-  var tabs   = document.querySelectorAll('.tab');
-  var blocks = document.querySelectorAll('.gallery-block');
+  var experience = document.getElementById('hospedah-experience');
+  if (!experience) return;
 
-  tabs.forEach(function (tab, idx) {
+  var tabs = Array.from(experience.querySelectorAll('#galeria .tab'));
+  var blocks = tabs.map(function (tab) {
+    return experience.querySelector('#' + tab.getAttribute('aria-controls'));
+  });
+  var gallery = experience.querySelector('#galeria');
+  var search = experience.querySelector('#hx-search');
+  var status = experience.querySelector('#hx-gallery-status');
+  var emptyState = experience.querySelector('#hx-no-results');
+  var totalPhotos = blocks.reduce(function (total, block) {
+    return total + block.querySelectorAll('.gallery img').length;
+  }, 0);
+  var totalVideos = blocks.reduce(function (total, block) {
+    return total + block.querySelectorAll('.sp-videos-panel video, #sp-videos-panel video').length;
+  }, 0);
+
+  function normalize(value) {
+    return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
+  function searchText(idx) {
+    var title = blocks[idx].querySelector('.resort-title');
+    var imageDescriptions = Array.from(blocks[idx].querySelectorAll('.gallery img'))
+      .map(function (image) { return image.alt; });
+    return normalize([tabs[idx].textContent, title ? title.textContent : ''].concat(imageDescriptions).join(' '));
+  }
+
+  function updateStatus(matches, query) {
+    if (!query) {
+      status.textContent = tabs.length + ' empreendimentos · ' + totalPhotos +
+        ' fotos · ' + totalVideos + ' vídeos de São Pedro';
+      return;
+    }
+    if (!matches.length) {
+      status.textContent = 'Nenhum resultado para “' + search.value.trim() + '”.';
+      return;
+    }
+    var photoCount = matches.reduce(function (total, idx) {
+      return total + blocks[idx].querySelectorAll('.gallery img').length;
+    }, 0);
+    status.textContent = matches.length + (matches.length === 1
+      ? ' empreendimento encontrado · '
+      : ' empreendimentos encontrados · ') + photoCount + ' fotos';
+  }
+
+  function activateTab(tab) {
+    tabs.forEach(function (currentTab, idx) {
+      var active = currentTab === tab;
+      currentTab.classList.toggle('active', active);
+      currentTab.setAttribute('aria-selected', String(active));
+      currentTab.tabIndex = active ? 0 : -1;
+      blocks[idx].classList.toggle('active', active);
+    });
+  }
+
+  tabs.forEach(function (tab) {
     tab.addEventListener('click', function () {
-      tabs.forEach(function (t, i) {
-        t.classList.remove('active');
-        t.setAttribute('aria-selected', 'false');
-        t.setAttribute('tabindex', '-1');
-        blocks[i].classList.remove('active');
-      });
-      tab.classList.add('active');
-      tab.setAttribute('aria-selected', 'true');
-      tab.setAttribute('tabindex', '0');
-      blocks[idx].classList.add('active');
+      activateTab(tab);
     });
     tab.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { var n = (idx+1)%tabs.length; tabs[n].click(); tabs[n].focus(); }
-      if (e.key === 'ArrowLeft')  { var p = (idx+tabs.length-1)%tabs.length; tabs[p].click(); tabs[p].focus(); }
+      var visibleTabs = tabs.filter(function (candidate) { return !candidate.hidden; });
+      var idx = visibleTabs.indexOf(tab);
+      if (idx === -1) return;
+      if (e.key === 'ArrowRight') {
+        var next = visibleTabs[(idx + 1) % visibleTabs.length];
+        next.click();
+        next.focus();
+      }
+      if (e.key === 'ArrowLeft') {
+        var previous = visibleTabs[(idx + visibleTabs.length - 1) % visibleTabs.length];
+        previous.click();
+        previous.focus();
+      }
     });
   });
+
+  function filterResorts() {
+    var query = normalize(search.value);
+    var terms = query ? query.split(/\s+/) : [];
+    var matches = tabs.map(function (tab, idx) {
+      return terms.every(function (term) { return searchText(idx).includes(term); }) ? idx : -1;
+    }).filter(function (idx) { return idx !== -1; });
+
+    tabs.forEach(function (tab, idx) { tab.hidden = !matches.includes(idx); });
+    emptyState.hidden = matches.length > 0;
+    gallery.hidden = matches.length === 0;
+    if (matches.length) {
+      var activeIndex = tabs.findIndex(function (tab) { return tab.classList.contains('active'); });
+      if (!matches.includes(activeIndex)) activateTab(tabs[matches[0]]);
+    } else {
+      blocks.forEach(function (block) { block.classList.remove('active'); });
+      tabs.forEach(function (tab) {
+        tab.classList.remove('active');
+        tab.setAttribute('aria-selected', 'false');
+        tab.tabIndex = -1;
+      });
+    }
+    updateStatus(matches, query);
+  }
+
+  search.addEventListener('input', filterResorts);
+  filterResorts();
 });
 
 /* =====================
@@ -1454,7 +1537,11 @@ function exitIntentSubmit(e) {
 
   var SUPABASE_URL = 'https://ydrmjoppjxtmnwtvtinb.supabase.co';
   var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlkcm1qb3Bwanh0bW53dHZ0aW5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyNzA3MzksImV4cCI6MjA5MTg0NjczOX0.Gp4ed332v62sC5e5GXXbPqOIBNpS4EzMCFawnBJE_Cw';
-  var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    console.warn('Supabase indisponível; recursos de dados em tempo real não foram inicializados.');
+    return;
+  }
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   window._sb = sb; // expõe globalmente para agendarNurturingEmail e outros módulos
 
   /* ── 1. AggregateRating dinâmico no Schema.org ── */

@@ -1,50 +1,88 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
 
-test('exibe os empreendimentos e abre a galeria de cada um', async ({ page }) => {
+test('integra a galeria completa ao painel HOSPEDAH Experience', async ({ page }) => {
   await page.goto('/');
-  const section = page.locator('#hospedah-experience');
-  const modal = section.getByRole('dialog');
-  await expect(section.getByRole('heading', { name: 'Destinos que encantam.' })).toBeVisible();
-  await expect(section.locator('.hx-card')).toHaveCount(4);
-  for (const [id, name, city, source, count] of [
-    ['hotbeach', 'Hot Beach Suites', 'Olímpia • SP', '#hotbeach .gallery img', 10],
-    ['saopedro', 'São Pedro Thermas', 'São Pedro • SP', '#sp-fotos-panel .gallery img', 10],
-    ['ipioca', 'Ipioca Beach Resort', 'Maceió • AL', '#ipioca .gallery img', 11],
-    ['porto2life', 'Porto 2 Life', 'Porto de Galinhas • PE', '#portoi2 .gallery img', 12]
+  const experience = page.locator('#hospedah-experience');
+  const gallery = experience.locator('#galeria');
+
+  await expect(experience.getByRole('heading', { name: 'Sua próxima experiência começa aqui.' })).toBeVisible();
+  await expect(page.locator('body > #galeria')).toHaveCount(0);
+  await expect(gallery.locator('.tab')).toHaveCount(8);
+  await expect(gallery.locator('.gallery-block')).toHaveCount(8);
+  const photoCount = await gallery.locator('.gallery img').count();
+  expect(photoCount).toBeGreaterThan(0);
+  await expect(experience.locator('#hx-gallery-status')).toContainText('8 empreendimentos');
+  await expect(experience.locator('#hx-gallery-status')).toContainText(`${photoCount} fotos`);
+  await expect(experience.locator('#hx-gallery-status')).toContainText('3 vídeos de São Pedro');
+
+  for (const [tabId, blockId, resortName] of [
+    ['tab_hotbeach', 'hotbeach', 'Hot Beach Suites'],
+    ['tab_saopedro', 'saopedro', 'São Pedro Thermas'],
+    ['tab_olimpia', 'olimpia', 'Olimpia Park Resort'],
+    ['tab_solar', 'solar', 'Solar das Águas'],
+    ['tab_wyndham', 'wyndham', 'Wyndham Royal Resort'],
+    ['tab_juquehy', 'juquehy', 'Praia de Juquehy'],
+    ['tab_ipioca', 'ipioca', 'Ipioca Beach Resort'],
+    ['tab_portoi2', 'portoi2', 'Porto 2 Life']
   ]) {
-    const button = section.locator(`[data-hx-resort="${id}"]`);
-    await button.click();
-    await expect(modal).toBeVisible();
-    await expect(modal.getByRole('heading')).toHaveText(name);
-    await expect(modal).toContainText(city);
-    const images = modal.locator('.hx-gallery img');
-    await expect(images).toHaveCount(count);
-    expect(await images.evaluateAll(nodes => nodes.map(node => [node.getAttribute('src'), node.getAttribute('alt')])))
-      .toEqual(await page.locator(source).evaluateAll(nodes => nodes.map(node => [node.getAttribute('src'), node.getAttribute('alt')])));
-    await page.keyboard.press('Tab');
-    await expect(modal.getByRole('button', { name: 'Fechar' })).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(modal).toBeHidden();
-    await expect(button).toBeFocused();
+    await gallery.locator(`#${tabId}`).click();
+    await expect(gallery.locator(`#${blockId}`)).toHaveClass(/active/);
+    await expect(gallery.locator(`#${blockId} .resort-title`)).toHaveText(resortName);
   }
 });
 
-test('navegação abre conteúdo e direciona aos painéis correspondentes', async ({ page }) => {
+test('busca inteligente encontra resorts e fotos sem diferenciar acentos', async ({ page }) => {
   await page.goto('/');
-  const section = page.locator('#hospedah-experience');
-  const modal = section.getByRole('dialog');
-  await section.locator('.hx-navigation [data-hx-action="tour"]').click();
-  await expect(modal).toContainText('O tour 360° de Hot Beach Suites ainda não foi cadastrado.');
-  await modal.getByRole('button', { name: 'Fechar' }).click();
-  await section.locator('.hx-navigation [data-hx-action="video"]').click();
-  await expect(modal).toContainText('Os vídeos dos empreendimentos serão disponibilizados');
-  await modal.getByRole('button', { name: 'Fechar' }).click();
-  await section.locator('.hx-navigation [data-hx-action="gallery"]').click();
-  await expect(modal.getByRole('heading')).toHaveText('Hot Beach Suites');
-  await modal.getByRole('button', { name: 'Fechar' }).click();
-  for (const [action, target] of [['insights', '#hx-properties'], ['map', '#hx-destinations']]) {
-    await section.locator(`[data-hx-action="${action}"]`).click();
-    await expect(section.locator(target)).toBeInViewport();
-  }
+  const experience = page.locator('#hospedah-experience');
+  const search = experience.getByRole('searchbox', { name: /buscar resort/i });
+  const tabs = experience.locator('#galeria .tab:visible');
+
+  await search.fill('sao pedro');
+  await expect(tabs).toHaveCount(1);
+  await expect(tabs.first()).toHaveText('São Pedro');
+  await expect(experience.locator('#galeria #saopedro')).toHaveClass(/active/);
+  await expect(experience.locator('#hx-gallery-status')).toContainText('1 empreendimento encontrado');
+
+  await search.fill('maceio');
+  await expect(tabs).toHaveCount(1);
+  await expect(tabs.first()).toHaveText('Ipioca Beach');
+  await expect(experience.locator('#galeria #ipioca')).toHaveClass(/active/);
+
+  await search.fill('praia');
+  await expect(tabs).toHaveCount(3);
+  await expect(experience.locator('#hx-gallery-status')).toContainText('fotos');
+});
+
+test('busca vazia tem estado explicativo e a galeria pode ser restaurada', async ({ page }) => {
+  await page.goto('/');
+  const experience = page.locator('#hospedah-experience');
+  const search = experience.getByRole('searchbox', { name: /buscar resort/i });
+
+  await search.fill('destino inexistente');
+  await expect(experience.locator('#hx-no-results')).toBeVisible();
+  await expect(experience.locator('#galeria')).toBeHidden();
+
+  await search.fill('');
+  await expect(experience.locator('#hx-no-results')).toBeHidden();
+  await expect(experience.locator('#galeria .tab')).toHaveCount(8);
+  await expect(experience.locator('#galeria #hotbeach')).toHaveClass(/active/);
+});
+
+test('fotos abrem no lightbox e São Pedro mantém seus vídeos cadastrados', async ({ page }) => {
+  await page.goto('/');
+  const experience = page.locator('#hospedah-experience');
+  const gallery = experience.locator('#galeria');
+
+  await gallery.locator('#tab_saopedro').click();
+  await gallery.locator('#sp-tab-videos').click();
+  await expect(gallery.locator('#sp-videos-panel')).toHaveClass(/active/);
+  await expect(gallery.locator('#sp-videos-panel .sp-video-card')).toHaveCount(3);
+  await expect(gallery.locator('#sp-videos-panel .sp-video-card').first()).toBeVisible();
+
+  await gallery.locator('#sp-tab-fotos').click();
+  await gallery.locator('#sp-fotos-panel .gallery img').first().click();
+  await expect(page.locator('#lightbox')).toHaveClass(/open/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#lightbox')).not.toHaveClass(/open/);
 });
