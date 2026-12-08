@@ -18,6 +18,18 @@ test.describe('Homepage redesign integrations', () => {
     await expect(page.locator('#oportunidades')).toBeVisible();
   });
 
+  test('apresenta o guia de multipropriedade junto ao Radar', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#btnCookieDecline').click();
+    await expect(page.getByRole('heading', { name: 'Guias para planejar sua viagem' })).toHaveCount(0);
+    const guide = page.locator('#oportunidades').getByRole('link', { name: 'Guia de multipropriedade' });
+    await expect(guide).toBeVisible();
+    await expect(guide).toHaveAttribute('href', '/guia-multipropriedade.html');
+    await guide.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await guide.click({ position: { x: 10, y: 15 } });
+    await expect(page).toHaveURL(/\/guia-multipropriedade(?:\.html)?$/);
+  });
+
   test('exibe os 5 cards reais do radar de oportunidades com imagens otimizadas', async ({ page }) => {
     await page.goto('/');
     const cards = page.locator('#oportunidades .score-op-card');
