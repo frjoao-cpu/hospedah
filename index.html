@@ -478,20 +478,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <span class="hx-subtitle">EXPERIENCE</span>
     </div>
     <div class="hx-heading">
-      <h2 id="hx-heading">Sua próxima experiência começa aqui.</h2>
-      <p>Explore resorts, fotos e vídeos em um só lugar.</p>
+      <h2 id="hx-heading">Descubra sua próxima experiência.</h2>
+      <p>Explore destinos e hospedagens selecionados para você.</p>
     </div>
   </div>
   <div class="hx-explorer">
     <div class="hx-explorer-heading">
-      <div>
-        <span class="hx-eyebrow">EXPLORAÇÃO INTELIGENTE</span>
-        <h3>Encontre o lugar da sua próxima viagem</h3>
-        <p>Pesquise por resort ou destino. Abra uma foto para explorar a galeria completa.</p>
-      </div>
       <label class="hx-search">
         <span aria-hidden="true">⌕</span>
-        <input id="hx-search" type="search" autocomplete="off" placeholder="Ex.: Olímpia, praia, São Pedro" aria-label="Buscar resort, destino ou característica das fotos">
+        <input id="hx-search" type="search" autocomplete="off" placeholder="Busque por resort ou destino" aria-label="Buscar resort, destino ou característica das fotos">
       </label>
     </div>
     <p class="hx-status" id="hx-gallery-status" role="status" aria-live="polite"></p>
@@ -514,22 +509,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 }
 #hospedah-experience * { box-sizing: border-box; }
 #hospedah-experience .hx-header { display: flex; align-items: center; gap: 28px; margin-bottom: 24px; }
-#hospedah-experience .hx-logo { display: block; font-size: 30px; font-weight: 800; letter-spacing: 2px; }
-#hospedah-experience .hx-subtitle { color: var(--hx-gold); letter-spacing: 5px; font-size: 12px; }
+#hospedah-experience .hx-brand { color: var(--hx-gold); text-shadow: 0 1px 14px rgba(215,179,106,.18); }
+#hospedah-experience .hx-logo { display: block; font-family: "Playfair Display", Georgia, serif; font-size: 30px; font-weight: 700; letter-spacing: 3px; line-height: 1.15; }
+#hospedah-experience .hx-subtitle { display: block; color: var(--hx-gold); letter-spacing: 5px; font-size: 12px; font-weight: 600; margin-top: 6px; }
 #hospedah-experience .hx-heading h2 { margin: 0; font-size: clamp(20px, 2.4vw, 28px); }
 #hospedah-experience .hx-heading p { margin: 5px 0 0; color: var(--hx-muted); }
 #hospedah-experience button { cursor: pointer; font: inherit; }
 #hospedah-experience .hx-explorer { background: linear-gradient(145deg, #102b45, #071b30); border: 1px solid #294660; border-radius: 16px; padding: 22px; }
-#hospedah-experience .hx-explorer-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
-#hospedah-experience .hx-eyebrow { color: var(--hx-gold); font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
-#hospedah-experience .hx-explorer-heading h3 { margin: 7px 0 5px; font-size: clamp(20px, 2.5vw, 28px); }
-#hospedah-experience .hx-explorer-heading p { margin: 0; color: var(--hx-muted); font-size: 14px; }
+#hospedah-experience .hx-explorer-heading { margin-bottom: 20px; }
 #hospedah-experience .hx-search { display: flex; align-items: center; gap: 10px; width: min(360px, 100%); padding: 0 14px; background: #071a2d; border: 1px solid #35516b; border-radius: 12px; color: var(--hx-gold); }
 #hospedah-experience .hx-search:focus-within { outline: 2px solid var(--hx-gold); outline-offset: 2px; }
 #hospedah-experience .hx-search > span { font-size: 25px; line-height: 1; }
 #hospedah-experience .hx-search input { width: 100%; min-width: 0; padding: 13px 0; border: 0; outline: 0; background: transparent; color: white; font: inherit; }
 #hospedah-experience .hx-search input::placeholder { color: var(--hx-muted); }
-#hospedah-experience .hx-status { min-height: 20px; margin: 18px 0 10px; color: var(--hx-muted); font-size: 13px; }
+#hospedah-experience .hx-status { margin: 0 0 14px; color: var(--hx-muted); font-size: 13px; }
+#hospedah-experience .hx-status:empty { display: none; }
 #hospedah-experience .hx-empty { margin: 20px 0; padding: 20px; border: 1px dashed #45617a; border-radius: 12px; color: var(--hx-muted); text-align: center; }
 #hospedah-experience #galeria { max-width: none; margin: 0; padding: 0; }
 #hospedah-experience #galeria > .section-title { margin: 0 0 18px; color: white; font-size: 19px; text-align: left; letter-spacing: 0; }
@@ -552,7 +546,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 #hospedah-experience #galeria .sp-videos-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 @media(max-width: 900px) {
   #hospedah-experience .hx-header { align-items: flex-start; }
-  #hospedah-experience .hx-explorer-heading { align-items: stretch; flex-direction: column; gap: 16px; }
   #hospedah-experience .hx-search { width: 100%; }
 }
 @media(max-width: 550px) {
@@ -1967,6 +1960,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 
 
-<script src="/assets/index-page.js?v=20261208-1206"></script>
+<script src="/assets/index-page.js?v=20261208-1236"></script>
 </body>
 </html>

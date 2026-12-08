@@ -395,13 +395,6 @@ document.addEventListener('DOMContentLoaded', function () {
   var search = experience.querySelector('#hx-search');
   var status = experience.querySelector('#hx-gallery-status');
   var emptyState = experience.querySelector('#hx-no-results');
-  var totalPhotos = blocks.reduce(function (total, block) {
-    return total + block.querySelectorAll('.gallery img').length;
-  }, 0);
-  var totalVideos = blocks.reduce(function (total, block) {
-    return total + block.querySelectorAll('.sp-videos-panel video, #sp-videos-panel video').length;
-  }, 0);
-
   function normalize(value) {
     return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
@@ -415,8 +408,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function updateStatus(matches, query) {
     if (!query) {
-      status.textContent = tabs.length + ' empreendimentos · ' + totalPhotos +
-        ' fotos · ' + totalVideos + ' vídeos de São Pedro';
+      status.textContent = '';
       return;
     }
     if (!matches.length) {

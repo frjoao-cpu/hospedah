@@ -6,15 +6,15 @@ test('integra a galeria completa ao painel HOSPEDAH Experience', async ({ page }
   const experience = page.locator('#hospedah-experience');
   const gallery = experience.locator('#galeria');
 
-  await expect(experience.getByRole('heading', { name: 'Sua próxima experiência começa aqui.' })).toBeVisible();
+  await expect(experience.getByRole('heading', { name: 'Descubra sua próxima experiência.' })).toBeVisible();
+  await expect(experience.getByText('Explore destinos e hospedagens selecionados para você.')).toBeVisible();
+  await expect(experience.getByRole('searchbox')).toHaveAttribute('placeholder', 'Busque por resort ou destino');
   await expect(page.locator('body > #galeria')).toHaveCount(0);
   await expect(gallery.locator('.tab')).toHaveCount(8);
   await expect(gallery.locator('.gallery-block')).toHaveCount(8);
   const photoCount = await gallery.locator('.gallery img').count();
   expect(photoCount).toBeGreaterThan(0);
-  await expect(experience.locator('#hx-gallery-status')).toContainText('8 empreendimentos');
-  await expect(experience.locator('#hx-gallery-status')).toContainText(`${photoCount} fotos`);
-  await expect(experience.locator('#hx-gallery-status')).toContainText('3 vídeos de São Pedro');
+  await expect(experience.locator('#hx-gallery-status')).toBeEmpty();
 
   for (const [tabId, blockId, resortName] of [
     ['tab_hotbeach', 'hotbeach', 'Hot Beach Suites'],
@@ -65,6 +65,7 @@ test('busca vazia tem estado explicativo e a galeria pode ser restaurada', async
 
   await search.fill('');
   await expect(experience.locator('#hx-no-results')).toBeHidden();
+  await expect(experience.locator('#hx-gallery-status')).toBeEmpty();
   await expect(experience.locator('#galeria .tab')).toHaveCount(8);
   await expect(experience.locator('#galeria #hotbeach')).toHaveClass(/active/);
 });
