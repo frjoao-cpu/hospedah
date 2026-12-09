@@ -4034,6 +4034,15 @@ thead .col-sticky-right {
       </div>
 
       <div class="field-group">
+        <label>Dormitórios (quando aplicável)</label>
+        <select id="cap_dormitorio">
+          <option value="">— Não se aplica —</option>
+          <option value="01">01 dormitório</option>
+          <option value="02">02 dormitórios</option>
+        </select>
+      </div>
+
+      <div class="field-group">
         <label>Data Inicial *</label>
         <input type="date" id="cap_data_ini" oninput="calcularDiasCaptacao()">
       </div>
@@ -4264,6 +4273,15 @@ thead .col-sticky-right {
         </select>
       </div>
       <div class="field-group">
+        <label>Dormitórios</label>
+        <select id="cf_dormitorio" onchange="renderTabelaCaptacao()">
+          <option value="">Todos</option>
+          <option value="01">01 dormitório</option>
+          <option value="02">02 dormitórios</option>
+          <option value="na">Não se aplica</option>
+        </select>
+      </div>
+      <div class="field-group">
         <label>🗓️ Mês de Referência</label>
         <input type="month" id="cf_mes_ref" onchange="renderTabelaCaptacao()">
       </div>
@@ -4290,6 +4308,7 @@ thead .col-sticky-right {
           <th class="col-sticky-left">Proprietário</th>
           <th>Telefone</th>
           <th>Propriedade</th>
+          <th>Dorm.</th>
           <th>Período</th>
           <th>Dias</th>
           <th>Cota</th>
@@ -5204,6 +5223,14 @@ thead .col-sticky-right {
         <input type="text" id="editCap_nome" placeholder="Informe o nome da propriedade" style="display:none;margin-top:6px;">
       </div>
       <div class="field-group">
+        <label>Dormitórios (quando aplicável)</label>
+        <select id="editCap_dormitorio">
+          <option value="">— Não se aplica —</option>
+          <option value="01">01 dormitório</option>
+          <option value="02">02 dormitórios</option>
+        </select>
+      </div>
+      <div class="field-group">
         <label>Data Inicial</label>
         <input type="date" id="editCap_data_ini" oninput="calcEditDiasCaptacao()">
       </div>
@@ -5244,8 +5271,8 @@ thead .col-sticky-right {
       <div class="field-group">
         <label>Status da Reserva</label>
         <select id="editCap_status_reserva" onchange="calcEditAbertoCaptacao()">
-          <option value="nao">❌ Não confirmada</option>
-          <option value="sim">✅ Confirmada</option>
+          <option value="nao">❌ Não confirmada (disponível)</option>
+          <option value="sim">✅ Confirmada (já locada)</option>
         </select>
       </div>
       <div id="editCapParcelasWrap" class="cap-parcelas-wrap" style="grid-column: span 2;">
@@ -11364,12 +11391,36 @@ var RESORTS = [
 ];
 var RESORT_NAMES = RESORTS.map(function(r) { return r.name; });
 
+function _resortSuportaDormitorios(nomeResort) {
+  var nome = String(nomeResort || '').toLowerCase();
+  return nome.indexOf('hot beach suites') >= 0 ||
+    nome.indexOf('olimpia park resort') >= 0 ||
+    nome.indexOf('solar das águas') >= 0 ||
+    nome.indexOf('solar das aguas') >= 0;
+}
+
+function _atualizarCampoDormitorio(selectId, inputId, dormId) {
+  var sel = document.getElementById(selectId);
+  var inp = document.getElementById(inputId);
+  var dorm = document.getElementById(dormId);
+  if (!sel || !dorm) return;
+
+  var nome = sel.value === 'outro' ? (inp ? inp.value.trim() : '') : (sel.value || '');
+  var habilita = _resortSuportaDormitorios(nome);
+  if (!habilita) {
+    dorm.value = '';
+    dorm.disabled = true;
+  } else {
+    dorm.disabled = false;
+  }
+}
+
 function preencherSelectsResort() {
   var optHtml = '<option value="">— Selecione o resort —</option>';
   RESORTS.forEach(function(r) {
     optHtml += '<option value="' + r.name + '">' + r.emoji + ' ' + r.name + '</option>';
   });
-  optHtml += '<option value="outro">✏️ Outro (informar nome)</option>';
+  optHtml += '<option value="outro">✏️ Outro resort (não está no portfólio)</option>';
   ['cap_nome_sel', 'editCap_nome_sel'].forEach(function(id) {
     var el = document.getElementById(id);
     if (el) el.innerHTML = optHtml;
@@ -11386,6 +11437,7 @@ function onCapNomeSel() {
     inp.style.display = 'none';
     inp.value = '';
   }
+  _atualizarCampoDormitorio('cap_nome_sel', 'cap_nome', 'cap_dormitorio');
 }
 
 function onEditCapNomeSel() {
@@ -11398,6 +11450,7 @@ function onEditCapNomeSel() {
     inp.style.display = 'none';
     inp.value = '';
   }
+  _atualizarCampoDormitorio('editCap_nome_sel', 'editCap_nome', 'editCap_dormitorio');
 }
 
 function obterNomeCaptacao(selId, inputId) {
@@ -11505,8 +11558,9 @@ function renderHistoricoProprietario(nomeForcado) {
       : '<span style="color:#fbbf24">🟡 Disponível</span>';
     return '<tr>' +
       '<td style="padding:3px 6px 3px 0;white-space:nowrap;">' + formatarData(c.dataIni) + ' → ' + formatarData(c.dataFim) + '</td>' +
-      '<td style="padding:3px 6px;">' + (c.nome || '—') + '</td>' +
-      '<td style="padding:3px 0 3px 6px;white-space:nowrap;">' + st + '</td>' +
+      '<td style="padding:3px 6px;">' + (c.nome || '—') + ((c.dormitorio ? (' <small style="color:var(--cinza)">(' + c.dormitorio + ' dorm.)</small>') : '')) + '</td>' +
+      '<td style="padding:3px 6px;white-space:nowrap;">' + st + '</td>' +
+      '<td style="padding:3px 0 3px 6px;text-align:right;"><button type="button" class="btn btn-secondary btn-sm" onclick="editarCaptacao('' + c.id + '')">✏️</button></td>' +
       '</tr>';
   }).join('');
 
@@ -11577,6 +11631,7 @@ function adicionarCaptacao() {
   var nome         = obterNomeCaptacao('cap_nome_sel', 'cap_nome');
   var obs          = document.getElementById('cap_obs').value.trim();
   var cota         = document.getElementById('cap_cota').value;
+  var dormitorio   = (document.getElementById('cap_dormitorio') || {}).value || '';
   var dataIni      = document.getElementById('cap_data_ini').value;
   var dataFim      = document.getElementById('cap_data_fim').value;
   var dias         = parseInt(document.getElementById('cap_dias').value) || 0;
@@ -11614,6 +11669,7 @@ function adicionarCaptacao() {
     obs:           obs,
     periodo:       '',
     cota:          cota,
+    dormitorio:    dormitorio,
     dataIni:       dataIni,
     dataFim:       dataFim,
     dias:          dias,
@@ -11663,6 +11719,8 @@ function limparFormCaptacao() {
   document.getElementById('cap_forma_pag').value       = 'pix';
   document.getElementById('cap_status_reserva').value  = 'nao';
   document.getElementById('cap_cota').value            = '';
+  var capDorm = document.getElementById('cap_dormitorio');
+  if (capDorm) { capDorm.value = ''; capDorm.disabled = true; }
   document.getElementById('cap_num_parcelas').value    = '1';
   document.getElementById('cap_parcela_atual').value   = '1';
   document.getElementById('capParcelasWrap').classList.remove('show');
@@ -11766,13 +11824,15 @@ function renderTabelaCaptacao() {
   var fPeriodoIni = document.getElementById('cf_periodo_ini').value;
   var fPeriodoFim = document.getElementById('cf_periodo_fim').value;
   var fCota    = document.getElementById('cf_cota').value;
+  var fDorm   = (document.getElementById('cf_dormitorio') || {}).value || '';
   var fMesRef  = (document.getElementById('cf_mes_ref') || {}).value || '';
   var fVisao   = (document.getElementById('cf_visao') || {}).value || 'todos';
 
   var lista = captacoes.filter(function (c) {
     if (busca && !(
       c.proprietario.toLowerCase().includes(busca) ||
-      c.nome.toLowerCase().includes(busca)
+      c.nome.toLowerCase().includes(busca) ||
+      String(c.dormitorio || '').toLowerCase().includes(busca)
     )) return false;
     if (fStatus  && c.statusReserva !== fStatus)  return false;
     if (fForma   && c.formaPag !== fForma)         return false;
@@ -11787,6 +11847,8 @@ function renderTabelaCaptacao() {
     if (fPeriodoIni && c.dataFim   < fPeriodoIni)   return false;
     if (fPeriodoFim && c.dataIni   > fPeriodoFim)   return false;
     if (fCota    && c.cota    !== fCota)            return false;
+    if (fDorm === 'na' && (c.dormitorio === '01' || c.dormitorio === '02')) return false;
+    if (fDorm !== '' && fDorm !== 'na' && (c.dormitorio || '') !== fDorm) return false;
     if (fMesRef && !_captacaoSobrepoeMes(c, fMesRef)) return false;
     if (fVisao === 'disponiveis' && c.statusReserva === 'sim') return false;
     if (fVisao === 'locados' && c.statusReserva !== 'sim') return false;
@@ -11871,6 +11933,7 @@ function renderTabelaCaptacao() {
       '<td class="col-sticky-left"><strong>' + c.proprietario + '</strong></td>' +
       '<td>' + telLink + '</td>' +
       '<td>' + c.nome + (c.obs ? '<br><small style="color:var(--cinza)">' + c.obs + '</small>' : '') + '</td>' +
+      '<td style="text-align:center;">' + (c.dormitorio ? (c.dormitorio + ' dorm.') : '—') + '</td>' +
       '<td>' + formatarData(c.dataIni) + '<br><small>até ' + formatarData(c.dataFim) + '</small></td>' +
       '<td style="text-align:center;">' + (c.dias || '—') + '</td>' +
       '<td style="text-align:center;">' + (c.cota    || '—') + '</td>' +
@@ -11900,6 +11963,8 @@ function limparFiltrosCaptacao() {
   document.getElementById('cf_periodo_ini').value    = '';
   document.getElementById('cf_periodo_fim').value    = '';
   document.getElementById('cf_cota').value           = '';
+  var elDorm = document.getElementById('cf_dormitorio');
+  if (elDorm) elDorm.value = '';
   var elMes = document.getElementById('cf_mes_ref');
   if (elMes) elMes.value = '';
   var elVisao = document.getElementById('cf_visao');
@@ -11930,6 +11995,8 @@ function editarCaptacao(id) {
   }
   document.getElementById('editCap_obs').value          = c.obs          || '';
   document.getElementById('editCap_cota').value         = c.cota         || '';
+  var editDorm = document.getElementById('editCap_dormitorio');
+  if (editDorm) editDorm.value = c.dormitorio || '';
   document.getElementById('editCap_data_ini').value     = c.dataIni      || '';
   document.getElementById('editCap_data_fim').value     = c.dataFim      || '';
   document.getElementById('editCap_dias').value         = c.dias         || '';
@@ -11957,6 +12024,7 @@ function editarCaptacao(id) {
   renderizarParcelasEditCapPag();
   recalcularSaldoEditCapPag();
 
+  _atualizarCampoDormitorio('editCap_nome_sel', 'editCap_nome', 'editCap_dormitorio');
   document.getElementById('editModalCaptacao').classList.add('open');
 }
 
@@ -12001,6 +12069,7 @@ function salvarEdicaoCaptacao() {
   var nome         = obterNomeCaptacao('editCap_nome_sel', 'editCap_nome');
   var obs          = document.getElementById('editCap_obs').value.trim();
   var cota         = document.getElementById('editCap_cota').value;
+  var dormitorio   = (document.getElementById('editCap_dormitorio') || {}).value || '';
   var dataIni      = document.getElementById('editCap_data_ini').value;
   var dataFim      = document.getElementById('editCap_data_fim').value;
   var dias         = parseInt(document.getElementById('editCap_dias').value)          || 0;
@@ -12038,6 +12107,7 @@ function salvarEdicaoCaptacao() {
     obs:           obs,
     periodo:       '',
     cota:          cota,
+    dormitorio:    dormitorio,
     dataIni:       dataIni,
     dataFim:       dataFim,
     dias:          dias,
@@ -12095,7 +12165,7 @@ function enviarWhatsAppCaptacao(id) {
   var msg =
     '🏡 *HOSPEDAH — Notificação de Captação*\n\n' +
     '👤 *Proprietário:* ' + c.proprietario + '\n' +
-    '🏠 *Propriedade:* ' + c.nome + '\n' +
+    '🏠 *Propriedade:* ' + c.nome + (c.dormitorio ? (' (' + c.dormitorio + ' dormitório' + (c.dormitorio === '01' ? '' : 's') + ')') : '') + '\n' +
     '📅 *Período:* ' + formatarData(c.dataIni) + ' a ' + formatarData(c.dataFim) +
       ' (' + (c.dias || 0) + ' dias)\n' +
     '💰 *Valor do Período:* ' + formatBRL(c.valorPeriodo) + '\n' +
@@ -13097,6 +13167,12 @@ async function inicializarSistema() {
     reservas = carregarReservas();
     captacoes = carregarCaptacoes();
     inicializarHistoricoProprietario();
+    var capNomeInp = document.getElementById('cap_nome');
+    if (capNomeInp) capNomeInp.addEventListener('input', function(){ _atualizarCampoDormitorio('cap_nome_sel', 'cap_nome', 'cap_dormitorio'); });
+    var editCapNomeInp = document.getElementById('editCap_nome');
+    if (editCapNomeInp) editCapNomeInp.addEventListener('input', function(){ _atualizarCampoDormitorio('editCap_nome_sel', 'editCap_nome', 'editCap_dormitorio'); });
+    _atualizarCampoDormitorio('cap_nome_sel', 'cap_nome', 'cap_dormitorio');
+    _atualizarCampoDormitorio('editCap_nome_sel', 'editCap_nome', 'editCap_dormitorio');
     cotasVendas = carregarCotasVendas();
     cobrancas = carregarCobrancas();
     caixaLancamentos = carregarListaStorage(CAIXA_KEY);   /* carregado antes do primeiro atualizarDashboard() */
