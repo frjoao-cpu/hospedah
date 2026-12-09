@@ -1455,6 +1455,54 @@ thead .col-sticky-right {
 /* ==========================================
    RESPONSIVO
 ========================================== */
+@media (max-width: 900px) {
+  .sys-main { padding: 14px 10px 40px; }
+  .section-title { font-size: 1.02em; }
+  .calc-section, .table-wrap { padding: 14px; margin-bottom: 20px; }
+  .calc-grid { grid-template-columns: 1fr; gap: 10px; }
+  .filter-bar {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .filter-bar .field-group {
+    min-width: 0;
+    max-width: none;
+  }
+  .field-group input,
+  .field-group select,
+  .field-group textarea,
+  .dash-date-input {
+    min-height: 44px;
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+  .btn {
+    min-height: 42px;
+    padding: 10px 14px;
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .btn-row .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .table-responsive table { min-width: 620px; }
+}
+
 @media (max-width: 600px) {
   /* Topbar: logo na primeira linha, botões na segunda linha com scroll horizontal */
   .sys-topbar { flex-wrap: wrap; padding: 10px 14px 0; gap: 6px 12px; }
@@ -1474,16 +1522,32 @@ thead .col-sticky-right {
   .sys-nav a { padding: 7px 12px; font-size: 0.78em; }
   .nav-dropdown-btn { padding: 7px 12px; font-size: 0.78em; }
   .nav-group-label { font-size: 0.52em; padding: 0 3px 0 8px; }
-  .calc-section, .table-wrap { padding: 16px; }
+  .calc-section, .table-wrap { padding: 12px; }
   /* Botões nas section-titles ficam na linha abaixo quando necessário */
   .section-title > span[style*="margin-left:auto"],
   .section-title > span[style*="margin-left: auto"] {
     margin-left: 0;
     width: 100%;
-    justify-content: flex-end;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .section-title > span[style*="margin-left:auto"] .btn,
+  .section-title > span[style*="margin-left: auto"] .btn {
+    flex: 1 1 calc(50% - 6px);
+    justify-content: center;
   }
   /* Dois cards por linha nos dashboards dentro do caixa */
   .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
+  #hospedah-somente-captacoes-toolbar {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+  #hospedah-somente-captacoes-toolbar .btn {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: center;
+  }
   #alertasCaptacaoFloatBtn {
     right: 8px;
     top: 10px;
@@ -1497,6 +1561,9 @@ thead .col-sticky-right {
 @media (max-width: 440px) {
   /* Evita overflow causado por grid-column:span 2 quando o grid colapsa para 1 coluna */
   .calc-grid > * { grid-column: span 1 !important; }
+  .btn-row { grid-template-columns: 1fr; }
+  .section-title > span[style*="margin-left:auto"] .btn,
+  .section-title > span[style*="margin-left: auto"] .btn { flex: 1 1 100%; }
   /* Parcelas de captação: 1 coluna em telas muito estreitas */
   .cap-parcelas-wrap.show { grid-template-columns: 1fr; }
   /* Filtros do caixa: inputs largura completa */
