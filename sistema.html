@@ -12714,7 +12714,9 @@ function abrirBancoDisponibilidadeCaptacao() {
   if (content && content.style.display === 'none') content.style.display = '';
   if (btn) btn.textContent = '▲ Minimizar';
 
-  aplicarMesAtualCaptacao();
+  var elMes = document.getElementById('cf_mes_ref');
+  if (elMes) elMes.value = '';
+  renderTabelaCaptacao();
 
   var sec = document.getElementById('captacoes');
   if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -12925,7 +12927,9 @@ function limparFiltrosCaptacao() {
   limparSelecaoCaptacoes();
   aplicarRegrasModoRapidoCaptacao();
   if (capModoRapidoAtual === 'banco') {
-    aplicarMesAtualCaptacao();
+    var elMesBanco = document.getElementById('cf_mes_ref');
+    if (elMesBanco) elMesBanco.value = '';
+    renderTabelaCaptacao();
     return;
   }
   renderTabelaCaptacao();
