@@ -17695,7 +17695,8 @@ function _downloadCaixaCSV(lista) {
     document.title = 'Captações Cadastradas | HOSPEDAH';
     window.scrollTo(0, 0);
 
-    if (modo === 'banco' && typeof abrirBancoDisponibilidadeCaptacao === 'function') {
+    if (modo === 'banco' && typeof abrirBancoDisponibilidadeCaptacao === 'function' && !window.__hospedahBancoInit) {
+      window.__hospedahBancoInit = true;
       abrirBancoDisponibilidadeCaptacao();
     }
   }
