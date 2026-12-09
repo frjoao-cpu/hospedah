@@ -18445,38 +18445,40 @@ function _downloadCaixaCSV(lista) {
       </div>
     </div>
 
-    <table id="tabelaCobrancas">
-      <thead>
-        <tr>
-          <th><input type="checkbox" id="cobCheckAll" onchange="toggleCheckAllCobrancas(this.checked)" title="Selecionar todas"></th>
-          <th>#</th>
-          <th>Tipo</th>
-          <th>Descrição</th>
-          <th>Devedor</th>
-          <th>Valor Total</th>
-          <th>Pago</th>
-          <th>Em Aberto</th>
-          <th>Vencimento</th>
-          <th>Status</th>
-          <th>Pagamento</th>
-          <th>Lembretes</th>
-          <th>Ações</th>
-        </tr>
-      </thead>
-      <tbody id="cobTabelaBody">
-        <tr>
-          <td colspan="13">
-            <div class="empty-state">
-              <div class="empty-icon">💰</div>
-              <div>Nenhuma cobrança cadastrada ainda.</div>
-              <div style="font-size:0.85em; margin-top:6px; color:var(--cinza)">
-                Use o botão "➕ Nova Cobrança" ou clique em "💰 Cobrar" na planilha de reservas.
+    <div class="table-responsive">
+      <table id="tabelaCobrancas">
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="cobCheckAll" onchange="toggleCheckAllCobrancas(this.checked)" title="Selecionar todas"></th>
+            <th>#</th>
+            <th>Tipo</th>
+            <th>Descrição</th>
+            <th>Devedor</th>
+            <th>Valor Total</th>
+            <th>Pago</th>
+            <th>Em Aberto</th>
+            <th>Vencimento</th>
+            <th>Status</th>
+            <th>Pagamento</th>
+            <th>Lembretes</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="cobTabelaBody">
+          <tr>
+            <td colspan="13">
+              <div class="empty-state">
+                <div class="empty-icon">💰</div>
+                <div>Nenhuma cobrança cadastrada ainda.</div>
+                <div style="font-size:0.85em; margin-top:6px; color:var(--cinza)">
+                  Use o botão "➕ Nova Cobrança" ou clique em "💰 Cobrar" na planilha de reservas.
+                </div>
               </div>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     </div><!-- end cobrancasContent -->
   </section>
   <!-- ==========================================
