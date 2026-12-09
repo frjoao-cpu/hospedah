@@ -977,6 +977,21 @@ body {
   justify-content: center;
 }
 
+/* Ajustes de alinhamento específicos para Captações */
+#captacoes {
+  overflow-x: visible;
+}
+
+#captacoesContent {
+  overflow-x: visible;
+}
+
+#captacoes .captacoes-table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* ==========================================
    TABELA
 ========================================== */
@@ -1624,6 +1639,18 @@ thead .col-sticky-right {
   .captacoes-filters .cf-toggle-advanced { justify-content: stretch; }
   .captacoes-filters .cf-toggle-advanced .btn { width: 100%; min-width: 0; }
   .captacoes-filters-advanced .cf-arquivamento { grid-column: 1 / -1; }
+  #captacoes #tabelaCaptacoes .col-sticky-left,
+  #captacoes #tabelaCaptacoes .col-sticky-right {
+    position: static;
+    left: auto;
+    right: auto;
+    z-index: auto;
+    background: transparent;
+  }
+  #captacoes #tabelaCaptacoes .col-sticky-left::after,
+  #captacoes #tabelaCaptacoes .col-sticky-right::before {
+    display: none;
+  }
 }
 
 @media (max-width: 600px) {
@@ -4538,45 +4565,47 @@ thead .col-sticky-right {
 
     <div id="capDisponibilidadeResumo" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;"></div>
 
-    <table id="tabelaCaptacoes">
-      <thead>
-        <tr>
-          <th style="text-align:center; width:42px;">
-            <input type="checkbox" id="capSelAll" onchange="toggleTodasCaptacoesVisiveis(this.checked)" title="Selecionar visíveis">
-          </th>
-          <th>#</th>
-          <th class="col-sticky-left">Proprietário</th>
-          <th>Telefone</th>
-          <th>Propriedade</th>
-          <th>Dorm.</th>
-          <th>Período</th>
-          <th>Dias</th>
-          <th>Cota</th>
-          <th>Valor Período</th>
-          <th>Valor Pago</th>
-          <th>Valor em Aberto</th>
-          <th class="cap-col-avancado">Status Fin.</th>
-          <th>Dt. Pagamento</th>
-          <th>Pagamento</th>
-          <th>Reserva</th>
-          <th>Repasse</th>
-          <th class="col-sticky-right">Ações</th>
-        </tr>
-      </thead>
-      <tbody id="capTabelaBody">
-        <tr>
-          <td colspan="17">
-            <div class="empty-state">
-              <div class="empty-icon">🏡</div>
-              <div>Nenhuma captação cadastrada ainda.</div>
-              <div style="font-size:0.85em; margin-top:6px; color: var(--cinza)">
-                Use o formulário acima para adicionar a primeira captação.
+    <div class="table-responsive captacoes-table-responsive">
+      <table id="tabelaCaptacoes">
+        <thead>
+          <tr>
+            <th style="text-align:center; width:42px;">
+              <input type="checkbox" id="capSelAll" onchange="toggleTodasCaptacoesVisiveis(this.checked)" title="Selecionar visíveis">
+            </th>
+            <th>#</th>
+            <th class="col-sticky-left">Proprietário</th>
+            <th>Telefone</th>
+            <th>Propriedade</th>
+            <th>Dorm.</th>
+            <th>Período</th>
+            <th>Dias</th>
+            <th>Cota</th>
+            <th>Valor Período</th>
+            <th>Valor Pago</th>
+            <th>Valor em Aberto</th>
+            <th class="cap-col-avancado">Status Fin.</th>
+            <th>Dt. Pagamento</th>
+            <th>Pagamento</th>
+            <th>Reserva</th>
+            <th>Repasse</th>
+            <th class="col-sticky-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="capTabelaBody">
+          <tr>
+            <td colspan="17">
+              <div class="empty-state">
+                <div class="empty-icon">🏡</div>
+                <div>Nenhuma captação cadastrada ainda.</div>
+                <div style="font-size:0.85em; margin-top:6px; color: var(--cinza)">
+                  Use o formulário acima para adicionar a primeira captação.
+                </div>
               </div>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     </div><!-- end captacoesContent -->
   </section>
@@ -18441,7 +18470,8 @@ function _downloadCaixaCSV(lista) {
       '#captacao { display: block !important; margin-top: 0 !important; padding-top: 16px !important; }',
       '#captacoes { display: block !important; margin-top: 0 !important; padding-top: 16px !important; }',
       '#captacao, #captacoes, .table-wrap, .calc-section { width: 100% !important; max-width: none !important; }',
-      '#captacoes .table-responsive, #captacoesContent { width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }',
+      '#captacoesContent { width: 100% !important; overflow: visible !important; }',
+      '#captacoes .captacoes-table-responsive { width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }',
       '#alertasCaptacaoFloatBtn, #sec-alertas-captacao, #captacao-resumo { display: none !important; }',
       '#'+ toolbarId + ' { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; background: rgba(11,28,61,0.96); border-bottom: 1px solid var(--borda); }',
       '#'+ toolbarId + ' .btn { font-size: 0.82em; }'
