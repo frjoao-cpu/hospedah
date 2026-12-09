@@ -870,7 +870,7 @@ body {
 ========================================== */
 .captacoes-filters {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 10px;
   align-items: end;
 }
@@ -884,7 +884,66 @@ body {
   grid-column: span 2;
 }
 
-.captacoes-filters .cf-arquivamento {
+.captacoes-filters .cf-modo {
+  grid-column: span 2;
+}
+
+.captacoes-filters .cf-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.captacoes-filters .cf-switch .btn {
+  min-height: 42px;
+  justify-content: center;
+}
+
+.captacoes-filters .cf-switch .btn.is-active {
+  border-color: rgba(212,175,55,0.55);
+  color: var(--dourado);
+  background: rgba(212,175,55,0.14);
+  box-shadow: inset 0 0 0 1px rgba(212,175,55,0.2);
+}
+
+.captacoes-filters .cf-actions {
+  grid-column: span 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+  padding-top: 2px;
+}
+
+.captacoes-filters .cf-actions .btn {
+  min-width: 150px;
+  justify-content: center;
+}
+
+.captacoes-filters .cf-toggle-advanced {
+  grid-column: span 1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.captacoes-filters .cf-toggle-advanced .btn {
+  min-width: 160px;
+}
+
+.captacoes-filters-advanced {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px dashed var(--borda);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.015);
+  display: none;
+}
+
+.captacoes-filters-advanced.open {
+  display: grid;
+}
+
+.captacoes-filters-advanced .cf-arquivamento {
   grid-column: span 2;
   background: rgba(255,255,255,0.02);
   border: 1px solid var(--borda);
@@ -892,28 +951,14 @@ body {
   padding: 8px;
 }
 
-.captacoes-filters .cf-arq-row {
+.captacoes-filters-advanced .cf-arq-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px;
 }
 
-.captacoes-filters .cf-arq-row + .cf-arq-row {
+.captacoes-filters-advanced .cf-arq-row + .cf-arq-row {
   margin-top: 6px;
-}
-
-.captacoes-filters .cf-actions {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: flex-end;
-  padding-top: 2px;
-}
-
-.captacoes-filters .cf-actions .btn {
-  min-width: 162px;
-  justify-content: center;
 }
 
 /* ==========================================
@@ -1554,9 +1599,15 @@ thead .col-sticky-right {
   .table-responsive table { min-width: 620px; }
   .captacoes-filters { grid-template-columns: 1fr; }
   .captacoes-filters .cf-busca,
-  .captacoes-filters .cf-arquivamento { grid-column: 1 / -1; }
+  .captacoes-filters .cf-modo,
+  .captacoes-filters .cf-actions,
+  .captacoes-filters .cf-toggle-advanced { grid-column: 1 / -1; }
+  .captacoes-filters .cf-switch { grid-template-columns: 1fr; }
   .captacoes-filters .cf-actions { justify-content: stretch; }
   .captacoes-filters .cf-actions .btn { flex: 1 1 100%; min-width: 0; }
+  .captacoes-filters .cf-toggle-advanced { justify-content: stretch; }
+  .captacoes-filters .cf-toggle-advanced .btn { width: 100%; min-width: 0; }
+  .captacoes-filters-advanced .cf-arquivamento { grid-column: 1 / -1; }
 }
 
 @media (max-width: 600px) {
@@ -1595,7 +1646,7 @@ thead .col-sticky-right {
   }
   /* Dois cards por linha nos dashboards dentro do caixa */
   .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
-  .captacoes-filters .cf-arq-row { grid-template-columns: 1fr; }
+  .captacoes-filters-advanced .cf-arq-row { grid-template-columns: 1fr; }
   #hospedah-somente-captacoes-toolbar {
     padding: 8px 10px !important;
     gap: 6px !important;
@@ -4335,10 +4386,45 @@ thead .col-sticky-right {
 
     <!-- Filtros -->
     <div class="filter-bar captacoes-filters">
-      <div class="field-group cf-busca">
-        <label>🔍 Buscar</label>
-        <input type="text" id="cf_busca" placeholder="Proprietário ou propriedade..." oninput="agendarRenderCaptacao()">
+      <div class="field-group cf-modo">
+        <label>🎯 Modo Rápido</label>
+        <div class="cf-switch">
+          <button class="btn btn-secondary btn-sm is-active" id="capModoCadastradasBtn" type="button" onclick="abrirVisaoCaptacoesCadastradas()">🏡 Captações Cadastradas</button>
+          <button class="btn btn-secondary btn-sm" id="capModoBancoBtn" type="button" onclick="abrirBancoDisponibilidadeCaptacao()">🧠 Banco de Disponibilidade</button>
+        </div>
       </div>
+
+      <div class="field-group cf-busca">
+        <label>🔍 Busca Rápida</label>
+        <input type="text" id="cf_busca" placeholder="Proprietário, propriedade, cota..." oninput="agendarRenderCaptacao()">
+      </div>
+
+      <div class="field-group">
+        <label>🗓️ Mês de Referência</label>
+        <input type="month" id="cf_mes_ref" onchange="renderTabelaCaptacao()" onclick="abrirSeletorMesRef(this)" onfocus="abrirSeletorMesRef(this)" onkeydown="bloquearDigitacaoMesRef(event)" onpaste="event.preventDefault()" inputmode="none" autocomplete="off">
+      </div>
+
+      <div class="field-group">
+        <label>Situação do Cadastro</label>
+        <select id="cf_arquivado" onchange="renderTabelaCaptacao()">
+          <option value="ativos">📂 Ativos</option>
+          <option value="arquivados">🗄️ Arquivados</option>
+          <option value="todos">🗃️ Todos</option>
+        </select>
+      </div>
+
+      <div class="field-group cf-actions">
+        <button class="btn btn-secondary btn-sm" type="button" onclick="arquivarCaptacoesSelecionadas()">☑️ Arquivar selecionados</button>
+        <button class="btn btn-secondary btn-sm" onclick="aplicarMesAtualCaptacao()">📅 Este mês</button>
+        <button class="btn btn-secondary btn-sm" onclick="limparFiltrosCaptacao()">✕ Limpar filtros</button>
+      </div>
+
+      <div class="field-group cf-toggle-advanced">
+        <button class="btn btn-secondary btn-sm" type="button" id="capFiltrosAvancadosBtn" onclick="toggleFiltrosAvancadosCaptacao()">⚙️ Mostrar mais filtros</button>
+      </div>
+    </div>
+
+    <div id="captacoesFiltrosAvancados" class="filter-bar captacoes-filters captacoes-filters-advanced">
       <div class="field-group">
         <label>Status da Reserva</label>
         <select id="cf_status_reserva" onchange="renderTabelaCaptacao()">
@@ -4406,23 +4492,11 @@ thead .col-sticky-right {
         </select>
       </div>
       <div class="field-group">
-        <label>🗓️ Mês de Referência</label>
-        <input type="month" id="cf_mes_ref" onchange="renderTabelaCaptacao()" onclick="abrirSeletorMesRef(this)" onfocus="abrirSeletorMesRef(this)" onkeydown="bloquearDigitacaoMesRef(event)" onpaste="event.preventDefault()" inputmode="none" autocomplete="off">
-      </div>
-      <div class="field-group">
         <label>Visão Inteligente</label>
         <select id="cf_visao" onchange="renderTabelaCaptacao()">
           <option value="todos">🌐 Todos os períodos</option>
           <option value="disponiveis">🟢 Somente disponíveis (não confirmados)</option>
           <option value="locados">🔒 Somente locados (confirmados)</option>
-        </select>
-      </div>
-      <div class="field-group">
-        <label>Situação do Cadastro</label>
-        <select id="cf_arquivado" onchange="renderTabelaCaptacao()">
-          <option value="ativos">📂 Ativos</option>
-          <option value="arquivados">🗄️ Arquivados</option>
-          <option value="todos">🗃️ Todos</option>
         </select>
       </div>
       <div class="field-group cf-arquivamento">
@@ -4435,11 +4509,6 @@ thead .col-sticky-right {
           <input type="number" id="cf_arq_ano" min="2000" max="2100" step="1" placeholder="Ano (ex: 2026)">
           <button class="btn btn-secondary btn-sm" type="button" onclick="arquivarCaptacoesPorAno()">📆 Arquivar ano</button>
         </div>
-      </div>
-      <div class="field-group cf-actions">
-        <button class="btn btn-secondary btn-sm" type="button" onclick="arquivarCaptacoesSelecionadas()">☑️ Arquivar selecionados</button>
-        <button class="btn btn-secondary btn-sm" onclick="aplicarMesAtualCaptacao()">📅 Este mês</button>
-        <button class="btn btn-secondary btn-sm" onclick="limparFiltrosCaptacao()">✕ Limpar filtros</button>
       </div>
     </div>
 
@@ -11622,6 +11691,7 @@ var captacoesAvancado = false;
 var captacoesSelecionadas = {};
 var _captacoesVisiveisUltimaRender = [];
 var _capRenderTimer = null;
+var capFiltrosAvancadosAbertos = false;
 
 /* Retorna o status financeiro de uma captação:
    'sem-negociacao' | 'quitado' | 'pendente-dia' | 'vencido' */
@@ -11980,6 +12050,24 @@ function agendarRenderCaptacao() {
   }, 160);
 }
 
+function atualizarModoRapidoCaptacao(modo) {
+  var btnCad = document.getElementById('capModoCadastradasBtn');
+  var btnBan = document.getElementById('capModoBancoBtn');
+  if (!btnCad || !btnBan) return;
+  btnCad.classList.toggle('is-active', modo === 'cadastradas');
+  btnBan.classList.toggle('is-active', modo === 'banco');
+}
+
+function toggleFiltrosAvancadosCaptacao(forceOpen) {
+  var wrap = document.getElementById('captacoesFiltrosAvancados');
+  var btn = document.getElementById('capFiltrosAvancadosBtn');
+  if (!wrap || !btn) return;
+  if (typeof forceOpen === 'boolean') capFiltrosAvancadosAbertos = forceOpen;
+  else capFiltrosAvancadosAbertos = !capFiltrosAvancadosAbertos;
+  wrap.classList.toggle('open', capFiltrosAvancadosAbertos);
+  btn.textContent = capFiltrosAvancadosAbertos ? '⚙️ Ocultar filtros avançados' : '⚙️ Mostrar mais filtros';
+}
+
 function _captacaoSobrepoeAno(c, anoRef) {
   if (!anoRef || !c || !c.dataIni || !c.dataFim) return false;
   var ano = parseInt(anoRef, 10);
@@ -12036,6 +12124,7 @@ function arquivarCaptacoesPorAno() {
 }
 
 function abrirVisaoCaptacoesCadastradas() {
+  atualizarModoRapidoCaptacao('cadastradas');
   var visao = document.getElementById('cf_visao');
   if (visao) visao.value = 'todos';
 
@@ -12059,6 +12148,7 @@ function abrirVisaoCaptacoesCadastradas() {
 }
 
 function abrirBancoDisponibilidadeCaptacao() {
+  atualizarModoRapidoCaptacao('banco');
   var visao = document.getElementById('cf_visao');
   if (visao) visao.value = 'disponiveis';
 
@@ -12259,6 +12349,7 @@ function limparFiltrosCaptacao() {
   if (elArqMes) elArqMes.value = '';
   var elArqAno = document.getElementById('cf_arq_ano');
   if (elArqAno) elArqAno.value = '';
+  toggleFiltrosAvancadosCaptacao(false);
   limparSelecaoCaptacoes();
   renderTabelaCaptacao();
 }
