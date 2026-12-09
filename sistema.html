@@ -780,6 +780,9 @@ body {
 #captacao .field-group input[type="date"],
 #captacao .field-group input[type="month"],
 #captacao .field-group select,
+#nova-reserva .field-group input[type="date"],
+#nova-reserva .field-group input[type="month"],
+#nova-reserva .field-group select,
 #captacoes .field-group input[type="date"],
 #captacoes .field-group input[type="month"],
 #captacoes .field-group select {
@@ -790,9 +793,24 @@ body {
   line-height: 1.2;
 }
 
+#nova-reserva .field-group input[type="date"],
+#nova-reserva .field-group input[type="month"],
+#captacao .field-group input[type="date"],
+#captacao .field-group input[type="month"],
+#captacoes .field-group input[type="date"],
+#captacoes .field-group input[type="month"] {
+  display: block;
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 #captacao .field-group input:not([type="checkbox"]):not([type="radio"]),
 #captacao .field-group select,
 #captacao .field-group textarea,
+#nova-reserva .field-group input:not([type="checkbox"]):not([type="radio"]),
+#nova-reserva .field-group select,
+#nova-reserva .field-group textarea,
 #captacoes .field-group input:not([type="checkbox"]):not([type="radio"]),
 #captacoes .field-group select,
 #captacoes .field-group textarea {
@@ -805,6 +823,7 @@ body {
 }
 
 #captacao .field-group textarea,
+#nova-reserva .field-group textarea,
 #captacoes .field-group textarea {
   height: var(--campo-altura);
   resize: vertical;
@@ -812,6 +831,7 @@ body {
 
 /* Botões de Captações/Banco no mesmo padrão visual dos campos */
 #captacoes .btn,
+#nova-reserva .btn,
 #captacao .btn {
   min-height: var(--campo-altura);
   border-radius: var(--campo-radius);
@@ -821,6 +841,9 @@ body {
   #captacao .field-group input:not([type="checkbox"]):not([type="radio"]),
   #captacao .field-group select,
   #captacao .field-group textarea,
+  #nova-reserva .field-group input:not([type="checkbox"]):not([type="radio"]),
+  #nova-reserva .field-group select,
+  #nova-reserva .field-group textarea,
   #captacoes .field-group input:not([type="checkbox"]):not([type="radio"]),
   #captacoes .field-group select,
   #captacoes .field-group textarea {
@@ -830,6 +853,7 @@ body {
     padding-bottom: 7px;
   }
   #captacao .btn,
+  #nova-reserva .btn,
   #captacoes .btn {
     min-height: var(--campo-altura-mobile);
   }
@@ -1051,6 +1075,7 @@ body {
 }
 
 /* Ajustes de alinhamento específicos para Captações */
+#nova-reserva,
 #captacao,
 #captacoes {
   overflow-x: hidden;
@@ -1058,6 +1083,18 @@ body {
 
 #captacoesContent {
   overflow-x: hidden;
+}
+
+#nova-reserva .calc-grid {
+  min-width: 0;
+}
+
+#nova-reserva .field-group,
+#nova-reserva .field-group input,
+#nova-reserva .field-group select,
+#nova-reserva .field-group textarea {
+  min-width: 0;
+  max-width: 100%;
 }
 
 #captacoes .captacoes-table-responsive {
@@ -12264,6 +12301,65 @@ function agendarRenderCaptacao() {
   }, 160);
 }
 
+function _normalizarTextoBuscaCaptacao(v) {
+  return String(v || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function _extrairMesAnoBuscaCaptacao(busca) {
+  var q = _normalizarTextoBuscaCaptacao(busca);
+  if (!q) return '';
+
+  var meses = {
+    janeiro: 1, jan: 1,
+    fevereiro: 2, fev: 2,
+    marco: 3, mar: 3,
+    abril: 4, abr: 4,
+    maio: 5, mai: 5,
+    junho: 6, jun: 6,
+    julho: 7, jul: 7,
+    agosto: 8, ago: 8,
+    setembro: 9, set: 9,
+    outubro: 10, out: 10,
+    novembro: 11, nov: 11,
+    dezembro: 12, dez: 12
+  };
+
+  var anoMatch = q.match(/(?:^|\D)(20\d{2})(?:\D|$)/);
+  var ano = anoMatch ? parseInt(anoMatch[1], 10) : 0;
+  var mes = 0;
+  Object.keys(meses).some(function (nome) {
+    if (q.indexOf(nome) !== -1) {
+      mes = meses[nome];
+      return true;
+    }
+    return false;
+  });
+
+  if (!mes) {
+    var mmYyyy = q.match(/(?:^|\D)(0?[1-9]|1[0-2])[\/\-](20\d{2})(?:\D|$)/);
+    if (mmYyyy) {
+      mes = parseInt(mmYyyy[1], 10);
+      ano = parseInt(mmYyyy[2], 10);
+    }
+  }
+
+  if (!mes) {
+    var yyyyMm = q.match(/(?:^|\D)(20\d{2})[\/\-](0?[1-9]|1[0-2])(?:\D|$)/);
+    if (yyyyMm) {
+      ano = parseInt(yyyyMm[1], 10);
+      mes = parseInt(yyyyMm[2], 10);
+    }
+  }
+
+  if (!ano || !mes) return '';
+  return String(ano) + '-' + String(mes).padStart(2, '0');
+}
+
 function limparCampoCaptacao(id, valorPadrao, dispararRender) {
   var el = document.getElementById(id);
   if (!el) return;
@@ -12434,7 +12530,9 @@ function abrirBancoDisponibilidadeCaptacao() {
 ========================================== */
 function renderTabelaCaptacao() {
 
-  var busca    = (document.getElementById('cf_busca').value || '').toLowerCase();
+  var buscaRaw = (document.getElementById('cf_busca').value || '');
+  var busca    = buscaRaw.toLowerCase();
+  var buscaMesAno = _extrairMesAnoBuscaCaptacao(buscaRaw);
   var fStatus  = document.getElementById('cf_status_reserva').value;
   var fForma   = document.getElementById('cf_forma_pag').value;
   var fPend    = document.getElementById('cf_pendente').value;
@@ -12449,11 +12547,20 @@ function renderTabelaCaptacao() {
   var lista = captacoes.filter(function (c) {
     if (fArquivado === 'ativos' && isCaptacaoArquivada(c)) return false;
     if (fArquivado === 'arquivados' && !isCaptacaoArquivada(c)) return false;
-    if (busca && !(
-      c.proprietario.toLowerCase().includes(busca) ||
-      c.nome.toLowerCase().includes(busca) ||
-      String(c.dormitorio || '').toLowerCase().includes(busca)
-    )) return false;
+    if (busca) {
+      var matchTexto =
+        c.proprietario.toLowerCase().includes(busca) ||
+        c.nome.toLowerCase().includes(busca) ||
+        String(c.dormitorio || '').toLowerCase().includes(busca);
+      var matchMesAno = false;
+      if (buscaMesAno) {
+        matchMesAno =
+          _captacaoSobrepoeMes(c, buscaMesAno) ||
+          ((c.dataCaptacao || '').slice(0, 7) === buscaMesAno) ||
+          ((c.dataPag || '').slice(0, 7) === buscaMesAno);
+      }
+      if (!matchTexto && !matchMesAno) return false;
+    }
     if (fStatus  && c.statusReserva !== fStatus)  return false;
     if (fForma   && c.formaPag !== fForma)         return false;
     if (fPend) {
