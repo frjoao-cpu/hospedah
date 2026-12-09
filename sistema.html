@@ -4629,7 +4629,7 @@ thead .col-sticky-right {
   =========================================== -->
   <section id="captacoes" class="table-wrap">
     <div class="section-title">
-      🏡 Captações Cadastradas
+      <span id="captacoesTituloModo">🏡 Captações Cadastradas</span>
       <span style="margin-left:auto; display:flex; gap:8px;">
         <button class="btn btn-secondary btn-sm" onclick="exportarCSVCaptacao()">📥 Exportar CSV</button>
         <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Imprimir</button>
@@ -4670,7 +4670,7 @@ thead .col-sticky-right {
       </div>
 
       <div class="field-group cf-actions">
-        <button class="btn btn-secondary btn-sm" type="button" onclick="arquivarCaptacoesSelecionadas()">☑️ Arquivar selecionados</button>
+        <button class="btn btn-secondary btn-sm" id="capArquivarSelecionadosBtn" type="button" onclick="arquivarCaptacoesSelecionadas()">☑️ Arquivar selecionados</button>
         <button class="btn btn-secondary btn-sm" onclick="aplicarMesAtualCaptacao()">📅 Este mês</button>
         <button class="btn btn-secondary btn-sm" onclick="limparFiltrosCaptacao()">Limpar filtros</button>
       </div>
@@ -11958,6 +11958,7 @@ var captacoesSelecionadas = {};
 var _captacoesVisiveisUltimaRender = [];
 var _capRenderTimer = null;
 var capFiltrosAvancadosAbertos = false;
+var capModoRapidoAtual = 'cadastradas';
 
 /* Retorna o status financeiro de uma captação:
    'sem-negociacao' | 'quitado' | 'pendente-dia' | 'vencido' */
@@ -12448,11 +12449,47 @@ function limparCamposArquivamentoLote() {
 }
 
 function atualizarModoRapidoCaptacao(modo) {
+  capModoRapidoAtual = (modo === 'banco') ? 'banco' : 'cadastradas';
   var btnCad = document.getElementById('capModoCadastradasBtn');
   var btnBan = document.getElementById('capModoBancoBtn');
   if (!btnCad || !btnBan) return;
-  btnCad.classList.toggle('is-active', modo === 'cadastradas');
-  btnBan.classList.toggle('is-active', modo === 'banco');
+  btnCad.classList.toggle('is-active', capModoRapidoAtual === 'cadastradas');
+  btnBan.classList.toggle('is-active', capModoRapidoAtual === 'banco');
+  aplicarRegrasModoRapidoCaptacao();
+}
+
+function aplicarRegrasModoRapidoCaptacao() {
+  var isBanco = capModoRapidoAtual === 'banco';
+  var titulo = document.getElementById('captacoesTituloModo');
+  if (titulo) titulo.textContent = isBanco ? '🧠 Banco de Disponibilidade' : '🏡 Captações Cadastradas';
+
+  var elStatus = document.getElementById('cf_status_reserva');
+  if (elStatus) {
+    if (isBanco) elStatus.value = 'nao';
+    elStatus.disabled = isBanco;
+  }
+
+  var elVisao = document.getElementById('cf_visao');
+  if (elVisao) {
+    if (isBanco) elVisao.value = 'disponiveis';
+    elVisao.disabled = isBanco;
+  }
+
+  var elArquivado = document.getElementById('cf_arquivado');
+  if (elArquivado) {
+    if (isBanco) elArquivado.value = 'ativos';
+    elArquivado.disabled = isBanco;
+  }
+
+  var btnArquivar = document.getElementById('capArquivarSelecionadosBtn');
+  if (btnArquivar) btnArquivar.style.display = isBanco ? 'none' : '';
+
+  var busca = document.getElementById('cf_busca');
+  if (busca) {
+    busca.placeholder = isBanco
+      ? 'Proprietário, propriedade, cota disponível...'
+      : 'Proprietário, propriedade, cota...';
+  }
 }
 
 function toggleFiltrosAvancadosCaptacao(forceOpen) {
@@ -12614,6 +12651,11 @@ function renderTabelaCaptacao() {
   var fMesRef  = (document.getElementById('cf_mes_ref') || {}).value || '';
   var fVisao   = (document.getElementById('cf_visao') || {}).value || 'todos';
   var fArquivado = (document.getElementById('cf_arquivado') || {}).value || 'ativos';
+  if (capModoRapidoAtual === 'banco') {
+    fStatus = 'nao';
+    fVisao = 'disponiveis';
+    fArquivado = 'ativos';
+  }
 
   var lista = captacoes.filter(function (c) {
     if (fArquivado === 'ativos' && isCaptacaoArquivada(c)) return false;
@@ -12794,6 +12836,11 @@ function limparFiltrosCaptacao() {
   if (elArqFim) elArqFim.value = '';
   toggleFiltrosAvancadosCaptacao(false);
   limparSelecaoCaptacoes();
+  aplicarRegrasModoRapidoCaptacao();
+  if (capModoRapidoAtual === 'banco') {
+    aplicarMesAtualCaptacao();
+    return;
+  }
   renderTabelaCaptacao();
 }
 
