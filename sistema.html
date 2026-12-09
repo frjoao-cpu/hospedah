@@ -4550,6 +4550,7 @@ thead .col-sticky-right {
       <div class="field-group">
         <label>Telefone / WhatsApp</label>
         <input type="tel" id="cap_telefone" placeholder="(00) 00000-0000">
+        <div id="capAvisoTelefoneDuplicado" style="display:none;margin-top:6px;padding:8px 10px;border:1px solid rgba(231,149,36,0.45);border-radius:8px;background:rgba(231,149,36,0.10);font-size:0.8em;color:#f5c27a;"></div>
       </div>
 
       <div class="field-group">
@@ -7484,6 +7485,16 @@ function _normalizarDigitos(s) {
   return String(s == null ? '' : s).replace(/\D/g, '');
 }
 
+function _captacoesPorTelefone(telefone, ignorarId) {
+  var dig = _normalizarDigitos(telefone);
+  if (dig.length < 8) return [];
+  return (captacoes || []).filter(function(c) {
+    if (!c) return false;
+    if (ignorarId && c.id === ignorarId) return false;
+    return _normalizarDigitos(c.telefone) === dig;
+  });
+}
+
 /* Checa sobreposição de períodos 'YYYY-MM-DD' (inclusive nas pontas). */
 function _periodosSobrepostos(ini1, fim1, ini2, fim2) {
   if (!ini1 || !fim1 || !ini2 || !fim2) return false;
@@ -7574,6 +7585,7 @@ function _verificarDuplicidadeCaptacao(dados, ignorarId) {
   var avisos    = [];
   var prop  = _normalizarTexto(dados.proprietario);
   var nome  = _normalizarTexto(dados.nome);
+  var tel   = _normalizarDigitos(dados.telefone);
   var mesmoPeriodo = [];
   var sobrepostas  = [];
   var mesmoValor   = [];
@@ -7606,6 +7618,15 @@ function _verificarDuplicidadeCaptacao(dados, ignorarId) {
   if (mesmoValor.length) {
     avisos.push('já existe captação de "' + dados.proprietario + '" • ' + dados.nome +
       ' com o mesmo valor de período (' + formatBRL(dados.valorPeriodo) + ').');
+  }
+  if (tel.length >= 8) {
+    var porTelefone = _captacoesPorTelefone(tel, ignorarId);
+    if (porTelefone.length) {
+      var c0 = porTelefone[0] || {};
+      avisos.push('telefone já utilizado em outra captação: "' + (c0.proprietario || '—') + '" • ' +
+        (c0.nome || '—') + ' (' + formatarData(c0.dataIni || '') + ' a ' + formatarData(c0.dataFim || '') +
+        '). Verifique possível duplicidade de proprietário.');
+    }
   }
 
   /* Anomalias financeiras */
@@ -12183,14 +12204,41 @@ function renderHistoricoProprietario(nomeForcado) {
     '</div>';
 }
 
+function renderAvisoTelefoneDuplicadoCaptacao(telefoneForcado) {
+  var box = document.getElementById('capAvisoTelefoneDuplicado');
+  var inp = document.getElementById('cap_telefone');
+  if (!box || !inp) return;
+
+  var tel = (typeof telefoneForcado === 'string') ? telefoneForcado : inp.value;
+  var lista = _captacoesPorTelefone(tel);
+  if (!lista.length) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+
+  var c0 = lista[0];
+  var extra = lista.length > 1 ? (' + ' + (lista.length - 1) + ' outro(s)') : '';
+  box.style.display = '';
+  box.innerHTML = '⚠️ <strong>Telefone já cadastrado</strong>: ' + (c0.proprietario || '—') + ' • ' +
+    (c0.nome || '—') + ' (' + formatarData(c0.dataIni || '') + ' a ' + formatarData(c0.dataFim || '') +
+    ')' + extra + '. Verifique possível duplicidade.';
+}
+
 function inicializarHistoricoProprietario() {
   if (window.__capHistoricoInit) return;
   var inp = document.getElementById('cap_proprietario');
+  var tel = document.getElementById('cap_telefone');
   if (!inp) return;
   window.__capHistoricoInit = true;
   inp.addEventListener('input', function () { renderHistoricoProprietario(); });
   inp.addEventListener('blur', function () { renderHistoricoProprietario(); });
+  if (tel) {
+    tel.addEventListener('input', function () { renderAvisoTelefoneDuplicadoCaptacao(); });
+    tel.addEventListener('blur', function () { renderAvisoTelefoneDuplicadoCaptacao(); });
+  }
   renderHistoricoProprietario();
+  renderAvisoTelefoneDuplicadoCaptacao();
 }
 
 /* ==========================================
@@ -12259,7 +12307,8 @@ function adicionarCaptacao() {
   /* ── Verificação de duplicidade/anomalias ── */
   var _dupCap = _verificarDuplicidadeCaptacao({
     proprietario: proprietario, nome: nome, dataIni: dataIni, dataFim: dataFim,
-    valorPeriodo: valorPeriodo, valorPago: valorPago, dataPag: dataPag, statusReserva: statusRes
+    valorPeriodo: valorPeriodo, valorPago: valorPago, dataPag: dataPag, statusReserva: statusRes,
+    telefone: telefone
   });
   if (_dupCap.bloqueios.length) {
     mostrarToast('⚠️ Possível duplicidade: ' + _dupCap.bloqueios[0], 'error');
@@ -12333,6 +12382,7 @@ function limparFormCaptacao() {
   document.getElementById('capParcelasWrap').classList.remove('show');
   if (typeof resetarParcelasCapPag === 'function') resetarParcelasCapPag();
   renderHistoricoProprietario('');
+  renderAvisoTelefoneDuplicadoCaptacao('');
 }
 
 /* ==========================================
@@ -13163,7 +13213,8 @@ function salvarEdicaoCaptacao() {
   /* ── Verificação de duplicidade/anomalias (ignora o próprio registro) ── */
   var _dupCap = _verificarDuplicidadeCaptacao({
     proprietario: proprietario, nome: nome, dataIni: dataIni, dataFim: dataFim,
-    valorPeriodo: valorPeriodo, valorPago: valorPago, dataPag: dataPag, statusReserva: statusRes
+    valorPeriodo: valorPeriodo, valorPago: valorPago, dataPag: dataPag, statusReserva: statusRes,
+    telefone: telefone
   }, id);
   if (_dupCap.bloqueios.length) {
     mostrarToast('⚠️ Possível duplicidade: ' + _dupCap.bloqueios[0], 'error');
