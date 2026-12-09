@@ -12467,7 +12467,7 @@ function adicionarCaptacao() {
   registrarAuditoria('Captação criada', proprietario + ' • ' + nome);
   _auditarAnomalias('Captação', _dupCap.avisos, proprietario + ' • ' + nome);
   mostrarToast('✅ Captação adicionada com sucesso!', 'success');
-  renderHistoricoProprietario(proprietario);
+  renderHistoricoProprietario('');
   document.getElementById('captacoes').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
