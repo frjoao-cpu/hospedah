@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Captações Cadastradas | HOSPEDAH</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://ydrmjoppjxtmnwtvtinb.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'self';">
-  <link rel="icon" type="image/svg+xml" href="/assets/logo-favicon.svg" sizes="any">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self';">
   <style>
     :root {
       --dourado: #d4af37;
@@ -17,26 +16,27 @@
       --borda: rgba(212, 175, 55, 0.2);
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    body { font-family: Poppins, Arial, sans-serif; background: var(--bg); color: var(--texto); }
+
+    #loading {
+      position: fixed;
+      inset: 0;
       display: grid;
       place-items: center;
-      font-family: Poppins, Arial, sans-serif;
       background: linear-gradient(135deg, var(--bg), #0b1c3d);
-      color: var(--texto);
-      padding: 24px;
+      z-index: 20;
+      padding: 18px;
+      text-align: center;
     }
+    #loading.hide { display: none; }
     .card {
-      width: min(560px, 100%);
+      width: min(520px, 100%);
       background: var(--bg2);
       border: 1px solid var(--borda);
       border-radius: 14px;
       padding: 24px;
-      text-align: center;
     }
-    h1 { margin: 0 0 10px; font-size: 1.2rem; color: var(--dourado); }
-    p { margin: 0; color: var(--sub); line-height: 1.5; }
     .spinner {
       width: 42px;
       height: 42px;
@@ -46,55 +46,113 @@
       margin: 0 auto 16px;
       animation: spin 0.9s linear infinite;
     }
-    .actions { margin-top: 16px; }
-    a {
-      display: inline-block;
-      text-decoration: none;
-      color: #0b1c3d;
-      background: var(--dourado);
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 600;
-    }
+    h1 { margin: 0 0 10px; font-size: 1.15rem; color: var(--dourado); }
+    p { margin: 0; color: var(--sub); line-height: 1.45; }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    #appFrame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      visibility: hidden;
+    }
+    #appFrame.ready { visibility: visible; }
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="spinner" aria-hidden="true"></div>
-    <h1>Acessando captações cadastradas</h1>
-    <p>Validando autorização e redirecionando para o painel do sistema…</p>
-    <div class="actions" id="fallbackAction" hidden>
-      <a href="/sistema.html#captacoes">Abrir captações agora</a>
+  <div id="loading">
+    <div class="card">
+      <div class="spinner" aria-hidden="true"></div>
+      <h1>Carregando captações cadastradas</h1>
+      <p>Abrindo somente a página de captações do sistema.</p>
     </div>
-  </main>
+  </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/supabase-config.js"></script>
-  <script src="/assets/auth-guard.js"></script>
+  <iframe id="appFrame" src="/sistema.html#captacoes" title="Captações cadastradas"></iframe>
+
   <script>
-    (async function () {
-      var target = '/sistema.html#captacoes';
+    (function () {
+      var frame = document.getElementById('appFrame');
+      var loading = document.getElementById('loading');
 
-      try {
-        if (!window.supabase || !window.HOSPEDAH_SB_URL || !window.HOSPEDAH_SB_ANON ||
-            !window.HospedahAuthGuard || !window.HospedahAuthGuard.enforceProtectedRoute) {
-          window.location.replace(target);
-          return;
+      function showReady() {
+        frame.classList.add('ready');
+        loading.classList.add('hide');
+      }
+
+      function applyCaptacoesOnly(doc) {
+        if (!doc) return false;
+
+        var styleId = 'captacoes-only-style';
+        if (!doc.getElementById(styleId)) {
+          var style = doc.createElement('style');
+          style.id = styleId;
+          style.textContent = [
+            '.sys-header, .sys-nav, .mobile-toggle { display: none !important; }',
+            'main, .container, .content, .app, .layout { padding-top: 0 !important; margin-top: 0 !important; }',
+            'body { overflow-y: auto !important; }',
+            'section { display: none !important; }',
+            '#captacoes { display: block !important; margin: 0 !important; padding: 16px !important; }',
+            '#captacoes .table-card, #captacoes .calc-section, #captacoes .table-wrap { margin-top: 0 !important; }'
+          ].join('\n');
+          doc.head.appendChild(style);
         }
 
-        var client = window.supabase.createClient(window.HOSPEDAH_SB_URL, window.HOSPEDAH_SB_ANON);
-        var ok = await window.HospedahAuthGuard.enforceProtectedRoute({
-          client: client,
-          loginPath: 'painel.html'
-        });
+        var captacoes = doc.getElementById('captacoes');
+        if (!captacoes) return false;
 
-        if (!ok) return;
-        window.location.replace(target);
-      } catch (err) {
-        console.warn('Falha ao validar acesso para captações:', err);
-        document.getElementById('fallbackAction').hidden = false;
+        var content = doc.getElementById('captacoesContent');
+        if (content) content.style.display = 'block';
+
+        var toggleBtn = doc.getElementById('captacoesToggleBtn');
+        if (toggleBtn) toggleBtn.textContent = '▲ Minimizar';
+
+        var secAlertas = doc.getElementById('sec-alertas-captacao');
+        if (secAlertas) secAlertas.style.display = 'none';
+        var secResumo = doc.getElementById('captacao-resumo');
+        if (secResumo) secResumo.style.display = 'none';
+        var secNova = doc.getElementById('captacao');
+        if (secNova) secNova.style.display = 'none';
+
+        try {
+          captacoes.scrollIntoView({ behavior: 'instant', block: 'start' });
+        } catch (_) {
+          captacoes.scrollIntoView(true);
+        }
+
+        return true;
       }
+
+      function tryInit() {
+        try {
+          var doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+          if (!doc) return false;
+
+          var ok = applyCaptacoesOnly(doc);
+          if (!ok) return false;
+
+          showReady();
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      frame.addEventListener('load', function () {
+        var tries = 0;
+        var timer = setInterval(function () {
+          tries += 1;
+          if (tryInit() || tries > 100) {
+            clearInterval(timer);
+            showReady();
+          }
+        }, 120);
+      });
+
+      setTimeout(function () {
+        showReady();
+      }, 12000);
     })();
   </script>
 </body>
