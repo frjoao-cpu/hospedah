@@ -5,8 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Captações Cadastradas | HOSPEDAH</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="refresh" content="0; url=/sistema.html?somente=captacoes#captacoes">
-  <script>window.location.replace('/sistema.html?somente=captacoes#captacoes');</script>
+  <noscript>
+    <meta http-equiv="refresh" content="0; url=/sistema.html?somente=captacoes#captacoes">
+  </noscript>
+  <script>
+    (function () {
+      var target = '/sistema.html?somente=captacoes&v=' + Date.now() + '#captacoes';
+      window.location.replace(target);
+    })();
+  </script>
 </head>
 <body>
   Redirecionando para captações cadastradas...
