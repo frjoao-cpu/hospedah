@@ -4293,6 +4293,14 @@ thead .col-sticky-right {
           <option value="locados">🔒 Somente locados (confirmados)</option>
         </select>
       </div>
+      <div class="field-group">
+        <label>Situação do Cadastro</label>
+        <select id="cf_arquivado" onchange="renderTabelaCaptacao()">
+          <option value="ativos">📂 Ativos</option>
+          <option value="arquivados">🗄️ Arquivados</option>
+          <option value="todos">🗃️ Todos</option>
+        </select>
+      </div>
       <div class="field-group" style="justify-content:flex-end; padding-top:18px; gap:8px;">
         <button class="btn btn-secondary btn-sm" onclick="aplicarMesAtualCaptacao()">📅 Este mês</button>
         <button class="btn btn-secondary btn-sm" onclick="limparFiltrosCaptacao()">✕ Limpar filtros</button>
@@ -7004,8 +7012,11 @@ function _verificarDuplicidadeCaptacao(dados, ignorarId) {
   });
 
   if (mesmoPeriodo.length) {
-    bloqueios.push('já existe captação de "' + dados.proprietario + '" • ' + dados.nome +
-      ' para o período ' + formatarData(dados.dataIni) + ' a ' + formatarData(dados.dataFim) + '.');
+    var dup = mesmoPeriodo[0] || {};
+    var statusArq = isCaptacaoArquivada(dup) ? ' (arquivada)' : '';
+    bloqueios.push('já existe captação' + statusArq + ' de "' + dados.proprietario + '" • ' + dados.nome +
+      ' para o período ' + formatarData(dados.dataIni) + ' a ' + formatarData(dados.dataFim) +
+      '. Edite/reative o cadastro existente em vez de criar outro.');
   }
   if (sobrepostas.length) {
     avisos.push('o período se sobrepõe a outra captação da propriedade "' + dados.nome +
@@ -11484,6 +11495,10 @@ function statusFinanceiroCaptacao(c) {
   return 'pendente-dia';
 }
 
+function isCaptacaoArquivada(c) {
+  return !!(c && c.arquivado);
+}
+
 /* Alterna entre Modo Simples e Modo Avançado na tabela de captações */
 function toggleModoAvancadoCaptacao() {
   captacoesAvancado = !captacoesAvancado;
@@ -11497,7 +11512,12 @@ function toggleModoAvancadoCaptacao() {
 function carregarCaptacoes() {
   try {
     var data = localStorage.getItem(CAP_KEY);
-    return data ? JSON.parse(data) : [];
+    var lista = data ? JSON.parse(data) : [];
+    return Array.isArray(lista) ? lista.map(function (c) {
+      if (!c || typeof c !== 'object') return c;
+      if (typeof c.arquivado !== 'boolean') c.arquivado = false;
+      return c;
+    }) : [];
   } catch (e) { return []; }
 }
 
@@ -11681,6 +11701,7 @@ function adicionarCaptacao() {
     numParcelas:   numParcelas,
     parcelaAtual:  parcelaAtual,
     statusReserva: statusRes,
+    arquivado:     false,
     dataCaptacao:  dataCaptacao,
     entradaCapPag: (parseFloat((document.getElementById('capEntradaDinheiro') || {}).value) || 0),
     parcelasCapPag: _parcelasCapPag.slice(),
@@ -11760,7 +11781,10 @@ function atualizarResumoDisponibilidadeCaptacao(mesRef) {
   var box = document.getElementById('capDisponibilidadeResumo');
   if (!box) return;
 
+  var fArquivado = (document.getElementById('cf_arquivado') || {}).value || 'ativos';
   var base = (captacoes || []).filter(function (c) {
+    if (fArquivado === 'ativos' && isCaptacaoArquivada(c)) return false;
+    if (fArquivado === 'arquivados' && !isCaptacaoArquivada(c)) return false;
     return _captacaoSobrepoeMes(c, mesRef);
   });
 
@@ -11803,6 +11827,8 @@ function abrirVisaoCaptacoesCadastradas() {
 
   var elMes = document.getElementById('cf_mes_ref');
   if (elMes) elMes.value = '';
+  var elArquivado = document.getElementById('cf_arquivado');
+  if (elArquivado) elArquivado.value = 'ativos';
 
   var content = document.getElementById('captacoesContent');
   var btn = document.getElementById('captacoesToggleBtn');
@@ -11821,6 +11847,8 @@ function abrirBancoDisponibilidadeCaptacao() {
 
   var status = document.getElementById('cf_status_reserva');
   if (status) status.value = 'nao';
+  var elArquivado = document.getElementById('cf_arquivado');
+  if (elArquivado) elArquivado.value = 'ativos';
 
   var content = document.getElementById('captacoesContent');
   var btn = document.getElementById('captacoesToggleBtn');
@@ -11848,8 +11876,11 @@ function renderTabelaCaptacao() {
   var fDorm   = (document.getElementById('cf_dormitorio') || {}).value || '';
   var fMesRef  = (document.getElementById('cf_mes_ref') || {}).value || '';
   var fVisao   = (document.getElementById('cf_visao') || {}).value || 'todos';
+  var fArquivado = (document.getElementById('cf_arquivado') || {}).value || 'ativos';
 
   var lista = captacoes.filter(function (c) {
+    if (fArquivado === 'ativos' && isCaptacaoArquivada(c)) return false;
+    if (fArquivado === 'arquivados' && !isCaptacaoArquivada(c)) return false;
     if (busca && !(
       c.proprietario.toLowerCase().includes(busca) ||
       c.nome.toLowerCase().includes(busca) ||
@@ -11949,11 +11980,17 @@ function renderTabelaCaptacao() {
         : '<span class="badge badge-pendente">⏳ Pendente</span>';
     var repData = (repSt === 'repassado' && c.repasseData) ? '<br><small style="color:var(--cinza);">' + formatarData(c.repasseData) + '</small>' : '';
 
-    return '<tr>' +
+    var badgeArquivado = isCaptacaoArquivada(c)
+      ? '<span style="display:inline-block;margin-top:4px;padding:2px 7px;border-radius:999px;border:1px solid var(--borda);background:rgba(136,153,170,0.2);color:#d5dbe5;font-size:0.72em;">🗄️ Arquivado</span>'
+      : '';
+    var btnArquivar = isCaptacaoArquivada(c)
+      ? '<button class="btn btn-secondary btn-sm" onclick="alternarArquivamentoCaptacao(\'' + c.id + '\', false)" title="Reativar cadastro">📤</button>'
+      : '<button class="btn btn-secondary btn-sm" onclick="alternarArquivamentoCaptacao(\'' + c.id + '\', true)" title="Arquivar cadastro">🗄️</button>';
+    return '<tr style="' + (isCaptacaoArquivada(c) ? 'opacity:0.82;' : '') + '">' +
       '<td>' + (i + 1) + '</td>' +
       '<td class="col-sticky-left"><strong>' + c.proprietario + '</strong></td>' +
       '<td>' + telLink + '</td>' +
-      '<td>' + c.nome + (c.obs ? '<br><small style="color:var(--cinza)">' + c.obs + '</small>' : '') + '</td>' +
+      '<td>' + c.nome + badgeArquivado + (c.obs ? '<br><small style="color:var(--cinza)">' + c.obs + '</small>' : '') + '</td>' +
       '<td style="text-align:center;">' + (c.dormitorio ? (c.dormitorio + ' dorm.') : '—') + '</td>' +
       '<td>' + formatarData(c.dataIni) + '<br><small>até ' + formatarData(c.dataFim) + '</small></td>' +
       '<td style="text-align:center;">' + (c.dias || '—') + '</td>' +
@@ -11970,6 +12007,7 @@ function renderTabelaCaptacao() {
         '<button class="btn btn-secondary btn-sm" onclick="editarCaptacao(\'' + c.id + '\')">✏️</button>' +
         '<button class="btn btn-success btn-sm" onclick="enviarWhatsAppCaptacao(\'' + c.id + '\')">📱</button>' +
         '<button class="btn btn-secondary btn-sm" onclick="registrarRepasse(\'' + c.id + '\')" title="' + (repSt === 'repassado' ? 'Desfazer repasse' : 'Registrar repasse') + '">💸</button>' +
+        btnArquivar +
         '<button class="btn btn-danger btn-sm" onclick="excluirCaptacao(\'' + c.id + '\')">🗑️</button>' +
       '</div></td>' +
       '</tr>';
@@ -11990,6 +12028,8 @@ function limparFiltrosCaptacao() {
   if (elMes) elMes.value = '';
   var elVisao = document.getElementById('cf_visao');
   if (elVisao) elVisao.value = 'todos';
+  var elArquivado = document.getElementById('cf_arquivado');
+  if (elArquivado) elArquivado.value = 'ativos';
   renderTabelaCaptacao();
 }
 
@@ -12167,6 +12207,23 @@ function excluirCaptacao(id) {
   renderHistoricoProprietario();
 }
 
+function alternarArquivamentoCaptacao(id, arquivar) {
+  var c = captacoes.find(function (x) { return x.id === id; });
+  if (!c) return;
+  var msg = arquivar
+    ? 'Arquivar esta captação? O registro será preservado e poderá ser reativado depois.'
+    : 'Reativar esta captação para voltar à lista ativa?';
+  if (!confirm(msg)) return;
+
+  c.arquivado = !!arquivar;
+  salvarCaptacoes(captacoes);
+  renderTabelaCaptacao();
+  atualizarDashboardCaptacao();
+  renderHistoricoProprietario();
+  registrarAuditoria('Captação ' + (arquivar ? 'arquivada' : 'reativada'), c.proprietario + ' • ' + c.nome);
+  mostrarToast(arquivar ? '🗄️ Captação arquivada.' : '📤 Captação reativada.', 'success');
+}
+
 /* ==========================================
    CAPTAÇÃO — WHATSAPP / COBRANÇA
 ========================================== */
@@ -12209,7 +12266,8 @@ function enviarWhatsAppCaptacao(id) {
    CAPTAÇÃO — DASHBOARD
 ========================================== */
 function atualizarDashboardCaptacao() {
-  var total        = captacoes.length;
+  var baseAtiva    = (captacoes || []).filter(function (c) { return !isCaptacaoArquivada(c); });
+  var total        = baseAtiva.length;
   var totalPeriodo = 0;
   var totalPago    = 0;
   var totalAberto  = 0;
@@ -12218,7 +12276,7 @@ function atualizarDashboardCaptacao() {
   var temVencido   = false;
   var hoje         = new Date(); hoje.setHours(0, 0, 0, 0);
 
-  captacoes.forEach(function (c) {
+  baseAtiva.forEach(function (c) {
     totalPeriodo += c.valorPeriodo || 0;
     totalPago    += c.valorPago    || 0;
     if (c.statusReserva === 'sim') {
@@ -12272,6 +12330,7 @@ function renderAlertasPagamentoCaptacao() {
   var alertas = [];
 
   (captacoes || []).forEach(function (c) {
+    if (isCaptacaoArquivada(c)) return;
     if (c.statusReserva !== 'sim') return;
 
     var parcelas = Array.isArray(c.parcelasCapPag) ? c.parcelasCapPag : [];
@@ -12528,7 +12587,7 @@ function exportarCSVCaptacao() {
     'Proprietário','Telefone','Propriedade','Observações',
     'Cota','Data Inicial','Data Final','Dias','Valor Período (R$)',
     'Valor Pago (R$)','Valor em Aberto (R$)','Data Pagamento',
-    'Forma Pagamento','Nº Parcelas','Parcela Atual','Reserva Confirmada','Criado Em'
+    'Forma Pagamento','Nº Parcelas','Parcela Atual','Reserva Confirmada','Situação Cadastro','Criado Em'
   ];
 
   var rows = captacoes.map(function (c) {
@@ -12539,6 +12598,7 @@ function exportarCSVCaptacao() {
       c.valorPago, c.valorAberto, c.dataPag,
       c.formaPag, c.numParcelas, c.parcelaAtual,
       c.statusReserva === 'sim' ? 'Sim' : 'Não',
+      c.arquivado ? 'Arquivado' : 'Ativo',
       c.criadoEm ? c.criadoEm.slice(0, 10) : ''
     ].map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
   });
@@ -16031,6 +16091,7 @@ function verificarRepassesAtrasados() {
   var hoje = new Date(); hoje.setHours(0,0,0,0);
   var alterou = false;
   (typeof captacoes !== 'undefined' ? captacoes : []).forEach(function(c) {
+    if (isCaptacaoArquivada(c)) return;
     if (c.repasseStatus === 'repassado') return;
     if (!c.dataFim) return;
     var fim = new Date(c.dataFim + 'T00:00:00');
