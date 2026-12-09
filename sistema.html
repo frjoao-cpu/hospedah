@@ -1116,6 +1116,84 @@ body {
   justify-content: center;
 }
 
+.cap-pastas-mes {
+  border: 1px solid var(--borda);
+  border-radius: var(--campo-radius);
+  background: rgba(255,255,255,0.03);
+  padding: 10px;
+  margin: 0 0 14px;
+}
+
+.cap-pastas-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cap-pastas-titulo {
+  font-size: 0.88em;
+  color: var(--cor-sub);
+  font-weight: 600;
+}
+
+.cap-pastas-ano-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cap-pastas-ano-nav .btn {
+  min-width: 34px;
+  padding-inline: 8px;
+}
+
+.cap-pastas-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cap-pasta-mes-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.03);
+  color: var(--cor-texto);
+  font-size: 0.78em;
+  padding: 6px 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cap-pasta-mes-btn:hover { background: rgba(255,255,255,0.07); }
+
+.cap-pasta-mes-btn.is-active {
+  border-color: rgba(37,211,102,0.55);
+  background: rgba(37,211,102,0.14);
+}
+
+.cap-pasta-mes-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.76em;
+  font-weight: 700;
+  color: #b7ffc9;
+  background: rgba(37,211,102,0.18);
+  border: 1px solid rgba(37,211,102,0.35);
+}
+
 /* Ajustes de alinhamento específicos para Captações */
 #nova-reserva,
 #nova-cota-venda,
@@ -1864,6 +1942,10 @@ thead .col-sticky-right {
     justify-content: center;
   }
   .table-responsive table { min-width: 620px; }
+  .cap-pastas-header { flex-direction: column; align-items: stretch; }
+  .cap-pastas-ano-nav { justify-content: space-between; }
+  .cap-pastas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cap-pasta-mes-btn { min-height: 34px; font-size: 0.74em; padding: 6px; }
   .cap-periodo {
     gap: 1px;
     line-height: 1.08;
@@ -4900,6 +4982,7 @@ thead .col-sticky-right {
     </div>
 
     <div id="capDisponibilidadeResumo" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;"></div>
+    <div id="capPastasMesWrap" class="cap-pastas-mes" style="display:none;"></div>
 
     <div class="table-responsive captacoes-table-responsive">
       <table id="tabelaCaptacoes">
@@ -12113,6 +12196,7 @@ var _captacoesVisiveisUltimaRender = [];
 var _capRenderTimer = null;
 var capFiltrosAvancadosAbertos = false;
 var capModoRapidoAtual = 'cadastradas';
+var capPastasAnoRef = new Date().getFullYear();
 
 /* Retorna o status financeiro de uma captação:
    'sem-negociacao' | 'quitado' | 'pendente-dia' | 'vencido' */
@@ -12437,6 +12521,74 @@ function _mesRefLabel(mesRef) {
   var d = new Date(y, m, 1);
   if (isNaN(d.getTime())) return mesRef;
   return d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+}
+
+function _totalDisponiveisNoMesCaptacao(mesRef) {
+  if (!mesRef) return 0;
+  var fArquivado = (document.getElementById('cf_arquivado') || {}).value || 'ativos';
+  return (captacoes || []).filter(function (c) {
+    if (!c) return false;
+    if ((c.statusReserva || 'nao') === 'sim') return false;
+    if (fArquivado === 'ativos' && isCaptacaoArquivada(c)) return false;
+    if (fArquivado === 'arquivados' && !isCaptacaoArquivada(c)) return false;
+    return _captacaoSobrepoeMes(c, mesRef);
+  }).length;
+}
+
+function renderPastasMesDisponibilidadeCaptacao() {
+  var wrap = document.getElementById('capPastasMesWrap');
+  if (!wrap) return;
+
+  var isBanco = capModoRapidoAtual === 'banco';
+  wrap.style.display = isBanco ? '' : 'none';
+  if (!isBanco) return;
+
+  if (!capPastasAnoRef || capPastasAnoRef < 2000 || capPastasAnoRef > 2100) {
+    capPastasAnoRef = new Date().getFullYear();
+  }
+
+  var selMes = ((document.getElementById('cf_mes_ref') || {}).value || '').trim();
+  var ySel = selMes.match(/^(\d{4})-\d{2}$/);
+  if (ySel) {
+    var anoSel = parseInt(ySel[1], 10);
+    if (anoSel >= 2000 && anoSel <= 2100) capPastasAnoRef = anoSel;
+  }
+  var nomesMes = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  var itens = nomesMes.map(function (nome, idx) {
+    var mesRef = capPastasAnoRef + '-' + String(idx + 1).padStart(2, '0');
+    var total = _totalDisponiveisNoMesCaptacao(mesRef);
+    var active = (selMes === mesRef) ? ' is-active' : '';
+    return '<button class="cap-pasta-mes-btn' + active + '" type="button" onclick="selecionarPastaMesDisponibilidade(\'' + mesRef + '\')">' +
+      '<span>📁 ' + nome + '/' + capPastasAnoRef + '</span>' +
+      '<span class="cap-pasta-mes-count" title="Disponíveis no mês">' + total + '</span>' +
+      '</button>';
+  }).join('');
+
+  wrap.innerHTML =
+    '<div class="cap-pastas-header">' +
+      '<div class="cap-pastas-titulo">📁 Pastas de Disponibilidade por Mês</div>' +
+      '<div class="cap-pastas-ano-nav">' +
+        '<button class="btn btn-secondary btn-sm" type="button" onclick="alterarAnoPastasDisponibilidade(-1)">◀</button>' +
+        '<strong>' + capPastasAnoRef + '</strong>' +
+        '<button class="btn btn-secondary btn-sm" type="button" onclick="alterarAnoPastasDisponibilidade(1)">▶</button>' +
+        '<button class="btn btn-secondary btn-sm" type="button" onclick="selecionarPastaMesDisponibilidade(\'\')">Ver todos</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="cap-pastas-grid">' + itens + '</div>';
+}
+
+function alterarAnoPastasDisponibilidade(delta) {
+  var d = parseInt(delta, 10) || 0;
+  var novo = capPastasAnoRef + d;
+  if (novo < 2000 || novo > 2100) return;
+  capPastasAnoRef = novo;
+  renderPastasMesDisponibilidadeCaptacao();
+}
+
+function selecionarPastaMesDisponibilidade(mesRef) {
+  var elMes = document.getElementById('cf_mes_ref');
+  if (elMes) elMes.value = mesRef || '';
+  renderTabelaCaptacao();
 }
 
 function atualizarResumoDisponibilidadeCaptacao(mesRef) {
@@ -12906,6 +13058,7 @@ function renderTabelaCaptacao() {
   _captacoesVisiveisUltimaRender = lista.map(function (c) { return c.id; });
 
   atualizarResumoDisponibilidadeCaptacao(fMesRef);
+  renderPastasMesDisponibilidadeCaptacao();
 
   var tbody = document.getElementById('capTabelaBody');
   if (!lista.length) {
