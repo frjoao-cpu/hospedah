@@ -1773,6 +1773,20 @@ thead .col-sticky-right {
     min-width: 0;
     max-width: none;
   }
+  .table-wrap .filter-bar > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .table-wrap .filter-bar > .field-group {
+    width: 100%;
+    flex: 1 1 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .table-wrap .filter-bar .field-group .btn {
+    width: 100%;
+    min-width: 0;
+  }
   .field-group input,
   .field-group select,
   .field-group textarea,
@@ -1863,6 +1877,14 @@ thead .col-sticky-right {
   }
   #captacoes #captacoesFiltrosAvancados .cf-arq-row {
     grid-template-columns: 1fr;
+  }
+  #moderacao-avaliacoes .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #moderacao-avaliacoes table {
+    min-width: 760px;
   }
 }
 
@@ -5208,23 +5230,25 @@ thead .col-sticky-right {
       </div>
     </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Hóspede</th>
-          <th>Resort</th>
-          <th>Nota</th>
-          <th>Comentário</th>
-          <th>Data</th>
-          <th>Status</th>
-          <th>Ações</th>
-        </tr>
-      </thead>
-      <tbody id="avModBody">
-        <tr><td colspan="8"><div class="empty-state"><div class="empty-icon">⭐</div><div>Nenhuma avaliação pendente.</div></div></td></tr>
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Hóspede</th>
+            <th>Resort</th>
+            <th>Nota</th>
+            <th>Comentário</th>
+            <th>Data</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="avModBody">
+          <tr><td colspan="8"><div class="empty-state"><div class="empty-icon">⭐</div><div>Nenhuma avaliação pendente.</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <!-- ==========================================
