@@ -1964,6 +1964,13 @@ thead .col-sticky-right {
     border-radius: 12px;
     font-size: 0.92em;
   }
+  .scroll-top-fab {
+    right: 14px;
+    bottom: 90px;
+    width: 44px;
+    height: 44px;
+    font-size: 1.05em;
+  }
 }
 
 @media (max-width: 440px) {
@@ -2690,6 +2697,41 @@ thead .col-sticky-right {
   user-select: none;
 }
 .float-calc-fab:hover { background: var(--dourado-hover); transform: scale(1.08); }
+
+/* ==========================================
+   BOTÃO FLUTUANTE: VOLTAR AO TOPO
+========================================== */
+.scroll-top-fab {
+  position: fixed;
+  right: 28px;
+  bottom: 94px;
+  z-index: 8999;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(212,175,55,0.5);
+  background: rgba(11,28,61,0.92);
+  color: var(--dourado);
+  font-size: 1.2em;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease, background .15s ease;
+}
+.scroll-top-fab.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.scroll-top-fab:hover {
+  background: rgba(11,28,61,1);
+}
 
 .float-calc-panel {
   position: fixed;
@@ -5580,6 +5622,7 @@ thead .col-sticky-right {
   =========================================== -->
   <!-- FAB toggle -->
   <button class="float-calc-fab" id="floatCalcFab" data-action="toggle-float-calc" title="Calculadora" aria-label="Abrir calculadora">🧮</button>
+  <button class="scroll-top-fab" id="scrollTopFab" type="button" title="Voltar ao topo" aria-label="Voltar ao topo">↑</button>
 
   <!-- Painel flutuante -->
   <div class="float-calc-panel" id="floatCalcPanel">
@@ -16245,6 +16288,24 @@ function carregarFuncoesPlataforma() {
 
 // Integrar com a inicialização existente
 document.addEventListener('DOMContentLoaded', function() {
+  function atualizarBotaoTopoVisibilidade() {
+    var btn = document.getElementById('scrollTopFab');
+    if (!btn) return;
+    var mostrar = (window.scrollY || document.documentElement.scrollTop || 0) > 280;
+    btn.classList.toggle('show', mostrar);
+  }
+
+  function irAoTopoRapido() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  var scrollTopFab = document.getElementById('scrollTopFab');
+  if (scrollTopFab) {
+    scrollTopFab.addEventListener('click', irAoTopoRapido);
+    atualizarBotaoTopoVisibilidade();
+    window.addEventListener('scroll', atualizarBotaoTopoVisibilidade, { passive: true });
+  }
+
   function garantirTabelasResponsivasMobile() {
     if (!window.matchMedia || !window.matchMedia('(max-width: 900px)').matches) return;
     document.querySelectorAll('.table-wrap table').forEach(function(table) {
