@@ -17985,9 +17985,12 @@ function _downloadCaixaCSV(lista) {
     style.textContent = [
       '.sys-header, .sys-nav, .mobile-toggle { display: none !important; }',
       'section { display: none !important; }',
+      '.sys-main, main, .container, .content, .app, .layout { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 8px 10px 24px !important; }',
+      'body { overflow-x: hidden; }',
       '#captacao { display: block !important; margin-top: 0 !important; padding-top: 16px !important; }',
       '#captacoes { display: block !important; margin-top: 0 !important; padding-top: 16px !important; }',
-      'main, .container, .content, .app, .layout { padding-top: 0 !important; margin-top: 0 !important; }',
+      '#captacao, #captacoes, .table-wrap, .calc-section { width: 100% !important; max-width: none !important; }',
+      '#captacoes .table-responsive, #captacoesContent { width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }',
       '#alertasCaptacaoFloatBtn, #sec-alertas-captacao, #captacao-resumo { display: none !important; }',
       '#'+ toolbarId + ' { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; background: rgba(11,28,61,0.96); border-bottom: 1px solid var(--borda); }',
       '#'+ toolbarId + ' .btn { font-size: 0.82em; }'
@@ -18020,7 +18023,10 @@ function _downloadCaixaCSV(lista) {
     if (toggleBtn) toggleBtn.textContent = '▲ Minimizar';
 
     document.title = 'Captações | HOSPEDAH';
-    window.scrollTo(0, 0);
+    if (!window.__hospedahCaptacoesOnlyScrolled) {
+      window.__hospedahCaptacoesOnlyScrolled = true;
+      window.scrollTo(0, 0);
+    }
 
     if (modo === 'banco' && typeof abrirBancoDisponibilidadeCaptacao === 'function' && !window.__hospedahBancoInit) {
       window.__hospedahBancoInit = true;
