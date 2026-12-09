@@ -34,7 +34,8 @@
   --cor-texto: #e8eaf0;
   --cor-sub: #aab4c4;
   --borda: rgba(212,175,55,0.15);
-  --campo-radius: 0px;
+  --campo-radius: 16px;
+  --campo-altura: 56px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -781,8 +782,8 @@ body {
 #captacoes .field-group input[type="date"],
 #captacoes .field-group input[type="month"],
 #captacoes .field-group select {
-  height: 56px;
-  min-height: 56px;
+  height: var(--campo-altura);
+  min-height: var(--campo-altura);
   padding-top: 10px;
   padding-bottom: 10px;
   line-height: 1.2;
@@ -797,15 +798,22 @@ body {
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  height: 56px;
-  min-height: 56px;
+  height: var(--campo-altura);
+  min-height: var(--campo-altura);
   border-radius: var(--campo-radius) !important;
 }
 
 #captacao .field-group textarea,
 #captacoes .field-group textarea {
-  height: 56px;
+  height: var(--campo-altura);
   resize: vertical;
+}
+
+/* Botões de Captações/Banco no mesmo padrão visual dos campos */
+#captacoes .btn,
+#captacao .btn {
+  min-height: var(--campo-altura);
+  border-radius: var(--campo-radius);
 }
 
 .calc-result {
@@ -18559,7 +18567,8 @@ function _downloadCaixaCSV(lista) {
       '#captacoes #captacoesFiltrosAvancados .cf-arq-row { grid-template-columns: 1fr !important; }',
       '#captacoes .captacoes-filters .cf-actions .btn, #captacoes .captacoes-filters .cf-toggle-advanced .btn { width: 100% !important; min-width: 0 !important; }',
       '#captacao .field-group, #captacoes .field-group, #captacoes .cf-arq-row { min-width: 0 !important; max-width: 100% !important; }',
-      '#captacao .field-group input, #captacao .field-group select, #captacao .field-group textarea, #captacoes .field-group input, #captacoes .field-group select, #captacoes .field-group textarea { width: 100% !important; max-width: 100% !important; min-width: 0 !important; height: 56px !important; min-height: 56px !important; border-radius: 0 !important; }',
+      '#captacao .field-group input, #captacao .field-group select, #captacao .field-group textarea, #captacoes .field-group input, #captacoes .field-group select, #captacoes .field-group textarea { width: 100% !important; max-width: 100% !important; min-width: 0 !important; height: var(--campo-altura,56px) !important; min-height: var(--campo-altura,56px) !important; border-radius: var(--campo-radius,16px) !important; }',
+      '#captacao .btn, #captacoes .btn { min-height: var(--campo-altura,56px) !important; border-radius: var(--campo-radius,16px) !important; }',
       '#alertasCaptacaoFloatBtn, #sec-alertas-captacao, #captacao-resumo, #floatCalcFab, #floatCalcPanel { display: none !important; }',
       '#'+ toolbarId + ' { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; background: rgba(11,28,61,0.96); border-bottom: 1px solid var(--borda); }',
       '#'+ toolbarId + ' .btn { font-size: 0.82em; }'
