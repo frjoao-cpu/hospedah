@@ -1232,6 +1232,27 @@ tbody td {
 .badge-pendente-dia { background: rgba(243,156,18,0.18);  color: var(--amarelo); }
 .badge-vencido      { background: rgba(231,76,60,0.18);   color: var(--vermelho); }
 
+/* Destaque visual do período (início/fim) em Captações */
+.cap-periodo-cell { white-space: nowrap; }
+.cap-periodo {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.15;
+}
+.cap-periodo-ini,
+.cap-periodo-fim {
+  font-weight: 700;
+}
+.cap-periodo-ini { color: #8ed1ff; }
+.cap-periodo-fim { color: #ffd58a; }
+.cap-periodo-ate {
+  color: var(--cor-sub);
+  font-size: 0.78em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 /* Coluna extra visível apenas no Modo Avançado */
 .cap-col-avancado { display: none; }
 #tabelaCaptacoes.cap-avancado .cap-col-avancado { display: table-cell; }
@@ -1843,6 +1864,11 @@ thead .col-sticky-right {
     justify-content: center;
   }
   .table-responsive table { min-width: 620px; }
+  .cap-periodo {
+    gap: 1px;
+    line-height: 1.08;
+  }
+  .cap-periodo-ate { font-size: 0.72em; }
   .captacoes-filters { grid-template-columns: 1fr; }
   .captacoes-filters .cf-busca,
   .captacoes-filters .cf-modo,
@@ -12962,6 +12988,11 @@ function renderTabelaCaptacao() {
     var podeSelecionar = !isCaptacaoArquivada(c);
     var checkedAttr = (captacoesSelecionadas[c.id] && podeSelecionar) ? ' checked' : '';
     var checkboxSel = '<input type="checkbox" ' + (podeSelecionar ? ('onchange="toggleSelecaoCaptacao(\'' + c.id + '\', this.checked)"') : 'disabled') + checkedAttr + ' title="' + (podeSelecionar ? 'Selecionar para arquivar' : 'Já arquivada') + '">';
+    var periodoCel = '<span class="cap-periodo">' +
+      '<span class="cap-periodo-ini">📅 ' + formatarData(c.dataIni) + '</span>' +
+      '<span class="cap-periodo-ate">até</span>' +
+      '<span class="cap-periodo-fim">🏁 ' + formatarData(c.dataFim) + '</span>' +
+      '</span>';
     return '<tr style="' + (isCaptacaoArquivada(c) ? 'opacity:0.82;' : '') + '">' +
       '<td style="text-align:center;">' + checkboxSel + '</td>' +
       '<td>' + (i + 1) + '</td>' +
@@ -12969,7 +13000,7 @@ function renderTabelaCaptacao() {
       '<td>' + telLink + '</td>' +
       '<td>' + c.nome + badgeArquivado + (c.obs ? '<br><small style="color:var(--cinza)">' + c.obs + '</small>' : '') + '</td>' +
       '<td style="text-align:center;">' + (c.dormitorio ? (c.dormitorio + ' dorm.') : '—') + '</td>' +
-      '<td>' + formatarData(c.dataIni) + '<br><small>até ' + formatarData(c.dataFim) + '</small></td>' +
+      '<td class="cap-periodo-cell">' + periodoCel + '</td>' +
       '<td style="text-align:center;">' + (c.dias || '—') + '</td>' +
       '<td style="text-align:center;">' + (c.cota    || '—') + '</td>' +
       '<td>' + formatBRL(c.valorPeriodo) + '</td>' +
