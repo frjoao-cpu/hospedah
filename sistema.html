@@ -4368,6 +4368,17 @@ thead .col-sticky-right {
           <option value="todos">🗃️ Todos</option>
         </select>
       </div>
+      <div class="field-group" style="min-width:220px;">
+        <label>🗄️ Arquivamento em Lote</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <input type="month" id="cf_arq_mes" title="Arquivar por mês (períodos que cruzam o mês)" onclick="abrirSeletorMesRef(this)" onfocus="abrirSeletorMesRef(this)" onkeydown="bloquearDigitacaoMesRef(event)" onpaste="event.preventDefault()" inputmode="none" autocomplete="off" style="flex:1;min-width:135px;">
+          <button class="btn btn-secondary btn-sm" type="button" onclick="arquivarCaptacoesPorMes()">🗓️ Arquivar mês</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+          <input type="number" id="cf_arq_ano" min="2000" max="2100" step="1" placeholder="Ano (ex: 2026)" style="flex:1;min-width:110px;">
+          <button class="btn btn-secondary btn-sm" type="button" onclick="arquivarCaptacoesPorAno()">📆 Arquivar ano</button>
+        </div>
+      </div>
       <div class="field-group" style="justify-content:flex-end; padding-top:18px; gap:8px;">
         <button class="btn btn-secondary btn-sm" onclick="aplicarMesAtualCaptacao()">📅 Este mês</button>
         <button class="btn btn-secondary btn-sm" onclick="limparFiltrosCaptacao()">✕ Limpar filtros</button>
@@ -11898,6 +11909,61 @@ function bloquearDigitacaoMesRef(ev) {
   if (permitidas.indexOf(ev.key) === -1) ev.preventDefault();
 }
 
+function _captacaoSobrepoeAno(c, anoRef) {
+  if (!anoRef || !c || !c.dataIni || !c.dataFim) return false;
+  var ano = parseInt(anoRef, 10);
+  if (!ano || ano < 1900) return false;
+  var iniAno = new Date(ano, 0, 1, 0, 0, 0, 0);
+  var fimAno = new Date(ano, 11, 31, 23, 59, 59, 999);
+
+  var iniCap = new Date(c.dataIni + 'T00:00:00');
+  var fimCap = new Date(c.dataFim + 'T23:59:59');
+  if (isNaN(iniCap.getTime()) || isNaN(fimCap.getTime())) return false;
+  return iniCap <= fimAno && fimCap >= iniAno;
+}
+
+function _arquivarCaptacoesEmLote(filtroFn, descricao) {
+  var elegiveis = (captacoes || []).filter(function (c) {
+    return !isCaptacaoArquivada(c) && filtroFn(c);
+  });
+  if (!elegiveis.length) {
+    mostrarToast('Nenhuma captação ativa encontrada para ' + descricao + '.', 'error');
+    return;
+  }
+  if (!confirm('Arquivar ' + elegiveis.length + ' captação(ões) de ' + descricao + '? Os dados serão preservados e poderão ser reativados depois.')) return;
+
+  elegiveis.forEach(function (c) { c.arquivado = true; });
+  salvarCaptacoes(captacoes);
+  renderTabelaCaptacao();
+  atualizarDashboardCaptacao();
+  renderHistoricoProprietario();
+  registrarAuditoria('Captações arquivadas em lote', descricao + ' • ' + elegiveis.length + ' registro(s)');
+  mostrarToast('🗄️ ' + elegiveis.length + ' captação(ões) arquivada(s) para ' + descricao + '.', 'success');
+}
+
+function arquivarCaptacoesPorMes() {
+  var mesRef = (document.getElementById('cf_arq_mes') || {}).value || '';
+  if (!mesRef) {
+    mostrarToast('Selecione o mês para arquivar.', 'error');
+    return;
+  }
+  _arquivarCaptacoesEmLote(function (c) {
+    return _captacaoSobrepoeMes(c, mesRef);
+  }, 'mês ' + _mesRefLabel(mesRef));
+}
+
+function arquivarCaptacoesPorAno() {
+  var anoRaw = (document.getElementById('cf_arq_ano') || {}).value || '';
+  var ano = parseInt(anoRaw, 10);
+  if (!ano || ano < 2000 || ano > 2100) {
+    mostrarToast('Informe um ano válido (2000 a 2100).', 'error');
+    return;
+  }
+  _arquivarCaptacoesEmLote(function (c) {
+    return _captacaoSobrepoeAno(c, ano);
+  }, 'ano ' + ano);
+}
+
 function abrirVisaoCaptacoesCadastradas() {
   var visao = document.getElementById('cf_visao');
   if (visao) visao.value = 'todos';
@@ -12110,6 +12176,10 @@ function limparFiltrosCaptacao() {
   if (elVisao) elVisao.value = 'todos';
   var elArquivado = document.getElementById('cf_arquivado');
   if (elArquivado) elArquivado.value = 'ativos';
+  var elArqMes = document.getElementById('cf_arq_mes');
+  if (elArqMes) elArqMes.value = '';
+  var elArqAno = document.getElementById('cf_arq_ano');
+  if (elArqAno) elArqAno.value = '';
   renderTabelaCaptacao();
 }
 
