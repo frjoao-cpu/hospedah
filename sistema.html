@@ -34,7 +34,7 @@
   --cor-texto: #e8eaf0;
   --cor-sub: #aab4c4;
   --borda: rgba(212,175,55,0.15);
-  --campo-radius: 16px;
+  --campo-radius: 0px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -781,10 +781,31 @@ body {
 #captacoes .field-group input[type="date"],
 #captacoes .field-group input[type="month"],
 #captacoes .field-group select {
+  height: 56px;
   min-height: 56px;
-  padding-top: 0;
-  padding-bottom: 0;
+  padding-top: 10px;
+  padding-bottom: 10px;
   line-height: 1.2;
+}
+
+#captacao .field-group input:not([type="checkbox"]):not([type="radio"]),
+#captacao .field-group select,
+#captacao .field-group textarea,
+#captacoes .field-group input:not([type="checkbox"]):not([type="radio"]),
+#captacoes .field-group select,
+#captacoes .field-group textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 56px;
+  min-height: 56px;
+  border-radius: var(--campo-radius) !important;
+}
+
+#captacao .field-group textarea,
+#captacoes .field-group textarea {
+  height: 56px;
+  resize: vertical;
 }
 
 .calc-result {
@@ -1005,11 +1026,11 @@ body {
 /* Ajustes de alinhamento específicos para Captações */
 #captacao,
 #captacoes {
-  overflow-x: visible;
+  overflow-x: hidden;
 }
 
 #captacoesContent {
-  overflow-x: visible;
+  overflow-x: hidden;
 }
 
 #captacoes .captacoes-table-responsive {
@@ -18524,10 +18545,10 @@ function _downloadCaixaCSV(lista) {
       'section { display: none !important; }',
       '.sys-main, main, .container, .content, .app, .layout { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 8px 10px 24px !important; overflow-x: hidden !important; }',
       'html, body { overflow-x: hidden !important; }',
-      '#captacao { display: block !important; margin-top: 0 !important; padding-top: 16px !important; overflow-x: visible !important; }',
-      '#captacoes { display: block !important; margin-top: 0 !important; padding-top: 16px !important; overflow-x: visible !important; }',
+      '#captacao { display: block !important; margin-top: 0 !important; padding-top: 16px !important; overflow-x: hidden !important; }',
+      '#captacoes { display: block !important; margin-top: 0 !important; padding-top: 16px !important; overflow-x: hidden !important; }',
       '#captacao, #captacoes, .table-wrap, .calc-section { width: 100% !important; max-width: none !important; }',
-      '#captacoesContent { width: 100% !important; overflow: visible !important; }',
+      '#captacoesContent { width: 100% !important; overflow: hidden !important; }',
       '#captacoes .captacoes-table-responsive { width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }',
       '#captacao .calc-grid, #captacoes .captacoes-filters, #captacoes #captacoesFiltrosAvancados { min-width: 0 !important; }',
       '#captacao .calc-grid { grid-template-columns: 1fr !important; }',
@@ -18538,7 +18559,7 @@ function _downloadCaixaCSV(lista) {
       '#captacoes #captacoesFiltrosAvancados .cf-arq-row { grid-template-columns: 1fr !important; }',
       '#captacoes .captacoes-filters .cf-actions .btn, #captacoes .captacoes-filters .cf-toggle-advanced .btn { width: 100% !important; min-width: 0 !important; }',
       '#captacao .field-group, #captacoes .field-group, #captacoes .cf-arq-row { min-width: 0 !important; max-width: 100% !important; }',
-      '#captacao .field-group input, #captacao .field-group select, #captacao .field-group textarea, #captacoes .field-group input, #captacoes .field-group select, #captacoes .field-group textarea { width: 100% !important; max-width: 100% !important; }',
+      '#captacao .field-group input, #captacao .field-group select, #captacao .field-group textarea, #captacoes .field-group input, #captacoes .field-group select, #captacoes .field-group textarea { width: 100% !important; max-width: 100% !important; min-width: 0 !important; height: 56px !important; min-height: 56px !important; border-radius: 0 !important; }',
       '#alertasCaptacaoFloatBtn, #sec-alertas-captacao, #captacao-resumo, #floatCalcFab, #floatCalcPanel { display: none !important; }',
       '#'+ toolbarId + ' { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; background: rgba(11,28,61,0.96); border-bottom: 1px solid var(--borda); }',
       '#'+ toolbarId + ' .btn { font-size: 0.82em; }'
