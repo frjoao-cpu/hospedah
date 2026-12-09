@@ -1839,6 +1839,13 @@ thead .col-sticky-right {
   #captacao .calc-grid {
     grid-template-columns: 1fr;
   }
+  #captacao .calc-grid > *,
+  #nova-reserva .calc-grid > *,
+  #nova-cota-venda .calc-grid > *,
+  #caixa .calc-grid > *,
+  #cobrancas .filter-bar > * {
+    grid-column: 1 / -1 !important;
+  }
   #captacao .field-group,
   #captacoes .field-group,
   #captacoes .cf-arq-row {
@@ -18750,6 +18757,7 @@ function _downloadCaixaCSV(lista) {
       '#captacoes .captacoes-table-responsive { width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }',
       '#captacao .calc-grid, #captacoes .captacoes-filters, #captacoes #captacoesFiltrosAvancados { min-width: 0 !important; }',
       '#captacao .calc-grid { grid-template-columns: 1fr !important; }',
+      '#captacao .calc-grid > * { grid-column: 1 / -1 !important; }',
       '#captacoes .captacoes-filters { grid-template-columns: 1fr !important; }',
       '#captacoes .captacoes-filters .cf-busca, #captacoes .captacoes-filters .cf-modo, #captacoes .captacoes-filters .cf-actions, #captacoes .captacoes-filters .cf-toggle-advanced { grid-column: 1 / -1 !important; }',
       '#captacoes .captacoes-filters .cf-switch { grid-template-columns: 1fr !important; }',
