@@ -4380,6 +4380,7 @@ thead .col-sticky-right {
         </div>
       </div>
       <div class="field-group" style="justify-content:flex-end; padding-top:18px; gap:8px;">
+        <button class="btn btn-secondary btn-sm" type="button" onclick="arquivarCaptacoesSelecionadas()">☑️ Arquivar selecionados</button>
         <button class="btn btn-secondary btn-sm" onclick="aplicarMesAtualCaptacao()">📅 Este mês</button>
         <button class="btn btn-secondary btn-sm" onclick="limparFiltrosCaptacao()">✕ Limpar filtros</button>
       </div>
@@ -4390,6 +4391,9 @@ thead .col-sticky-right {
     <table id="tabelaCaptacoes">
       <thead>
         <tr>
+          <th style="text-align:center; width:42px;">
+            <input type="checkbox" id="capSelAll" onchange="toggleTodasCaptacoesVisiveis(this.checked)" title="Selecionar visíveis">
+          </th>
           <th>#</th>
           <th class="col-sticky-left">Proprietário</th>
           <th>Telefone</th>
@@ -4411,7 +4415,7 @@ thead .col-sticky-right {
       </thead>
       <tbody id="capTabelaBody">
         <tr>
-          <td colspan="15">
+          <td colspan="17">
             <div class="empty-state">
               <div class="empty-icon">🏡</div>
               <div>Nenhuma captação cadastrada ainda.</div>
@@ -11558,6 +11562,8 @@ function obterNomeCaptacao(selId, inputId) {
 var CAP_KEY  = 'hospeda_captacoes';
 var captacoes = [];
 var captacoesAvancado = false;
+var captacoesSelecionadas = {};
+var _captacoesVisiveisUltimaRender = [];
 
 /* Retorna o status financeiro de uma captação:
    'sem-negociacao' | 'quitado' | 'pendente-dia' | 'vencido' */
@@ -12053,16 +12059,19 @@ function renderTabelaCaptacao() {
     return true;
   });
 
+  _captacoesVisiveisUltimaRender = lista.map(function (c) { return c.id; });
+
   atualizarResumoDisponibilidadeCaptacao(fMesRef);
 
   var tbody = document.getElementById('capTabelaBody');
   if (!lista.length) {
     tbody.innerHTML =
-      '<tr><td colspan="' + (captacoesAvancado ? 16 : 15) + '"><div class="empty-state">' +
+      '<tr><td colspan="' + (captacoesAvancado ? 18 : 17) + '"><div class="empty-state">' +
       '<div class="empty-icon">🏡</div>' +
       '<div>Nenhuma captação encontrada.</div>' +
       '<div style="font-size:0.85em;margin-top:6px;color:var(--cinza)">Use o formulário acima para adicionar a primeira captação.</div>' +
       '</div></td></tr>';
+    atualizarCheckAllCaptacoes();
     return;
   }
 
@@ -12132,7 +12141,11 @@ function renderTabelaCaptacao() {
     var btnArquivar = isCaptacaoArquivada(c)
       ? '<button class="btn btn-secondary btn-sm" onclick="alternarArquivamentoCaptacao(\'' + c.id + '\', false)" title="Reativar cadastro">📤</button>'
       : '<button class="btn btn-secondary btn-sm" onclick="alternarArquivamentoCaptacao(\'' + c.id + '\', true)" title="Arquivar cadastro">🗄️</button>';
+    var podeSelecionar = !isCaptacaoArquivada(c);
+    var checkedAttr = (captacoesSelecionadas[c.id] && podeSelecionar) ? ' checked' : '';
+    var checkboxSel = '<input type="checkbox" ' + (podeSelecionar ? ('onchange="toggleSelecaoCaptacao(\'' + c.id + '\', this.checked)"') : 'disabled') + checkedAttr + ' title="' + (podeSelecionar ? 'Selecionar para arquivar' : 'Já arquivada') + '">';
     return '<tr style="' + (isCaptacaoArquivada(c) ? 'opacity:0.82;' : '') + '">' +
+      '<td style="text-align:center;">' + checkboxSel + '</td>' +
       '<td>' + (i + 1) + '</td>' +
       '<td class="col-sticky-left"><strong>' + c.proprietario + '</strong></td>' +
       '<td>' + telLink + '</td>' +
@@ -12158,6 +12171,7 @@ function renderTabelaCaptacao() {
       '</div></td>' +
       '</tr>';
   }).join('');
+  atualizarCheckAllCaptacoes();
 }
 
 function limparFiltrosCaptacao() {
@@ -12180,7 +12194,73 @@ function limparFiltrosCaptacao() {
   if (elArqMes) elArqMes.value = '';
   var elArqAno = document.getElementById('cf_arq_ano');
   if (elArqAno) elArqAno.value = '';
+  limparSelecaoCaptacoes();
   renderTabelaCaptacao();
+}
+
+function toggleSelecaoCaptacao(id, checked) {
+  if (!id) return;
+  if (checked) captacoesSelecionadas[id] = true;
+  else delete captacoesSelecionadas[id];
+  atualizarCheckAllCaptacoes();
+}
+
+function atualizarCheckAllCaptacoes() {
+  var chkAll = document.getElementById('capSelAll');
+  if (!chkAll) return;
+  var idsAtivosVisiveis = (_captacoesVisiveisUltimaRender || []).filter(function (id) {
+    var c = (captacoes || []).find(function (x) { return x.id === id; });
+    return c && !isCaptacaoArquivada(c);
+  });
+  if (!idsAtivosVisiveis.length) {
+    chkAll.checked = false;
+    chkAll.indeterminate = false;
+    return;
+  }
+  var marcados = idsAtivosVisiveis.filter(function (id) { return !!captacoesSelecionadas[id]; }).length;
+  chkAll.checked = marcados === idsAtivosVisiveis.length;
+  chkAll.indeterminate = marcados > 0 && marcados < idsAtivosVisiveis.length;
+}
+
+function toggleTodasCaptacoesVisiveis(checked) {
+  (_captacoesVisiveisUltimaRender || []).forEach(function (id) {
+    var c = (captacoes || []).find(function (x) { return x.id === id; });
+    if (!c || isCaptacaoArquivada(c)) return;
+    if (checked) captacoesSelecionadas[id] = true;
+    else delete captacoesSelecionadas[id];
+  });
+  renderTabelaCaptacao();
+}
+
+function limparSelecaoCaptacoes() {
+  captacoesSelecionadas = {};
+  atualizarCheckAllCaptacoes();
+}
+
+function arquivarCaptacoesSelecionadas() {
+  var ids = Object.keys(captacoesSelecionadas || {});
+  if (!ids.length) {
+    mostrarToast('Selecione pelo menos uma captação ativa para arquivar.', 'error');
+    return;
+  }
+  var elegiveis = (captacoes || []).filter(function (c) {
+    return ids.indexOf(c.id) !== -1 && !isCaptacaoArquivada(c);
+  });
+  if (!elegiveis.length) {
+    mostrarToast('Nenhuma captação ativa selecionada para arquivar.', 'error');
+    limparSelecaoCaptacoes();
+    renderTabelaCaptacao();
+    return;
+  }
+  if (!confirm('Arquivar ' + elegiveis.length + ' captação(ões) selecionada(s)? Os dados serão preservados e poderão ser reativados depois.')) return;
+  elegiveis.forEach(function (c) { c.arquivado = true; });
+  salvarCaptacoes(captacoes);
+  limparSelecaoCaptacoes();
+  renderTabelaCaptacao();
+  atualizarDashboardCaptacao();
+  renderHistoricoProprietario();
+  registrarAuditoria('Captações arquivadas por seleção', elegiveis.length + ' registro(s)');
+  mostrarToast('🗄️ ' + elegiveis.length + ' captação(ões) arquivada(s).', 'success');
 }
 
 /* ==========================================
@@ -12366,6 +12446,7 @@ function alternarArquivamentoCaptacao(id, arquivar) {
   if (!confirm(msg)) return;
 
   c.arquivado = !!arquivar;
+  delete captacoesSelecionadas[id];
   salvarCaptacoes(captacoes);
   renderTabelaCaptacao();
   atualizarDashboardCaptacao();
