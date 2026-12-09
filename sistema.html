@@ -4529,12 +4529,12 @@ thead .col-sticky-right {
 
       <div class="field-group">
         <label>Data Inicial *</label>
-        <input type="date" id="cap_data_ini" oninput="calcularDiasCaptacao()" onchange="calcularDiasCaptacao();autoAvancarCampo('cap_data_fim')">
+        <input type="date" id="cap_data_ini" oninput="calcularDiasCaptacao()" onchange="calcularDiasCaptacao();autoAvancarCampo('cap_data_fim', 'cap_data_ini')">
       </div>
 
       <div class="field-group">
         <label>Data Final *</label>
-        <input type="date" id="cap_data_fim" oninput="calcularDiasCaptacao()" onchange="calcularDiasCaptacao();autoAvancarCampo('cap_valor_periodo')">
+        <input type="date" id="cap_data_fim" oninput="calcularDiasCaptacao()" onchange="calcularDiasCaptacao();autoAvancarCampo('cap_valor_periodo', 'cap_data_fim')">
       </div>
 
       <div class="field-group">
@@ -5778,11 +5778,11 @@ thead .col-sticky-right {
       </div>
       <div class="field-group">
         <label>Data Inicial</label>
-        <input type="date" id="editCap_data_ini" oninput="calcEditDiasCaptacao()" onchange="calcEditDiasCaptacao();autoAvancarCampo('editCap_data_fim')">
+        <input type="date" id="editCap_data_ini" oninput="calcEditDiasCaptacao()" onchange="calcEditDiasCaptacao();autoAvancarCampo('editCap_data_fim', 'editCap_data_ini')">
       </div>
       <div class="field-group">
         <label>Data Final</label>
-        <input type="date" id="editCap_data_fim" oninput="calcEditDiasCaptacao()" onchange="calcEditDiasCaptacao();autoAvancarCampo('editCap_valor_periodo')">
+        <input type="date" id="editCap_data_fim" oninput="calcEditDiasCaptacao()" onchange="calcEditDiasCaptacao();autoAvancarCampo('editCap_valor_periodo', 'editCap_data_fim')">
       </div>
       <div class="field-group">
         <label>Número de Dias</label>
@@ -12374,7 +12374,30 @@ function bloquearDigitacaoMesRef(ev) {
   if (permitidas.indexOf(ev.key) === -1) ev.preventDefault();
 }
 
-function autoAvancarCampo(nextId) {
+function _valorDataMesCompleto(el) {
+  if (!el) return true;
+  var tipo = (el.type || '').toLowerCase();
+  if (tipo !== 'date' && tipo !== 'month') return true;
+  var valor = String(el.value || '');
+  if (!valor) return false;
+
+  var m;
+  if (tipo === 'date') {
+    m = valor.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return false;
+    var ano = parseInt(m[1], 10);
+    return ano >= 1900;
+  }
+
+  m = valor.match(/^(\d{4})-(\d{2})$/);
+  if (!m) return false;
+  var anoMes = parseInt(m[1], 10);
+  return anoMes >= 1900;
+}
+
+function autoAvancarCampo(nextId, campoAtualId) {
+  var origem = campoAtualId ? document.getElementById(campoAtualId) : (document.activeElement || null);
+  if (!_valorDataMesCompleto(origem)) return;
   var next = document.getElementById(nextId);
   if (!next) return;
   setTimeout(function () {
@@ -12423,7 +12446,7 @@ function iniciarAutoAvancoDatas() {
     if (!alvo || alvo.tagName !== 'INPUT') return;
     var tipo = (alvo.type || '').toLowerCase();
     if (tipo !== 'date' && tipo !== 'month') return;
-    if (!alvo.value) return;
+    if (!_valorDataMesCompleto(alvo)) return;
     autoAvancarParaProximoCampo(alvo);
   });
 }
