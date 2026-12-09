@@ -2863,7 +2863,7 @@ thead .col-sticky-right {
         <a href="#sec-alertas-captacao" data-action="close-nav-dropdown" data-dropdown-id="navCaptacaoDropdown">🔔 Alertas de Pagamento</a>
         <a href="#captacao-resumo" data-action="close-nav-dropdown" data-dropdown-id="navCaptacaoDropdown">🏡 Captações — Resumo</a>
         <a href="#captacao"        data-action="close-nav-dropdown" data-dropdown-id="navCaptacaoDropdown">➕ Nova Captação</a>
-        <a href="#captacoes"       data-action="close-nav-dropdown" data-dropdown-id="navCaptacaoDropdown" data-expand-captacoes="1">🏡 Captações Cadastradas</a>
+        <a href="#captacoes"       data-action="close-nav-dropdown" data-dropdown-id="navCaptacaoDropdown" data-expand-captacoes="1" onclick="abrirVisaoCaptacoesCadastradas()">🏡 Captações Cadastradas</a>
         <a href="#captacoes"       data-action="close-nav-dropdown" data-dropdown-id="navCaptacaoDropdown" onclick="abrirBancoDisponibilidadeCaptacao()">🧠 Banco de Disponibilidade</a>
       </div>
     </div>
@@ -11794,12 +11794,33 @@ function aplicarMesAtualCaptacao() {
   renderTabelaCaptacao();
 }
 
-function abrirBancoDisponibilidadeCaptacao() {
+function abrirVisaoCaptacoesCadastradas() {
   var visao = document.getElementById('cf_visao');
   if (visao) visao.value = 'todos';
 
   var status = document.getElementById('cf_status_reserva');
   if (status) status.value = '';
+
+  var elMes = document.getElementById('cf_mes_ref');
+  if (elMes) elMes.value = '';
+
+  var content = document.getElementById('captacoesContent');
+  var btn = document.getElementById('captacoesToggleBtn');
+  if (content && content.style.display === 'none') content.style.display = '';
+  if (btn) btn.textContent = '▲ Minimizar';
+
+  renderTabelaCaptacao();
+
+  var sec = document.getElementById('captacoes');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function abrirBancoDisponibilidadeCaptacao() {
+  var visao = document.getElementById('cf_visao');
+  if (visao) visao.value = 'disponiveis';
+
+  var status = document.getElementById('cf_status_reserva');
+  if (status) status.value = 'nao';
 
   var content = document.getElementById('captacoesContent');
   var btn = document.getElementById('captacoesToggleBtn');
@@ -17828,6 +17849,7 @@ function _downloadCaixaCSV(lista) {
 
   var modo = params.get('modo') || '';
   var styleId = 'hospedah-somente-captacoes-style';
+  var toolbarId = 'hospedah-somente-captacoes-toolbar';
   function ensureStyle() {
     if (document.getElementById(styleId)) return;
     var style = document.createElement('style');
@@ -17835,15 +17857,31 @@ function _downloadCaixaCSV(lista) {
     style.textContent = [
       '.sys-header, .sys-nav, .mobile-toggle { display: none !important; }',
       'section { display: none !important; }',
+      '#captacao { display: block !important; margin-top: 0 !important; padding-top: 16px !important; }',
       '#captacoes { display: block !important; margin-top: 0 !important; padding-top: 16px !important; }',
       'main, .container, .content, .app, .layout { padding-top: 0 !important; margin-top: 0 !important; }',
-      '#alertasCaptacaoFloatBtn, #sec-alertas-captacao, #captacao-resumo, #captacao { display: none !important; }'
+      '#alertasCaptacaoFloatBtn, #sec-alertas-captacao, #captacao-resumo { display: none !important; }',
+      '#'+ toolbarId + ' { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; background: rgba(11,28,61,0.96); border-bottom: 1px solid var(--borda); }',
+      '#'+ toolbarId + ' .btn { font-size: 0.82em; }'
     ].join('\n');
     document.head.appendChild(style);
   }
 
+  function ensureToolbar() {
+    if (document.getElementById(toolbarId)) return;
+    var toolbar = document.createElement('div');
+    toolbar.id = toolbarId;
+    toolbar.innerHTML = [
+      '<button class="btn btn-primary btn-sm" type="button" onclick="document.getElementById(&#39;captacao&#39;).scrollIntoView({behavior:&#39;smooth&#39;,block:&#39;start&#39;})">➕ Nova Captação</button>',
+      '<button class="btn btn-secondary btn-sm" type="button" onclick="abrirVisaoCaptacoesCadastradas()">🏡 Captações Cadastradas</button>',
+      '<button class="btn btn-secondary btn-sm" type="button" onclick="abrirBancoDisponibilidadeCaptacao()">🧠 Banco de Disponibilidade</button>'
+    ].join('');
+    document.body.insertBefore(toolbar, document.body.firstChild);
+  }
+
   function applyCaptacoesOnly() {
     ensureStyle();
+    ensureToolbar();
     var captacoes = document.getElementById('captacoes');
     if (!captacoes) return;
 
@@ -17853,7 +17891,7 @@ function _downloadCaixaCSV(lista) {
     var toggleBtn = document.getElementById('captacoesToggleBtn');
     if (toggleBtn) toggleBtn.textContent = '▲ Minimizar';
 
-    document.title = 'Captações Cadastradas | HOSPEDAH';
+    document.title = 'Captações | HOSPEDAH';
     window.scrollTo(0, 0);
 
     if (modo === 'banco' && typeof abrirBancoDisponibilidadeCaptacao === 'function' && !window.__hospedahBancoInit) {
