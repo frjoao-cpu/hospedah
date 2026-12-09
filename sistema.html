@@ -12673,9 +12673,6 @@ function autoAvancarCampo(nextId, campoAtualId) {
   if (!next) return;
   setTimeout(function () {
     try { next.focus({ preventScroll: true }); } catch (e) { next.focus(); }
-    if ((next.type === 'date' || next.type === 'month') && typeof next.showPicker === 'function') {
-      try { next.showPicker(); } catch (e2) {}
-    }
   }, 50);
 }
 
@@ -12700,9 +12697,6 @@ function autoAvancarParaProximoCampo(campoAtual) {
     setTimeout(function (el) {
       return function () {
         try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
-        if ((el.type === 'date' || el.type === 'month') && typeof el.showPicker === 'function') {
-          try { el.showPicker(); } catch (e2) {}
-        }
       };
     }(proximo), 50);
     return;
