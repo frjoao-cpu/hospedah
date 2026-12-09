@@ -2864,6 +2864,7 @@ thead .col-sticky-right {
         <a href="#captacao-resumo" data-action="close-nav-dropdown" data-dropdown-id="navCaptacaoDropdown">🏡 Captações — Resumo</a>
         <a href="#captacao"        data-action="close-nav-dropdown" data-dropdown-id="navCaptacaoDropdown">➕ Nova Captação</a>
         <a href="#captacoes"       data-action="close-nav-dropdown" data-dropdown-id="navCaptacaoDropdown" data-expand-captacoes="1">🏡 Captações Cadastradas</a>
+        <a href="#captacoes"       data-action="close-nav-dropdown" data-dropdown-id="navCaptacaoDropdown" onclick="abrirBancoDisponibilidadeCaptacao()">🧠 Banco de Disponibilidade</a>
       </div>
     </div>
     <span class="nav-sep"></span>
@@ -4258,10 +4259,25 @@ thead .col-sticky-right {
           <option value="13">13</option>
         </select>
       </div>
-      <div class="field-group" style="justify-content:flex-end; padding-top:18px;">
+      <div class="field-group">
+        <label>🗓️ Mês de Referência</label>
+        <input type="month" id="cf_mes_ref" onchange="renderTabelaCaptacao()">
+      </div>
+      <div class="field-group">
+        <label>Visão Inteligente</label>
+        <select id="cf_visao" onchange="renderTabelaCaptacao()">
+          <option value="todos">🌐 Todos os períodos</option>
+          <option value="disponiveis">🟢 Somente disponíveis (não confirmados)</option>
+          <option value="locados">🔒 Somente locados (confirmados)</option>
+        </select>
+      </div>
+      <div class="field-group" style="justify-content:flex-end; padding-top:18px; gap:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="aplicarMesAtualCaptacao()">📅 Este mês</button>
         <button class="btn btn-secondary btn-sm" onclick="limparFiltrosCaptacao()">✕ Limpar filtros</button>
       </div>
     </div>
+
+    <div id="capDisponibilidadeResumo" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;"></div>
 
     <table id="tabelaCaptacoes">
       <thead>
@@ -11573,9 +11589,94 @@ function limparFormCaptacao() {
 }
 
 /* ==========================================
+   CAPTAÇÃO — BANCO INTELIGENTE (DISPONIBILIDADE)
+========================================== */
+function _captacaoSobrepoeMes(c, mesRef) {
+  if (!mesRef || !c || !c.dataIni || !c.dataFim) return true;
+  var iniMes = new Date(mesRef + '-01T00:00:00');
+  if (isNaN(iniMes.getTime())) return true;
+  var fimMes = new Date(iniMes.getFullYear(), iniMes.getMonth() + 1, 0);
+  fimMes.setHours(23, 59, 59, 999);
+
+  var iniCap = new Date(c.dataIni + 'T00:00:00');
+  var fimCap = new Date(c.dataFim + 'T23:59:59');
+  if (isNaN(iniCap.getTime()) || isNaN(fimCap.getTime())) return true;
+
+  return iniCap <= fimMes && fimCap >= iniMes;
+}
+
+function _mesRefLabel(mesRef) {
+  if (!mesRef) return 'Todos os períodos';
+  var parts = mesRef.split('-');
+  if (parts.length !== 2) return mesRef;
+  var y = parseInt(parts[0], 10);
+  var m = parseInt(parts[1], 10) - 1;
+  var d = new Date(y, m, 1);
+  if (isNaN(d.getTime())) return mesRef;
+  return d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+}
+
+function atualizarResumoDisponibilidadeCaptacao(mesRef) {
+  var box = document.getElementById('capDisponibilidadeResumo');
+  if (!box) return;
+
+  var base = (captacoes || []).filter(function (c) {
+    return _captacaoSobrepoeMes(c, mesRef);
+  });
+
+  var disponiveis = base.filter(function (c) { return (c.statusReserva || 'nao') !== 'sim'; }).length;
+  var locados = base.filter(function (c) { return c.statusReserva === 'sim'; }).length;
+  var comPendencia = base.filter(function (c) {
+    if (c.statusReserva !== 'sim') return false;
+    var sf = statusFinanceiroCaptacao(c);
+    return sf === 'pendente-dia' || sf === 'vencido';
+  }).length;
+
+  var label = _mesRefLabel(mesRef);
+
+  function chip(bg, icon, text) {
+    return '<span style="background:' + bg + ';border:1px solid var(--borda);border-radius:999px;padding:6px 11px;font-size:0.82em;">' + icon + ' ' + text + '</span>';
+  }
+
+  box.innerHTML =
+    chip('rgba(255,255,255,0.04)', '🗂️', 'Base: ' + label) +
+    chip('rgba(37,211,102,0.12)', '🟢', 'Disponíveis: ' + disponiveis) +
+    chip('rgba(212,175,55,0.12)', '🔒', 'Locados: ' + locados) +
+    chip('rgba(231,76,60,0.12)', '🔔', 'Com pendência: ' + comPendencia);
+}
+
+function aplicarMesAtualCaptacao() {
+  var elMes = document.getElementById('cf_mes_ref');
+  if (!elMes) return;
+  var now = new Date();
+  var mes = now.getMonth() + 1;
+  elMes.value = now.getFullYear() + '-' + String(mes).padStart(2, '0');
+  renderTabelaCaptacao();
+}
+
+function abrirBancoDisponibilidadeCaptacao() {
+  var visao = document.getElementById('cf_visao');
+  if (visao) visao.value = 'todos';
+
+  var status = document.getElementById('cf_status_reserva');
+  if (status) status.value = '';
+
+  var content = document.getElementById('captacoesContent');
+  var btn = document.getElementById('captacoesToggleBtn');
+  if (content && content.style.display === 'none') content.style.display = '';
+  if (btn) btn.textContent = '▲ Minimizar';
+
+  aplicarMesAtualCaptacao();
+
+  var sec = document.getElementById('captacoes');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ==========================================
    CAPTAÇÃO — TABELA
 ========================================== */
 function renderTabelaCaptacao() {
+
   var busca    = (document.getElementById('cf_busca').value || '').toLowerCase();
   var fStatus  = document.getElementById('cf_status_reserva').value;
   var fForma   = document.getElementById('cf_forma_pag').value;
@@ -11583,6 +11684,8 @@ function renderTabelaCaptacao() {
   var fPeriodoIni = document.getElementById('cf_periodo_ini').value;
   var fPeriodoFim = document.getElementById('cf_periodo_fim').value;
   var fCota    = document.getElementById('cf_cota').value;
+  var fMesRef  = (document.getElementById('cf_mes_ref') || {}).value || '';
+  var fVisao   = (document.getElementById('cf_visao') || {}).value || 'todos';
 
   var lista = captacoes.filter(function (c) {
     if (busca && !(
@@ -11602,8 +11705,13 @@ function renderTabelaCaptacao() {
     if (fPeriodoIni && c.dataFim   < fPeriodoIni)   return false;
     if (fPeriodoFim && c.dataIni   > fPeriodoFim)   return false;
     if (fCota    && c.cota    !== fCota)            return false;
+    if (fMesRef && !_captacaoSobrepoeMes(c, fMesRef)) return false;
+    if (fVisao === 'disponiveis' && c.statusReserva === 'sim') return false;
+    if (fVisao === 'locados' && c.statusReserva !== 'sim') return false;
     return true;
   });
+
+  atualizarResumoDisponibilidadeCaptacao(fMesRef);
 
   var tbody = document.getElementById('capTabelaBody');
   if (!lista.length) {
@@ -11710,6 +11818,10 @@ function limparFiltrosCaptacao() {
   document.getElementById('cf_periodo_ini').value    = '';
   document.getElementById('cf_periodo_fim').value    = '';
   document.getElementById('cf_cota').value           = '';
+  var elMes = document.getElementById('cf_mes_ref');
+  if (elMes) elMes.value = '';
+  var elVisao = document.getElementById('cf_visao');
+  if (elVisao) elVisao.value = 'todos';
   renderTabelaCaptacao();
 }
 
@@ -17553,6 +17665,7 @@ function _downloadCaixaCSV(lista) {
   var params = new URLSearchParams(window.location.search || '');
   if (params.get('somente') !== 'captacoes') return;
 
+  var modo = params.get('modo') || '';
   var styleId = 'hospedah-somente-captacoes-style';
   function ensureStyle() {
     if (document.getElementById(styleId)) return;
@@ -17581,6 +17694,10 @@ function _downloadCaixaCSV(lista) {
 
     document.title = 'Captações Cadastradas | HOSPEDAH';
     window.scrollTo(0, 0);
+
+    if (modo === 'banco' && typeof abrirBancoDisponibilidadeCaptacao === 'function') {
+      abrirBancoDisponibilidadeCaptacao();
+    }
   }
 
   if (document.readyState === 'loading') {
