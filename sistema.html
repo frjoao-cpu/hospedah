@@ -17547,5 +17547,56 @@ function _downloadCaixaCSV(lista) {
   </div>
 </div>
 
+
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search || '');
+  if (params.get('somente') !== 'captacoes') return;
+
+  var styleId = 'hospedah-somente-captacoes-style';
+  function ensureStyle() {
+    if (document.getElementById(styleId)) return;
+    var style = document.createElement('style');
+    style.id = styleId;
+    style.textContent = [
+      '.sys-header, .sys-nav, .mobile-toggle { display: none !important; }',
+      'section { display: none !important; }',
+      '#captacoes { display: block !important; margin-top: 0 !important; padding-top: 16px !important; }',
+      'main, .container, .content, .app, .layout { padding-top: 0 !important; margin-top: 0 !important; }',
+      '#alertasCaptacaoFloatBtn, #sec-alertas-captacao, #captacao-resumo, #captacao { display: none !important; }'
+    ].join('\n');
+    document.head.appendChild(style);
+  }
+
+  function applyCaptacoesOnly() {
+    ensureStyle();
+    var captacoes = document.getElementById('captacoes');
+    if (!captacoes) return;
+
+    var content = document.getElementById('captacoesContent');
+    if (content) content.style.display = 'block';
+
+    var toggleBtn = document.getElementById('captacoesToggleBtn');
+    if (toggleBtn) toggleBtn.textContent = '▲ Minimizar';
+
+    document.title = 'Captações Cadastradas | HOSPEDAH';
+    window.scrollTo(0, 0);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyCaptacoesOnly);
+  } else {
+    applyCaptacoesOnly();
+  }
+
+  var attempts = 0;
+  var timer = setInterval(function () {
+    attempts += 1;
+    applyCaptacoesOnly();
+    if (attempts > 60) clearInterval(timer);
+  }, 250);
+})();
+</script>
+
 </body>
 </html>
