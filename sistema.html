@@ -909,6 +909,7 @@ body {
 .captacoes-filters .cf-actions {
   grid-column: span 2;
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   gap: 8px;
   justify-content: flex-start;
@@ -978,12 +979,13 @@ body {
 }
 
 /* Ajustes de alinhamento específicos para Captações */
+#captacao,
 #captacoes {
-  overflow-x: visible;
+  overflow-x: hidden;
 }
 
 #captacoesContent {
-  overflow-x: visible;
+  overflow-x: hidden;
 }
 
 #captacoes .captacoes-table-responsive {
@@ -1583,6 +1585,7 @@ thead .col-sticky-right {
    RESPONSIVO
 ========================================== */
 @media (max-width: 900px) {
+  html, body { overflow-x: hidden; }
   .sys-main { padding: 14px 10px 40px; }
   .section-title { font-size: 1.02em; }
   .calc-section, .table-wrap { padding: 14px; margin-bottom: 20px; }
@@ -1634,7 +1637,11 @@ thead .col-sticky-right {
   .captacoes-filters .cf-actions,
   .captacoes-filters .cf-toggle-advanced { grid-column: 1 / -1; }
   .captacoes-filters .cf-switch { grid-template-columns: 1fr; }
-  .captacoes-filters .cf-actions { justify-content: stretch; }
+  .captacoes-filters .cf-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-content: stretch;
+  }
   .captacoes-filters .cf-actions .btn { flex: 1 1 100%; min-width: 0; }
   .captacoes-filters .cf-toggle-advanced { justify-content: stretch; }
   .captacoes-filters .cf-toggle-advanced .btn { width: 100%; min-width: 0; }
@@ -1650,6 +1657,32 @@ thead .col-sticky-right {
   #captacoes #tabelaCaptacoes .col-sticky-left::after,
   #captacoes #tabelaCaptacoes .col-sticky-right::before {
     display: none;
+  }
+  #captacao .calc-grid,
+  #captacoes .captacoes-filters,
+  #captacoes #captacoesFiltrosAvancados {
+    min-width: 0;
+  }
+  #captacao .calc-grid {
+    grid-template-columns: 1fr;
+  }
+  #captacao .field-group,
+  #captacoes .field-group,
+  #captacoes .cf-arq-row {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #captacao .field-group input,
+  #captacao .field-group select,
+  #captacao .field-group textarea,
+  #captacoes .field-group input,
+  #captacoes .field-group select,
+  #captacoes .field-group textarea {
+    width: 100%;
+    max-width: 100%;
+  }
+  #captacoes #captacoesFiltrosAvancados .cf-arq-row {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -18465,14 +18498,24 @@ function _downloadCaixaCSV(lista) {
     style.textContent = [
       '.sys-header, .sys-nav, .mobile-toggle { display: none !important; }',
       'section { display: none !important; }',
-      '.sys-main, main, .container, .content, .app, .layout { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 8px 10px 24px !important; }',
-      'body { overflow-x: hidden; }',
-      '#captacao { display: block !important; margin-top: 0 !important; padding-top: 16px !important; }',
-      '#captacoes { display: block !important; margin-top: 0 !important; padding-top: 16px !important; }',
+      '.sys-main, main, .container, .content, .app, .layout { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 8px 10px 24px !important; overflow-x: hidden !important; }',
+      'html, body { overflow-x: hidden !important; }',
+      '#captacao { display: block !important; margin-top: 0 !important; padding-top: 16px !important; overflow-x: hidden !important; }',
+      '#captacoes { display: block !important; margin-top: 0 !important; padding-top: 16px !important; overflow-x: hidden !important; }',
       '#captacao, #captacoes, .table-wrap, .calc-section { width: 100% !important; max-width: none !important; }',
-      '#captacoesContent { width: 100% !important; overflow: visible !important; }',
+      '#captacoesContent { width: 100% !important; overflow: hidden !important; }',
       '#captacoes .captacoes-table-responsive { width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }',
-      '#alertasCaptacaoFloatBtn, #sec-alertas-captacao, #captacao-resumo { display: none !important; }',
+      '#captacao .calc-grid, #captacoes .captacoes-filters, #captacoes #captacoesFiltrosAvancados { min-width: 0 !important; }',
+      '#captacao .calc-grid { grid-template-columns: 1fr !important; }',
+      '#captacoes .captacoes-filters { grid-template-columns: 1fr !important; }',
+      '#captacoes .captacoes-filters .cf-busca, #captacoes .captacoes-filters .cf-modo, #captacoes .captacoes-filters .cf-actions, #captacoes .captacoes-filters .cf-toggle-advanced { grid-column: 1 / -1 !important; }',
+      '#captacoes .captacoes-filters .cf-switch { grid-template-columns: 1fr !important; }',
+      '#captacoes .captacoes-filters .cf-actions { display: grid !important; grid-template-columns: 1fr !important; }',
+      '#captacoes #captacoesFiltrosAvancados .cf-arq-row { grid-template-columns: 1fr !important; }',
+      '#captacoes .captacoes-filters .cf-actions .btn, #captacoes .captacoes-filters .cf-toggle-advanced .btn { width: 100% !important; min-width: 0 !important; }',
+      '#captacao .field-group, #captacoes .field-group, #captacoes .cf-arq-row { min-width: 0 !important; max-width: 100% !important; }',
+      '#captacao .field-group input, #captacao .field-group select, #captacao .field-group textarea, #captacoes .field-group input, #captacoes .field-group select, #captacoes .field-group textarea { width: 100% !important; max-width: 100% !important; }',
+      '#alertasCaptacaoFloatBtn, #sec-alertas-captacao, #captacao-resumo, #floatCalcFab, #floatCalcPanel { display: none !important; }',
       '#'+ toolbarId + ' { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; background: rgba(11,28,61,0.96); border-bottom: 1px solid var(--borda); }',
       '#'+ toolbarId + ' .btn { font-size: 0.82em; }'
     ].join('\n');
