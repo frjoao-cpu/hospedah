@@ -1759,6 +1759,7 @@ thead .col-sticky-right {
 ========================================== */
 @media (max-width: 900px) {
   html, body { overflow-x: hidden; }
+  html, body, .sys-main { max-width: 100%; }
   .sys-main { padding: 14px 10px 40px; }
   .section-title { font-size: 1.02em; }
   .calc-section, .table-wrap { padding: 14px; margin-bottom: 20px; }
@@ -1786,6 +1787,30 @@ thead .col-sticky-right {
   .table-wrap .filter-bar .field-group .btn {
     width: 100%;
     min-width: 0;
+  }
+  .table-wrap .table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #automacoes h3[style*="display:flex"] {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+  #automacoes h3[style*="display:flex"] .btn {
+    margin-left: 0 !important;
+    width: 100%;
+    justify-content: center;
+  }
+  #automacoes .table-responsive table,
+  #reservas-hospede .table-responsive table,
+  #visitas-site .table-responsive table,
+  #mensagens-hospede .table-responsive table,
+  #moderacao-avaliacoes .table-responsive table {
+    min-width: 760px;
   }
   .field-group input,
   .field-group select,
@@ -1882,9 +1907,6 @@ thead .col-sticky-right {
     width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-  }
-  #moderacao-avaliacoes table {
-    min-width: 760px;
   }
 }
 
@@ -4258,19 +4280,21 @@ thead .col-sticky-right {
     <h3 style="margin:8px 0 10px; display:flex; align-items:center; gap:10px;">📨 Comunicação automatizada (checkout / check-in / avaliações)
       <button class="btn btn-secondary btn-sm" onclick="limparAutomacoes()" style="margin-left:auto;">🗑️ Limpar</button>
     </h3>
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Tipo</th>
-          <th>Cliente</th>
-          <th>Data Agendada</th>
-          <th>Status</th>
-          <th>Ações</th>
-        </tr>
-      </thead>
-      <tbody id="automacoesBody"></tbody>
-    </table>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Tipo</th>
+            <th>Cliente</th>
+            <th>Data Agendada</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="automacoesBody"></tbody>
+      </table>
+    </div>
 
     <h3 style="margin:20px 0 10px;">🧾 Workflow de aprovação (contratos/onboarding de proprietários)</h3>
     <div class="filter-bar">
@@ -4295,36 +4319,40 @@ thead .col-sticky-right {
         <button class="btn btn-primary btn-sm" onclick="adicionarOnboarding()">➕ Adicionar</button>
       </div>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Proprietário</th>
-          <th>Propriedade</th>
-          <th>Status</th>
-          <th>Atualizado em</th>
-          <th>Ações</th>
-        </tr>
-      </thead>
-      <tbody id="onboardingBody"></tbody>
-    </table>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Proprietário</th>
+            <th>Propriedade</th>
+            <th>Status</th>
+            <th>Atualizado em</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="onboardingBody"></tbody>
+      </table>
+    </div>
 
     <h3 style="margin:20px 0 10px; display:flex; align-items:center; gap:10px;">🧰 Tarefas e alertas automáticos (manutenção preventiva e pós-estada)
       <button class="btn btn-secondary btn-sm" onclick="limparManutencoes()" style="margin-left:auto;">🗑️ Limpar</button>
     </h3>
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Tarefa</th>
-          <th>Resort</th>
-          <th>Data</th>
-          <th>Status</th>
-          <th>Ações</th>
-        </tr>
-      </thead>
-      <tbody id="manutencaoBody"></tbody>
-    </table>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Tarefa</th>
+            <th>Resort</th>
+            <th>Data</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="manutencaoBody"></tbody>
+      </table>
+    </div>
 
     <h3 style="margin:20px 0 10px;">💬 FAQ programável (respostas automáticas)</h3>
     <div class="filter-bar">
@@ -4350,32 +4378,36 @@ thead .col-sticky-right {
       </div>
     </div>
     <div id="faqResultado" style="font-size:0.92em; color:var(--cor-sub); margin:4px 0 10px;">—</div>
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Pergunta-chave</th>
-          <th>Resposta</th>
-          <th>Ações</th>
-        </tr>
-      </thead>
-      <tbody id="faqBody"></tbody>
-    </table>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Pergunta-chave</th>
+            <th>Resposta</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="faqBody"></tbody>
+      </table>
+    </div>
 
     <h3 style="margin:20px 0 10px; display:flex; align-items:center; gap:10px;">🔐 Log de auditoria de operações
       <button class="btn btn-secondary btn-sm" onclick="limparAuditoria()" style="margin-left:auto;">🗑️ Limpar</button>
     </h3>
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Quando</th>
-          <th>Ação</th>
-          <th>Detalhes</th>
-        </tr>
-      </thead>
-      <tbody id="auditBody"></tbody>
-    </table>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Quando</th>
+            <th>Ação</th>
+            <th>Detalhes</th>
+          </tr>
+        </thead>
+        <tbody id="auditBody"></tbody>
+      </table>
+    </div>
   </section>
 
   <!-- ==========================================
@@ -5090,28 +5122,30 @@ thead .col-sticky-right {
       </div>
     </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Hóspede</th>
-          <th>E-mail</th>
-          <th>WhatsApp</th>
-          <th>Resort</th>
-          <th>Check-in</th>
-          <th>Check-out</th>
-          <th>Noites</th>
-          <th>Hóspedes</th>
-          <th>Valor Est.</th>
-          <th>Status</th>
-          <th>Solicitado em</th>
-          <th>Ações</th>
-        </tr>
-      </thead>
-      <tbody id="rhBody">
-        <tr><td colspan="13"><div class="empty-state"><div class="empty-icon">🛎️</div><div>Nenhuma solicitação de reserva ainda.</div><div style="font-size:0.85em; margin-top:6px; color:var(--cinza)">Solicitações feitas em <a href="reservas.html" target="_blank" style="color:var(--dourado)">reservas.html</a> aparecerão aqui.</div></div></td></tr>
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Hóspede</th>
+            <th>E-mail</th>
+            <th>WhatsApp</th>
+            <th>Resort</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Noites</th>
+            <th>Hóspedes</th>
+            <th>Valor Est.</th>
+            <th>Status</th>
+            <th>Solicitado em</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="rhBody">
+          <tr><td colspan="13"><div class="empty-state"><div class="empty-icon">🛎️</div><div>Nenhuma solicitação de reserva ainda.</div><div style="font-size:0.85em; margin-top:6px; color:var(--cinza)">Solicitações feitas em <a href="reservas.html" target="_blank" style="color:var(--dourado)">reservas.html</a> aparecerão aqui.</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <!-- ==========================================
@@ -5159,37 +5193,41 @@ thead .col-sticky-right {
     <!-- TABELA DE ACESSOS POR PÁGINA -->
     <div style="margin-bottom:16px;">
       <div style="font-size:0.82em;color:var(--dourado);font-weight:600;margin-bottom:10px;">📊 Visitas por Página</div>
-      <table>
-        <thead>
-          <tr>
-            <th>Página</th>
-            <th>Total de Visitas</th>
-            <th>Hoje</th>
-            <th>Esta Semana</th>
-            <th>Este Mês</th>
-          </tr>
-        </thead>
-        <tbody id="vs-por-pagina">
-          <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">👁️</div><div>Carregando…</div></div></td></tr>
-        </tbody>
-      </table>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Página</th>
+              <th>Total de Visitas</th>
+              <th>Hoje</th>
+              <th>Esta Semana</th>
+              <th>Este Mês</th>
+            </tr>
+          </thead>
+          <tbody id="vs-por-pagina">
+            <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">👁️</div><div>Carregando…</div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <!-- TABELA DE ACESSOS RECENTES -->
     <div>
       <div style="font-size:0.82em;color:var(--dourado);font-weight:600;margin-bottom:10px;">🕐 Acessos Recentes (últimos 50)</div>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Página</th>
-            <th>Data/Hora</th>
-          </tr>
-        </thead>
-        <tbody id="vs-recentes">
-          <tr><td colspan="3"><div class="empty-state"><div class="empty-icon">👁️</div><div>Carregando…</div></div></td></tr>
-        </tbody>
-      </table>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Página</th>
+              <th>Data/Hora</th>
+            </tr>
+          </thead>
+          <tbody id="vs-recentes">
+            <tr><td colspan="3"><div class="empty-state"><div class="empty-icon">👁️</div><div>Carregando…</div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
     </div><!-- /visitasSiteContent -->
@@ -5409,21 +5447,23 @@ thead .col-sticky-right {
       </span>
     </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Conversa</th>
-          <th>Remetente</th>
-          <th>Mensagem</th>
-          <th>Data/Hora</th>
-          <th>Ações</th>
-        </tr>
-      </thead>
-      <tbody id="msgBody">
-        <tr><td colspan="6"><div class="empty-state"><div class="empty-icon">💬</div><div>Nenhuma mensagem ainda.</div><div style="font-size:0.85em; margin-top:6px; color:var(--cinza)">Mensagens do <a href="chat.html" target="_blank" style="color:var(--dourado)">chat</a> aparecerão aqui.</div></div></td></tr>
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Conversa</th>
+            <th>Remetente</th>
+            <th>Mensagem</th>
+            <th>Data/Hora</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="msgBody">
+          <tr><td colspan="6"><div class="empty-state"><div class="empty-icon">💬</div><div>Nenhuma mensagem ainda.</div><div style="font-size:0.85em; margin-top:6px; color:var(--cinza)">Mensagens do <a href="chat.html" target="_blank" style="color:var(--dourado)">chat</a> aparecerão aqui.</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <!-- ==========================================
@@ -16178,6 +16218,20 @@ function carregarFuncoesPlataforma() {
 
 // Integrar com a inicialização existente
 document.addEventListener('DOMContentLoaded', function() {
+  function garantirTabelasResponsivasMobile() {
+    if (!window.matchMedia || !window.matchMedia('(max-width: 900px)').matches) return;
+    document.querySelectorAll('.table-wrap table').forEach(function(table) {
+      if (table.closest('.table-responsive')) return;
+      var parent = table.parentNode;
+      if (!parent) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'table-responsive auto-mobile-wrap';
+      parent.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    });
+  }
+  garantirTabelasResponsivasMobile();
+
   // Observer para detectar quando o sistema é inicializado (login concluído)
   var observer = new MutationObserver(function(mutations) {
     mutations.forEach(function(m) {
