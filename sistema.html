@@ -920,24 +920,6 @@ body {
   justify-content: center;
 }
 
-.captacoes-filters .cf-input-clear {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px;
-  align-items: center;
-}
-
-.captacoes-filters .cf-clear-btn {
-  min-width: 38px !important;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.9em;
-}
-
 .captacoes-filters .cf-toggle-advanced {
   grid-column: span 1;
   display: flex;
@@ -4253,12 +4235,12 @@ thead .col-sticky-right {
 
       <div class="field-group">
         <label>Data Inicial *</label>
-        <input type="date" id="cap_data_ini" oninput="calcularDiasCaptacao()">
+        <input type="date" id="cap_data_ini" oninput="calcularDiasCaptacao()" onchange="calcularDiasCaptacao();autoAvancarCampo('cap_data_fim')">
       </div>
 
       <div class="field-group">
         <label>Data Final *</label>
-        <input type="date" id="cap_data_fim" oninput="calcularDiasCaptacao()">
+        <input type="date" id="cap_data_fim" oninput="calcularDiasCaptacao()" onchange="calcularDiasCaptacao();autoAvancarCampo('cap_valor_periodo')">
       </div>
 
       <div class="field-group">
@@ -4430,36 +4412,27 @@ thead .col-sticky-right {
 
       <div class="field-group cf-busca">
         <label>🔍 Busca Rápida</label>
-        <div class="cf-input-clear">
-          <input type="text" id="cf_busca" placeholder="Proprietário, propriedade, cota..." oninput="agendarRenderCaptacao()">
-          <button class="btn btn-secondary btn-sm cf-clear-btn" type="button" title="Limpar busca" onclick="limparCampoCaptacao('cf_busca')">✕</button>
-        </div>
+        <input type="text" id="cf_busca" placeholder="Proprietário, propriedade, cota..." oninput="agendarRenderCaptacao()">
       </div>
 
       <div class="field-group">
         <label>🗓️ Mês de Referência</label>
-        <div class="cf-input-clear">
-          <input type="month" id="cf_mes_ref" onchange="renderTabelaCaptacao()" onclick="abrirSeletorMesRef(this)" onfocus="abrirSeletorMesRef(this)" onkeydown="bloquearDigitacaoMesRef(event)" onpaste="event.preventDefault()" inputmode="none" autocomplete="off">
-          <button class="btn btn-secondary btn-sm cf-clear-btn" type="button" title="Limpar mês de referência" onclick="limparCampoCaptacao('cf_mes_ref')">✕</button>
-        </div>
+        <input type="month" id="cf_mes_ref" onchange="renderTabelaCaptacao()" onclick="abrirSeletorMesRef(this)" onfocus="abrirSeletorMesRef(this)" onkeydown="bloquearDigitacaoMesRef(event)" onpaste="event.preventDefault()" inputmode="none" autocomplete="off">
       </div>
 
       <div class="field-group">
         <label>Situação do Cadastro</label>
-        <div class="cf-input-clear">
-          <select id="cf_arquivado" onchange="renderTabelaCaptacao()">
-            <option value="ativos">📂 Ativos</option>
-            <option value="arquivados">🗄️ Arquivados</option>
-            <option value="todos">🗃️ Todos</option>
-          </select>
-          <button class="btn btn-secondary btn-sm cf-clear-btn" type="button" title="Voltar para Ativos" onclick="limparCampoCaptacao('cf_arquivado', 'ativos')">↺</button>
-        </div>
+        <select id="cf_arquivado" onchange="renderTabelaCaptacao()">
+          <option value="ativos">📂 Ativos</option>
+          <option value="arquivados">🗄️ Arquivados</option>
+          <option value="todos">🗃️ Todos</option>
+        </select>
       </div>
 
       <div class="field-group cf-actions">
         <button class="btn btn-secondary btn-sm" type="button" onclick="arquivarCaptacoesSelecionadas()">☑️ Arquivar selecionados</button>
         <button class="btn btn-secondary btn-sm" onclick="aplicarMesAtualCaptacao()">📅 Este mês</button>
-        <button class="btn btn-secondary btn-sm" onclick="limparFiltrosCaptacao()">✕ Limpar filtros</button>
+        <button class="btn btn-secondary btn-sm" onclick="limparFiltrosCaptacao()">Limpar filtros</button>
       </div>
 
       <div class="field-group cf-toggle-advanced">
@@ -4500,17 +4473,11 @@ thead .col-sticky-right {
       </div>
       <div class="field-group">
         <label>📅 Período — De</label>
-        <div class="cf-input-clear">
-          <input type="date" id="cf_periodo_ini" onchange="renderTabelaCaptacao()" oninput="agendarRenderCaptacao()">
-          <button class="btn btn-secondary btn-sm cf-clear-btn" type="button" title="Limpar data inicial" onclick="limparCampoCaptacao('cf_periodo_ini')">✕</button>
-        </div>
+        <input type="date" id="cf_periodo_ini" onchange="renderTabelaCaptacao();autoAvancarCampo('cf_periodo_fim')" oninput="agendarRenderCaptacao()">
       </div>
       <div class="field-group">
         <label>📅 Período — Até</label>
-        <div class="cf-input-clear">
-          <input type="date" id="cf_periodo_fim" onchange="renderTabelaCaptacao()" oninput="agendarRenderCaptacao()">
-          <button class="btn btn-secondary btn-sm cf-clear-btn" type="button" title="Limpar data final" onclick="limparCampoCaptacao('cf_periodo_fim')">✕</button>
-        </div>
+        <input type="date" id="cf_periodo_fim" onchange="renderTabelaCaptacao()" oninput="agendarRenderCaptacao()">
       </div>
       <div class="field-group">
         <label>Cota</label>
@@ -4551,32 +4518,20 @@ thead .col-sticky-right {
       <div class="field-group cf-arquivamento">
         <label>🗄️ Arquivamento em Lote</label>
         <div class="cf-arq-row cf-arq-range">
-          <div class="cf-input-clear">
-            <input type="date" id="cf_arq_ini" title="Data inicial para levantamento" oninput="agendarRenderCaptacao()">
-            <button class="btn btn-secondary btn-sm cf-clear-btn" type="button" title="Limpar início do levantamento" onclick="limparCampoCaptacao('cf_arq_ini', '', false)">✕</button>
-          </div>
-          <div class="cf-input-clear">
-            <input type="date" id="cf_arq_fim" title="Data final para levantamento" oninput="agendarRenderCaptacao()">
-            <button class="btn btn-secondary btn-sm cf-clear-btn" type="button" title="Limpar fim do levantamento" onclick="limparCampoCaptacao('cf_arq_fim', '', false)">✕</button>
-          </div>
+          <input type="date" id="cf_arq_ini" title="Data inicial para levantamento" oninput="agendarRenderCaptacao()" onchange="autoAvancarCampo('cf_arq_fim')">
+          <input type="date" id="cf_arq_fim" title="Data final para levantamento" oninput="agendarRenderCaptacao()">
         </div>
         <div class="cf-arq-row">
-          <div class="cf-input-clear">
-            <input type="month" id="cf_arq_mes" title="Arquivar por mês (períodos que cruzam o mês)" onclick="abrirSeletorMesRef(this)" onfocus="abrirSeletorMesRef(this)" onkeydown="bloquearDigitacaoMesRef(event)" onpaste="event.preventDefault()" inputmode="none" autocomplete="off">
-            <button class="btn btn-secondary btn-sm cf-clear-btn" type="button" title="Limpar mês de arquivamento" onclick="limparCampoCaptacao('cf_arq_mes', '', false)">✕</button>
-          </div>
+          <input type="month" id="cf_arq_mes" title="Arquivar por mês (períodos que cruzam o mês)" onclick="abrirSeletorMesRef(this)" onfocus="abrirSeletorMesRef(this)" onkeydown="bloquearDigitacaoMesRef(event)" onpaste="event.preventDefault()" inputmode="none" autocomplete="off">
           <button class="btn btn-secondary btn-sm" type="button" onclick="arquivarCaptacoesPorMes()">🗓️ Arquivar mês</button>
         </div>
         <div class="cf-arq-row">
-          <div class="cf-input-clear">
-            <input type="number" id="cf_arq_ano" min="2000" max="2100" step="1" placeholder="Ano (ex: 2026)" oninput="agendarRenderCaptacao()">
-            <button class="btn btn-secondary btn-sm cf-clear-btn" type="button" title="Limpar ano de arquivamento" onclick="limparCampoCaptacao('cf_arq_ano', '', false)">✕</button>
-          </div>
+          <input type="number" id="cf_arq_ano" min="2000" max="2100" step="1" placeholder="Ano (ex: 2026)" oninput="agendarRenderCaptacao()">
           <button class="btn btn-secondary btn-sm" type="button" onclick="arquivarCaptacoesPorAno()">📆 Arquivar ano</button>
         </div>
         <div class="cf-arq-actions">
           <button class="btn btn-secondary btn-sm" type="button" onclick="levantarCaptacoesArquivamento()">🔎 Buscar levantamento</button>
-          <button class="btn btn-secondary btn-sm" type="button" onclick="limparCamposArquivamentoLote()">✕ Limpar arquivamento</button>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="limparCamposArquivamentoLote()">Limpar arquivamento</button>
         </div>
       </div>
     </div>
@@ -5517,11 +5472,11 @@ thead .col-sticky-right {
       </div>
       <div class="field-group">
         <label>Data Inicial</label>
-        <input type="date" id="editCap_data_ini" oninput="calcEditDiasCaptacao()">
+        <input type="date" id="editCap_data_ini" oninput="calcEditDiasCaptacao()" onchange="calcEditDiasCaptacao();autoAvancarCampo('editCap_data_fim')">
       </div>
       <div class="field-group">
         <label>Data Final</label>
-        <input type="date" id="editCap_data_fim" oninput="calcEditDiasCaptacao()">
+        <input type="date" id="editCap_data_fim" oninput="calcEditDiasCaptacao()" onchange="calcEditDiasCaptacao();autoAvancarCampo('editCap_valor_periodo')">
       </div>
       <div class="field-group">
         <label>Número de Dias</label>
@@ -12110,6 +12065,17 @@ function bloquearDigitacaoMesRef(ev) {
   if (!ev) return;
   var permitidas = ['Tab', 'Shift', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
   if (permitidas.indexOf(ev.key) === -1) ev.preventDefault();
+}
+
+function autoAvancarCampo(nextId) {
+  var next = document.getElementById(nextId);
+  if (!next) return;
+  setTimeout(function () {
+    try { next.focus({ preventScroll: true }); } catch (e) { next.focus(); }
+    if ((next.type === 'date' || next.type === 'month') && typeof next.showPicker === 'function') {
+      try { next.showPicker(); } catch (e2) {}
+    }
+  }, 50);
 }
 
 function agendarRenderCaptacao() {
