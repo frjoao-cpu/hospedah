@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recuperando acesso ao sistema</title>
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    body{margin:0;display:grid;place-items:center;min-height:100vh;background:#0d1b2e;color:#e8eaf0;font-family:Arial,sans-serif}
+    .box{max-width:560px;padding:22px;border:1px solid rgba(212,175,55,.25);border-radius:12px;background:#10233c}
+    h1{margin:0 0 8px;color:#d4af37;font-size:1.15rem}
+    p{margin:0;color:#aab4c4;line-height:1.45}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Recuperando acesso...</h1>
+    <p>Limpando cache local e abrindo a versão mais recente do sistema.</p>
+  </div>
+  <script>
+    (async function () {
+      try {
+        if ('serviceWorker' in navigator) {
+          var regs = await navigator.serviceWorker.getRegistrations();
+          for (var i = 0; i < regs.length; i++) {
+            try { await regs[i].unregister(); } catch (_) {}
+          }
+        }
+        if (window.caches && caches.keys) {
+          var keys = await caches.keys();
+          for (var j = 0; j < keys.length; j++) {
+            try { await caches.delete(keys[j]); } catch (_) {}
+          }
+        }
+      } catch (_) {}
+      var url = '/sistema.html?v=' + Date.now();
+      window.location.replace(url);
+    })();
+  </script>
+</body>
+</html>
