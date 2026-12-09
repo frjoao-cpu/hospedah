@@ -35,7 +35,8 @@
   --cor-sub: #aab4c4;
   --borda: rgba(212,175,55,0.15);
   --campo-radius: 16px;
-  --campo-altura: 56px;
+  --campo-altura: 48px;
+  --campo-altura-mobile: 44px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -784,8 +785,8 @@ body {
 #captacoes .field-group select {
   height: var(--campo-altura);
   min-height: var(--campo-altura);
-  padding-top: 10px;
-  padding-bottom: 10px;
+  padding-top: 8px;
+  padding-bottom: 8px;
   line-height: 1.2;
 }
 
@@ -814,6 +815,24 @@ body {
 #captacao .btn {
   min-height: var(--campo-altura);
   border-radius: var(--campo-radius);
+}
+
+@media (max-width: 900px) {
+  #captacao .field-group input:not([type="checkbox"]):not([type="radio"]),
+  #captacao .field-group select,
+  #captacao .field-group textarea,
+  #captacoes .field-group input:not([type="checkbox"]):not([type="radio"]),
+  #captacoes .field-group select,
+  #captacoes .field-group textarea {
+    height: var(--campo-altura-mobile);
+    min-height: var(--campo-altura-mobile);
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+  #captacao .btn,
+  #captacoes .btn {
+    min-height: var(--campo-altura-mobile);
+  }
 }
 
 .calc-result {
@@ -18567,8 +18586,8 @@ function _downloadCaixaCSV(lista) {
       '#captacoes #captacoesFiltrosAvancados .cf-arq-row { grid-template-columns: 1fr !important; }',
       '#captacoes .captacoes-filters .cf-actions .btn, #captacoes .captacoes-filters .cf-toggle-advanced .btn { width: 100% !important; min-width: 0 !important; }',
       '#captacao .field-group, #captacoes .field-group, #captacoes .cf-arq-row { min-width: 0 !important; max-width: 100% !important; }',
-      '#captacao .field-group input, #captacao .field-group select, #captacao .field-group textarea, #captacoes .field-group input, #captacoes .field-group select, #captacoes .field-group textarea { width: 100% !important; max-width: 100% !important; min-width: 0 !important; height: var(--campo-altura,56px) !important; min-height: var(--campo-altura,56px) !important; border-radius: var(--campo-radius,16px) !important; }',
-      '#captacao .btn, #captacoes .btn { min-height: var(--campo-altura,56px) !important; border-radius: var(--campo-radius,16px) !important; }',
+      '#captacao .field-group input, #captacao .field-group select, #captacao .field-group textarea, #captacoes .field-group input, #captacoes .field-group select, #captacoes .field-group textarea { width: 100% !important; max-width: 100% !important; min-width: 0 !important; height: var(--campo-altura-mobile,44px) !important; min-height: var(--campo-altura-mobile,44px) !important; border-radius: var(--campo-radius,16px) !important; padding-top: 7px !important; padding-bottom: 7px !important; }',
+      '#captacao .btn, #captacoes .btn { min-height: var(--campo-altura-mobile,44px) !important; border-radius: var(--campo-radius,16px) !important; }',
       '#alertasCaptacaoFloatBtn, #sec-alertas-captacao, #captacao-resumo, #floatCalcFab, #floatCalcPanel { display: none !important; }',
       '#'+ toolbarId + ' { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; background: rgba(11,28,61,0.96); border-bottom: 1px solid var(--borda); }',
       '#'+ toolbarId + ' .btn { font-size: 0.82em; }'
