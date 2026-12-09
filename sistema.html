@@ -4350,7 +4350,7 @@ thead .col-sticky-right {
       </div>
       <div class="field-group">
         <label>🗓️ Mês de Referência</label>
-        <input type="month" id="cf_mes_ref" onchange="renderTabelaCaptacao()">
+        <input type="month" id="cf_mes_ref" onchange="renderTabelaCaptacao()" onclick="abrirSeletorMesRef(this)" onfocus="abrirSeletorMesRef(this)" onkeydown="bloquearDigitacaoMesRef(event)" onpaste="event.preventDefault()" inputmode="none" autocomplete="off">
       </div>
       <div class="field-group">
         <label>Visão Inteligente</label>
@@ -11883,6 +11883,19 @@ function aplicarMesAtualCaptacao() {
   var mes = now.getMonth() + 1;
   elMes.value = now.getFullYear() + '-' + String(mes).padStart(2, '0');
   renderTabelaCaptacao();
+}
+
+function abrirSeletorMesRef(el) {
+  if (!el) return;
+  try {
+    if (typeof el.showPicker === 'function') el.showPicker();
+  } catch (e) {}
+}
+
+function bloquearDigitacaoMesRef(ev) {
+  if (!ev) return;
+  var permitidas = ['Tab', 'Shift', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+  if (permitidas.indexOf(ev.key) === -1) ev.preventDefault();
 }
 
 function abrirVisaoCaptacoesCadastradas() {
