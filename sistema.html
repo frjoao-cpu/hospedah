@@ -4016,6 +4016,10 @@ thead .col-sticky-right {
         <input type="text" id="cap_proprietario" placeholder="Nome completo do proprietário" autocomplete="off">
       </div>
 
+      <div class="field-group" style="grid-column: span 2; margin-top:-4px;">
+        <div id="capHistoricoProprietario" style="display:none;background:rgba(255,255,255,0.04);border:1px solid var(--borda);border-radius:10px;padding:10px 12px;font-size:0.82em;color:var(--cor-sub);"></div>
+      </div>
+
       <div class="field-group">
         <label>Telefone / WhatsApp</label>
         <input type="tel" id="cap_telefone" placeholder="(00) 00000-0000">
@@ -4078,8 +4082,8 @@ thead .col-sticky-right {
       <div class="field-group">
         <label>Status da Reserva</label>
         <select id="cap_status_reserva" onchange="calcularAbertoCaptacao()">
-          <option value="nao">❌ Não confirmada</option>
-          <option value="sim">✅ Confirmada</option>
+          <option value="nao">❌ Não confirmada (disponível)</option>
+          <option value="sim">✅ Confirmada (já locada)</option>
         </select>
       </div>
 
@@ -11454,6 +11458,82 @@ function salvarCaptacoes(lista) {
 }
 
 /* ==========================================
+   CAPTAÇÃO — HISTÓRICO POR PROPRIETÁRIO
+========================================== */
+function _normalizarNomeProprietario(nome) {
+  return String(nome || '').trim().toLowerCase();
+}
+
+function _listarCaptacoesDoProprietario(nome) {
+  var key = _normalizarNomeProprietario(nome);
+  if (!key) return [];
+  return (captacoes || []).filter(function (c) {
+    return _normalizarNomeProprietario(c.proprietario) === key;
+  }).sort(function (a, b) {
+    var da = new Date((a.dataIni || a.criadoEm || '1970-01-01') + 'T00:00:00').getTime();
+    var db = new Date((b.dataIni || b.criadoEm || '1970-01-01') + 'T00:00:00').getTime();
+    return db - da;
+  });
+}
+
+function renderHistoricoProprietario(nomeForcado) {
+  var box = document.getElementById('capHistoricoProprietario');
+  var inp = document.getElementById('cap_proprietario');
+  if (!box || !inp) return;
+
+  var nome = (typeof nomeForcado === 'string') ? nomeForcado : inp.value;
+  var lista = _listarCaptacoesDoProprietario(nome);
+
+  if (!String(nome || '').trim()) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+
+  if (!lista.length) {
+    box.style.display = '';
+    box.innerHTML = '🆕 <strong style="color:var(--dourado)">Primeiro período</strong> para este proprietário. Use o status <em>Não confirmada</em> para disponível ou <em>Confirmada</em> para já locada.';
+    return;
+  }
+
+  var disponiveis = lista.filter(function (c) { return (c.statusReserva || 'nao') !== 'sim'; }).length;
+  var locadas = lista.filter(function (c) { return c.statusReserva === 'sim'; }).length;
+
+  var rows = lista.slice(0, 6).map(function (c) {
+    var st = (c.statusReserva === 'sim')
+      ? '<span style="color:#25D366">✅ Locada</span>'
+      : '<span style="color:#fbbf24">🟡 Disponível</span>';
+    return '<tr>' +
+      '<td style="padding:3px 6px 3px 0;white-space:nowrap;">' + formatarData(c.dataIni) + ' → ' + formatarData(c.dataFim) + '</td>' +
+      '<td style="padding:3px 6px;">' + (c.nome || '—') + '</td>' +
+      '<td style="padding:3px 0 3px 6px;white-space:nowrap;">' + st + '</td>' +
+      '</tr>';
+  }).join('');
+
+  box.style.display = '';
+  box.innerHTML =
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;">' +
+      '<span>👤 <strong style="color:var(--dourado)">' + nome.trim() + '</strong></span>' +
+      '<span style="background:rgba(37,211,102,0.15);border:1px solid var(--borda);border-radius:999px;padding:2px 9px;">Disponíveis: <strong>' + disponiveis + '</strong></span>' +
+      '<span style="background:rgba(212,175,55,0.15);border:1px solid var(--borda);border-radius:999px;padding:2px 9px;">Locadas: <strong>' + locadas + '</strong></span>' +
+      '<span style="background:rgba(255,255,255,0.06);border:1px solid var(--borda);border-radius:999px;padding:2px 9px;">Total histórico: <strong>' + lista.length + '</strong></span>' +
+    '</div>' +
+    '<div style="overflow:auto;max-height:160px;">' +
+      '<table style="width:100%;border-collapse:collapse;font-size:0.8em;">' + rows + '</table>' +
+    '</div>';
+}
+
+function inicializarHistoricoProprietario() {
+  if (window.__capHistoricoInit) return;
+  var inp = document.getElementById('cap_proprietario');
+  if (!inp) return;
+  window.__capHistoricoInit = true;
+  inp.addEventListener('input', function () { renderHistoricoProprietario(); });
+  inp.addEventListener('blur', function () { renderHistoricoProprietario(); });
+  renderHistoricoProprietario();
+}
+
+/* ==========================================
    CAPTAÇÃO — CÁLCULOS DO FORMULÁRIO
 ========================================== */
 function calcularDiasCaptacao() {
@@ -11565,6 +11645,7 @@ function adicionarCaptacao() {
   registrarAuditoria('Captação criada', proprietario + ' • ' + nome);
   _auditarAnomalias('Captação', _dupCap.avisos, proprietario + ' • ' + nome);
   mostrarToast('✅ Captação adicionada com sucesso!', 'success');
+  renderHistoricoProprietario(proprietario);
   document.getElementById('captacoes').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -11586,6 +11667,7 @@ function limparFormCaptacao() {
   document.getElementById('cap_parcela_atual').value   = '1';
   document.getElementById('capParcelasWrap').classList.remove('show');
   if (typeof resetarParcelasCapPag === 'function') resetarParcelasCapPag();
+  renderHistoricoProprietario('');
 }
 
 /* ==========================================
@@ -11979,6 +12061,7 @@ function salvarEdicaoCaptacao() {
   registrarAuditoria('Captação atualizada', proprietario + ' • ' + nome);
   _auditarAnomalias('Captação', _dupCap.avisos, proprietario + ' • ' + nome);
   mostrarToast('✅ Captação atualizada!', 'success');
+  renderHistoricoProprietario();
 }
 
 function excluirCaptacao(id) {
@@ -11990,6 +12073,7 @@ function excluirCaptacao(id) {
   atualizarDashboardCaptacao();
   if (alvo) registrarAuditoria('Captação excluída', alvo.proprietario + ' • ' + alvo.nome);
   mostrarToast('🗑️ Captação excluída.', 'success');
+  renderHistoricoProprietario();
 }
 
 /* ==========================================
@@ -13012,6 +13096,7 @@ async function inicializarSistema() {
   }).then(function() {
     reservas = carregarReservas();
     captacoes = carregarCaptacoes();
+    inicializarHistoricoProprietario();
     cotasVendas = carregarCotasVendas();
     cobrancas = carregarCobrancas();
     caixaLancamentos = carregarListaStorage(CAIXA_KEY);   /* carregado antes do primeiro atualizarDashboard() */
