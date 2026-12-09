@@ -783,6 +783,12 @@ body {
 #nova-reserva .field-group input[type="date"],
 #nova-reserva .field-group input[type="month"],
 #nova-reserva .field-group select,
+#nova-cota-venda .field-group input[type="date"],
+#nova-cota-venda .field-group input[type="month"],
+#nova-cota-venda .field-group select,
+#cobrancas .field-group input[type="date"],
+#cobrancas .field-group input[type="month"],
+#cobrancas .field-group select,
 #captacoes .field-group input[type="date"],
 #captacoes .field-group input[type="month"],
 #captacoes .field-group select {
@@ -795,6 +801,10 @@ body {
 
 #nova-reserva .field-group input[type="date"],
 #nova-reserva .field-group input[type="month"],
+#nova-cota-venda .field-group input[type="date"],
+#nova-cota-venda .field-group input[type="month"],
+#cobrancas .field-group input[type="date"],
+#cobrancas .field-group input[type="month"],
 #captacao .field-group input[type="date"],
 #captacao .field-group input[type="month"],
 #captacoes .field-group input[type="date"],
@@ -811,6 +821,12 @@ body {
 #nova-reserva .field-group input:not([type="checkbox"]):not([type="radio"]),
 #nova-reserva .field-group select,
 #nova-reserva .field-group textarea,
+#nova-cota-venda .field-group input:not([type="checkbox"]):not([type="radio"]),
+#nova-cota-venda .field-group select,
+#nova-cota-venda .field-group textarea,
+#cobrancas .field-group input:not([type="checkbox"]):not([type="radio"]),
+#cobrancas .field-group select,
+#cobrancas .field-group textarea,
 #captacoes .field-group input:not([type="checkbox"]):not([type="radio"]),
 #captacoes .field-group select,
 #captacoes .field-group textarea {
@@ -824,6 +840,8 @@ body {
 
 #captacao .field-group textarea,
 #nova-reserva .field-group textarea,
+#nova-cota-venda .field-group textarea,
+#cobrancas .field-group textarea,
 #captacoes .field-group textarea {
   height: var(--campo-altura);
   resize: vertical;
@@ -832,6 +850,8 @@ body {
 /* Botões de Captações/Banco no mesmo padrão visual dos campos */
 #captacoes .btn,
 #nova-reserva .btn,
+#nova-cota-venda .btn,
+#cobrancas .btn,
 #captacao .btn {
   min-height: var(--campo-altura);
   border-radius: var(--campo-radius);
@@ -844,6 +864,12 @@ body {
   #nova-reserva .field-group input:not([type="checkbox"]):not([type="radio"]),
   #nova-reserva .field-group select,
   #nova-reserva .field-group textarea,
+  #nova-cota-venda .field-group input:not([type="checkbox"]):not([type="radio"]),
+  #nova-cota-venda .field-group select,
+  #nova-cota-venda .field-group textarea,
+  #cobrancas .field-group input:not([type="checkbox"]):not([type="radio"]),
+  #cobrancas .field-group select,
+  #cobrancas .field-group textarea,
   #captacoes .field-group input:not([type="checkbox"]):not([type="radio"]),
   #captacoes .field-group select,
   #captacoes .field-group textarea {
@@ -854,6 +880,8 @@ body {
   }
   #captacao .btn,
   #nova-reserva .btn,
+  #nova-cota-venda .btn,
+  #cobrancas .btn,
   #captacoes .btn {
     min-height: var(--campo-altura-mobile);
   }
@@ -1076,8 +1104,10 @@ body {
 
 /* Ajustes de alinhamento específicos para Captações */
 #nova-reserva,
+#nova-cota-venda,
 #captacao,
-#captacoes {
+#captacoes,
+#cobrancas {
   overflow-x: hidden;
 }
 
@@ -1085,14 +1115,28 @@ body {
   overflow-x: hidden;
 }
 
-#nova-reserva .calc-grid {
+#nova-reserva .calc-grid,
+#nova-cota-venda .calc-grid,
+#cobrancas .filter-bar {
   min-width: 0;
 }
 
 #nova-reserva .field-group,
+#nova-cota-venda .field-group,
+#cobrancas .field-group,
 #nova-reserva .field-group input,
 #nova-reserva .field-group select,
 #nova-reserva .field-group textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#nova-cota-venda .field-group input,
+#nova-cota-venda .field-group select,
+#nova-cota-venda .field-group textarea,
+#cobrancas .field-group input,
+#cobrancas .field-group select,
+#cobrancas .field-group textarea {
   min-width: 0;
   max-width: 100%;
 }
