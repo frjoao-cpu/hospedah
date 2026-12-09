@@ -4417,7 +4417,7 @@ thead .col-sticky-right {
 
       <div class="field-group">
         <label>🗓️ Mês de Referência</label>
-        <input type="month" id="cf_mes_ref" onchange="renderTabelaCaptacao()" onclick="abrirSeletorMesRef(this)" onfocus="abrirSeletorMesRef(this)" onkeydown="bloquearDigitacaoMesRef(event)" onpaste="event.preventDefault()" inputmode="none" autocomplete="off">
+        <input type="month" id="cf_mes_ref" onchange="renderTabelaCaptacao()" onclick="abrirSeletorMesRef(this)" onfocus="abrirSeletorMesRef(this)" autocomplete="off">
       </div>
 
       <div class="field-group">
@@ -4522,7 +4522,7 @@ thead .col-sticky-right {
           <input type="date" id="cf_arq_fim" title="Data final para levantamento" oninput="agendarRenderCaptacao()">
         </div>
         <div class="cf-arq-row">
-          <input type="month" id="cf_arq_mes" title="Arquivar por mês (períodos que cruzam o mês)" onclick="abrirSeletorMesRef(this)" onfocus="abrirSeletorMesRef(this)" onkeydown="bloquearDigitacaoMesRef(event)" onpaste="event.preventDefault()" inputmode="none" autocomplete="off">
+          <input type="month" id="cf_arq_mes" title="Arquivar por mês (períodos que cruzam o mês)" onclick="abrirSeletorMesRef(this)" onfocus="abrirSeletorMesRef(this)" autocomplete="off">
           <button class="btn btn-secondary btn-sm" type="button" onclick="arquivarCaptacoesPorMes()">🗓️ Arquivar mês</button>
         </div>
         <div class="cf-arq-row">
@@ -12077,6 +12077,51 @@ function autoAvancarCampo(nextId) {
     }
   }, 50);
 }
+
+function _campoFocavelAutoAvanco(el) {
+  if (!el || el.disabled || el.readOnly) return false;
+  if (el.tabIndex === -1) return false;
+  if (el.type === 'hidden') return false;
+  if (!document.documentElement.contains(el)) return false;
+  return true;
+}
+
+function autoAvancarParaProximoCampo(campoAtual) {
+  if (!_campoFocavelAutoAvanco(campoAtual)) return;
+  var lista = Array.prototype.slice.call(
+    document.querySelectorAll('input, select, textarea, button, a[href]')
+  ).filter(_campoFocavelAutoAvanco);
+  var idx = lista.indexOf(campoAtual);
+  if (idx === -1) return;
+  for (var i = idx + 1; i < lista.length; i++) {
+    var proximo = lista[i];
+    if (!proximo) continue;
+    setTimeout(function (el) {
+      return function () {
+        try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+        if ((el.type === 'date' || el.type === 'month') && typeof el.showPicker === 'function') {
+          try { el.showPicker(); } catch (e2) {}
+        }
+      };
+    }(proximo), 50);
+    return;
+  }
+}
+
+function iniciarAutoAvancoDatas() {
+  if (window.__autoAvancoDatasAtivo) return;
+  window.__autoAvancoDatasAtivo = true;
+  document.addEventListener('change', function (ev) {
+    var alvo = ev && ev.target;
+    if (!alvo || alvo.tagName !== 'INPUT') return;
+    var tipo = (alvo.type || '').toLowerCase();
+    if (tipo !== 'date' && tipo !== 'month') return;
+    if (!alvo.value) return;
+    autoAvancarParaProximoCampo(alvo);
+  });
+}
+
+iniciarAutoAvancoDatas();
 
 function agendarRenderCaptacao() {
   if (_capRenderTimer) clearTimeout(_capRenderTimer);
