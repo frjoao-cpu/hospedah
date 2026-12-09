@@ -11560,7 +11560,7 @@ function renderHistoricoProprietario(nomeForcado) {
       '<td style="padding:3px 6px 3px 0;white-space:nowrap;">' + formatarData(c.dataIni) + ' → ' + formatarData(c.dataFim) + '</td>' +
       '<td style="padding:3px 6px;">' + (c.nome || '—') + ((c.dormitorio ? (' <small style="color:var(--cinza)">(' + c.dormitorio + ' dorm.)</small>') : '')) + '</td>' +
       '<td style="padding:3px 6px;white-space:nowrap;">' + st + '</td>' +
-      '<td style="padding:3px 0 3px 6px;text-align:right;"><button type="button" class="btn btn-secondary btn-sm" onclick="editarCaptacao('' + c.id + '')">✏️</button></td>' +
+      '<td style="padding:3px 0 3px 6px;text-align:right;"><button type="button" class="btn btn-secondary btn-sm" onclick="editarCaptacao(\'' + c.id + '\')">✏️</button></td>' +
       '</tr>';
   }).join('');
 
