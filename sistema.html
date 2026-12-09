@@ -34,6 +34,7 @@
   --cor-texto: #e8eaf0;
   --cor-sub: #aab4c4;
   --borda: rgba(212,175,55,0.15);
+  --campo-radius: 16px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -745,7 +746,7 @@ body {
 .field-group textarea {
   background: rgba(255,255,255,0.05);
   border: 1px solid rgba(212,175,55,0.2);
-  border-radius: 8px;
+  border-radius: var(--campo-radius);
   color: var(--cor-texto);
   font-family: inherit;
   font-size: 0.92em;
@@ -762,6 +763,16 @@ body {
 }
 
 .field-group select option { background: var(--azul2); }
+
+/* Padronização visual dos campos de Captação/Banco */
+#captacao .field-group input:not([type="checkbox"]):not([type="radio"]),
+#captacao .field-group select,
+#captacao .field-group textarea,
+#captacoes .field-group input:not([type="checkbox"]):not([type="radio"]),
+#captacoes .field-group select,
+#captacoes .field-group textarea {
+  border-radius: var(--campo-radius) !important;
+}
 
 .calc-result {
   background: rgba(212,175,55,0.06);
@@ -935,7 +946,7 @@ body {
   margin-top: 8px;
   padding: 10px;
   border: 1px dashed var(--borda);
-  border-radius: 10px;
+  border-radius: var(--campo-radius);
   background: rgba(255,255,255,0.015);
   display: none;
 }
@@ -948,7 +959,7 @@ body {
   grid-column: span 2;
   background: rgba(255,255,255,0.02);
   border: 1px solid var(--borda);
-  border-radius: 10px;
+  border-radius: var(--campo-radius);
   padding: 8px;
 }
 
