@@ -957,8 +957,24 @@ body {
   gap: 6px;
 }
 
+.captacoes-filters-advanced .cf-arq-row.cf-arq-range {
+  grid-template-columns: 1fr 1fr;
+}
+
 .captacoes-filters-advanced .cf-arq-row + .cf-arq-row {
   margin-top: 6px;
+}
+
+.captacoes-filters-advanced .cf-arq-actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.captacoes-filters-advanced .cf-arq-actions .btn {
+  flex: 1 1 180px;
+  justify-content: center;
 }
 
 /* ==========================================
@@ -4457,11 +4473,11 @@ thead .col-sticky-right {
       </div>
       <div class="field-group">
         <label>📅 Período — De</label>
-        <input type="date" id="cf_periodo_ini" onchange="renderTabelaCaptacao()">
+        <input type="date" id="cf_periodo_ini" onchange="renderTabelaCaptacao()" oninput="agendarRenderCaptacao()">
       </div>
       <div class="field-group">
         <label>📅 Período — Até</label>
-        <input type="date" id="cf_periodo_fim" onchange="renderTabelaCaptacao()">
+        <input type="date" id="cf_periodo_fim" onchange="renderTabelaCaptacao()" oninput="agendarRenderCaptacao()">
       </div>
       <div class="field-group">
         <label>Cota</label>
@@ -4501,13 +4517,20 @@ thead .col-sticky-right {
       </div>
       <div class="field-group cf-arquivamento">
         <label>🗄️ Arquivamento em Lote</label>
+        <div class="cf-arq-row cf-arq-range">
+          <input type="date" id="cf_arq_ini" title="Data inicial para levantamento" oninput="agendarRenderCaptacao()">
+          <input type="date" id="cf_arq_fim" title="Data final para levantamento" oninput="agendarRenderCaptacao()">
+        </div>
         <div class="cf-arq-row">
           <input type="month" id="cf_arq_mes" title="Arquivar por mês (períodos que cruzam o mês)" onclick="abrirSeletorMesRef(this)" onfocus="abrirSeletorMesRef(this)" onkeydown="bloquearDigitacaoMesRef(event)" onpaste="event.preventDefault()" inputmode="none" autocomplete="off">
           <button class="btn btn-secondary btn-sm" type="button" onclick="arquivarCaptacoesPorMes()">🗓️ Arquivar mês</button>
         </div>
         <div class="cf-arq-row">
-          <input type="number" id="cf_arq_ano" min="2000" max="2100" step="1" placeholder="Ano (ex: 2026)">
+          <input type="number" id="cf_arq_ano" min="2000" max="2100" step="1" placeholder="Ano (ex: 2026)" oninput="agendarRenderCaptacao()">
           <button class="btn btn-secondary btn-sm" type="button" onclick="arquivarCaptacoesPorAno()">📆 Arquivar ano</button>
+        </div>
+        <div class="cf-arq-actions">
+          <button class="btn btn-secondary btn-sm" type="button" onclick="levantarCaptacoesArquivamento()">🔎 Buscar levantamento</button>
         </div>
       </div>
     </div>
@@ -12123,6 +12146,37 @@ function arquivarCaptacoesPorAno() {
   }, 'ano ' + ano);
 }
 
+function levantarCaptacoesArquivamento() {
+  var ini = (document.getElementById('cf_arq_ini') || {}).value || '';
+  var fim = (document.getElementById('cf_arq_fim') || {}).value || '';
+  if (!ini || !fim) {
+    mostrarToast('Informe início e fim para o levantamento.', 'error');
+    return;
+  }
+  if (ini > fim) {
+    mostrarToast('A data de início não pode ser maior que a data final.', 'error');
+    return;
+  }
+
+  var fIni = document.getElementById('cf_periodo_ini');
+  var fFim = document.getElementById('cf_periodo_fim');
+  var fArq = document.getElementById('cf_arquivado');
+  if (fIni) fIni.value = ini;
+  if (fFim) fFim.value = fim;
+  if (fArq) fArq.value = 'ativos';
+
+  renderTabelaCaptacao();
+
+  var totalAtivos = (_captacoesVisiveisUltimaRender || []).filter(function (id) {
+    var c = (captacoes || []).find(function (x) { return x.id === id; });
+    return c && !isCaptacaoArquivada(c);
+  }).length;
+
+  mostrarToast('🔎 Levantamento concluído: ' + totalAtivos + ' captação(ões) ativa(s) no período.', 'success');
+  var sec = document.getElementById('captacoes');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function abrirVisaoCaptacoesCadastradas() {
   atualizarModoRapidoCaptacao('cadastradas');
   var visao = document.getElementById('cf_visao');
@@ -12349,6 +12403,10 @@ function limparFiltrosCaptacao() {
   if (elArqMes) elArqMes.value = '';
   var elArqAno = document.getElementById('cf_arq_ano');
   if (elArqAno) elArqAno.value = '';
+  var elArqIni = document.getElementById('cf_arq_ini');
+  if (elArqIni) elArqIni.value = '';
+  var elArqFim = document.getElementById('cf_arq_fim');
+  if (elArqFim) elArqFim.value = '';
   toggleFiltrosAvancadosCaptacao(false);
   limparSelecaoCaptacoes();
   renderTabelaCaptacao();
