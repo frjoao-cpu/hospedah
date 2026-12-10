@@ -3997,6 +3997,15 @@ thead .col-sticky-right {
         <input type="text" id="c_resort_outro" placeholder="Digite o nome do resort" autocomplete="off" style="display:none;margin-top:6px;">
       </div>
 
+      <div class="field-group" id="c_dormitorio_group" style="display:none;">
+        <label>Dormitórios</label>
+        <select id="c_dormitorio">
+          <option value="">Selecione</option>
+          <option value="01">01 dormitório</option>
+          <option value="02">02 dormitórios</option>
+        </select>
+      </div>
+
       <div class="field-group">
         <label>Status de Pagamento</label>
         <select id="c_status">
@@ -8109,12 +8118,38 @@ function onCResortChange() {
     inpOutro.style.display = 'none';
     inpOutro.value = '';
   }
+  _atualizarCampoDormitorioReserva();
   triggerPrecoDinamicoFormulario();
+}
+
+function _reservaResortSuportaDormitorio(nomeResort) {
+  var nome = (nomeResort || '')
+    .toString()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+  return nome.indexOf('hot beach suites') >= 0 ||
+    nome.indexOf('hot beach suits') >= 0 ||
+    nome.indexOf('olimpia park') >= 0 ||
+    nome.indexOf('solar das aguas') >= 0 ||
+    nome.indexOf('solar da aguas') >= 0;
+}
+
+function _atualizarCampoDormitorioReserva() {
+  var group = document.getElementById('c_dormitorio_group');
+  var selDorm = document.getElementById('c_dormitorio');
+  if (!group || !selDorm) return;
+  var resortAtual = obterResortReservaFormulario();
+  var habilita = _reservaResortSuportaDormitorio(resortAtual);
+  group.style.display = habilita ? '' : 'none';
+  if (!habilita) selDorm.value = '';
 }
 
 function triggerPrecoDinamicoFormulario() {
   var resortSel = (document.getElementById('c_resort') || {}).value || '';
   var resort  = obterResortReservaFormulario();
+  _atualizarCampoDormitorioReserva();
   var entrada = document.getElementById('c_entrada').value;
   var saida   = document.getElementById('c_saida').value;
   if (resortSel === 'Outro') {
@@ -8181,6 +8216,7 @@ function adicionarReserva() {
   var cliente    = document.getElementById('c_cliente').value.trim();
   var resort     = obterResortReservaFormulario();
   var resortSel  = (document.getElementById('c_resort') || {}).value || '';
+  var dormitorio = (document.getElementById('c_dormitorio') || {}).value || '';
   var status     = document.getElementById('c_status').value;
   var entrada    = document.getElementById('c_entrada').value;
   var saida      = document.getElementById('c_saida').value;
@@ -8196,6 +8232,7 @@ function adicionarReserva() {
   if (!cliente)   { mostrarToast('⚠️ Informe o nome do cliente.', 'error');  return; }
   if (resortSel === 'Outro' && !resort) { mostrarToast('⚠️ Informe o nome do resort.', 'error'); return; }
   if (!resort)    { mostrarToast('⚠️ Selecione o resort.', 'error');          return; }
+  if (_reservaResortSuportaDormitorio(resort) && !dormitorio) { mostrarToast('⚠️ Selecione 01 ou 02 dormitórios.', 'error'); return; }
   if (!entrada)   { mostrarToast('⚠️ Informe a data de check-in.', 'error'); return; }
   if (!saida)     { mostrarToast('⚠️ Informe a data de check-out.', 'error'); return; }
   if (valorNoite <= 0) { mostrarToast('⚠️ Informe o valor por noite.', 'error'); return; }
@@ -8227,6 +8264,7 @@ function adicionarReserva() {
     id:            gerarId(),
     cliente:       cliente,
     resort:        resort,
+    dormitorio:    dormitorio,
     canal:         canal,
     avaliacao:     avaliacao,
     status:        status || 'pendente',
@@ -8392,6 +8430,7 @@ function salvarUltimoPreenchimentoReserva() {
       resort: obterResortReservaFormulario(),
       resortSelecionado: (document.getElementById('c_resort') || {}).value || '',
       resortOutro: (document.getElementById('c_resort_outro') || {}).value || '',
+      dormitorio: (document.getElementById('c_dormitorio') || {}).value || '',
       status: (document.getElementById('c_status') || {}).value || 'pendente',
       entrada: (document.getElementById('c_entrada') || {}).value || '',
       saida: (document.getElementById('c_saida') || {}).value || '',
@@ -8450,6 +8489,7 @@ function preencherComUltimoCadastroReserva() {
     }
     if (payload.resortSelecionado === 'Outro') setVal('c_resort_outro', payload.resortOutro || payload.resort || '');
     if (typeof onCResortChange === 'function') onCResortChange();
+    setVal('c_dormitorio', payload.dormitorio || '');
     setVal('c_status', payload.status || 'pendente');
     setVal('c_entrada', payload.entrada);
     setVal('c_saida', payload.saida);
@@ -8487,7 +8527,7 @@ function preencherComUltimoCadastroReserva() {
    LIMPAR FORMULÁRIO
 ========================================== */
 function limparFormulario() {
-  ['c_cliente','c_resort','c_resort_outro','c_status','c_entrada','c_saida',
+  ['c_cliente','c_resort','c_resort_outro','c_dormitorio','c_status','c_entrada','c_saida',
    'c_valor_noite','c_obs','c_data_captacao','c_valor_captacao'].forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
@@ -8604,6 +8644,7 @@ function _buildRow(r, i) {
     : '<span style="color:var(--cinza);">—</span>';
   var captacaoHtml = r.valorCaptacao > 0 ? formatBRL(r.valorCaptacao) : '<span style="color:var(--cinza);">—</span>';
   var avalHtml = formatarEstrelas(r.avaliacao);
+  var dormLabel = r.dormitorio ? (' <small style="color:var(--cor-sub);">(' + r.dormitorio + ' dorm.)</small>') : '';
 
   var comissaoRecebidaHtml = '';
   if ((r.statusComissao || 'pendente') === 'recebida') {
@@ -8617,7 +8658,7 @@ function _buildRow(r, i) {
     '<td>' + (i + 1) + '</td>' +
     '<td class="col-sticky-left"><strong>' + r.cliente + '</strong>' + (r.obs ? '<br><small style="color:var(--cor-sub);">' + r.obs + '</small>' : '') + '</td>' +
     '<td><small>' + canal + '</small></td>' +
-    '<td>' + r.resort + '</td>' +
+    '<td>' + r.resort + dormLabel + '</td>' +
     '<td>' + formatarData(r.entrada) + '</td>' +
     '<td>' + formatarData(r.saida) + '</td>' +
     '<td style="text-align:center;">' + r.noites + '</td>' +
