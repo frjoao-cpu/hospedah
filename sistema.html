@@ -17753,19 +17753,16 @@ function _normalizarInputDiaParcela(el, estrito) {
 function _onDiaParcelaComissaoInput(idx, el, estrito) {
   if (!_parcelasComissao[idx]) return;
   _parcelasComissao[idx].dia = _normalizarInputDiaParcela(el, estrito);
-  recalcularSaldoComissao();
 }
 
 function _onDiaParcelaCapPagInput(idx, el, estrito) {
   if (!_parcelasCapPag[idx]) return;
   _parcelasCapPag[idx].dia = _normalizarInputDiaParcela(el, estrito);
-  recalcularSaldoCapPag();
 }
 
 function _onDiaParcelaEditCapPagInput(idx, el, estrito) {
   if (!_parcelasEditCapPag[idx]) return;
   _parcelasEditCapPag[idx].dia = _normalizarInputDiaParcela(el, estrito);
-  recalcularSaldoEditCapPag();
 }
 
 /** Renderiza as linhas de parcelas no container */
