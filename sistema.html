@@ -17780,7 +17780,7 @@ function renderizarParcelasComissao() {
 
   _parcelasComissao.forEach(function(parcela, idx) {
     var row = document.createElement('div');
-    row.style.cssText = 'display:grid;grid-template-columns:18px 64px minmax(210px,1fr) minmax(96px,112px) 26px;align-items:center;gap:4px;margin-bottom:4px;padding:6px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--borda);border-radius:6px;box-sizing:border-box;width:100%;';
+    row.style.cssText = 'display:grid;grid-template-columns:18px 64px minmax(198px,1fr) minmax(96px,110px) 26px;align-items:center;gap:5px;margin-bottom:4px;padding:6px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--borda);border-radius:6px;box-sizing:border-box;width:100%;';
     row.innerHTML =
       '<span style="font-size:0.85em;text-align:center;opacity:0.7;">📅</span>' +
       '<input type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="DD" title="Dia do mês para recebimento" value="' + (parcela.dia || '') + '"' +
@@ -17788,7 +17788,7 @@ function renderizarParcelasComissao() {
         ' style="width:100%;padding:5px 6px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;text-align:center;">' +
       '<input type="month" value="' + escapeHtml(parcela.mes) + '"' +
         ' onchange="_parcelasComissao[' + idx + '].mes = this.value; recalcularSaldoComissao();"' +
-        ' style="width:100%;min-width:210px;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.82em;">' +
+        ' style="width:100%;min-width:198px;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.82em;">' +
       '<input type="number" min="0" step="0.01" placeholder="R$ 0,00" value="' + (parcela.valor || '') + '"' +
         ' onchange="_parcelasComissao[' + idx + '].valor = parseFloat(this.value)||0; recalcularSaldoComissao();"' +
         ' style="width:100%;min-width:0;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
@@ -17878,7 +17878,7 @@ function renderizarParcelasCapPag() {
 
   _parcelasCapPag.forEach(function(parcela, idx) {
     var row = document.createElement('div');
-    row.style.cssText = 'display:grid;grid-template-columns:18px 64px minmax(210px,1fr) minmax(96px,112px) 26px;align-items:center;gap:4px;margin-bottom:4px;padding:6px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--borda);border-radius:6px;box-sizing:border-box;width:100%;';
+    row.style.cssText = 'display:grid;grid-template-columns:18px 64px minmax(198px,1fr) minmax(96px,110px) 26px;align-items:center;gap:5px;margin-bottom:4px;padding:6px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--borda);border-radius:6px;box-sizing:border-box;width:100%;';
     row.innerHTML =
       '<span style="font-size:0.85em;text-align:center;opacity:0.7;">📅</span>' +
       '<input type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="DD" title="Dia do mês para pagamento" value="' + (parcela.dia || '') + '"' +
@@ -17886,7 +17886,7 @@ function renderizarParcelasCapPag() {
         ' style="width:100%;padding:5px 6px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;text-align:center;">' +
       '<input type="month" value="' + escapeHtml(parcela.mes) + '"' +
         ' onchange="_parcelasCapPag[' + idx + '].mes = this.value; recalcularSaldoCapPag();"' +
-        ' style="width:100%;min-width:210px;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.82em;">' +
+        ' style="width:100%;min-width:198px;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.82em;">' +
       '<input type="number" min="0" step="0.01" placeholder="R$ 0,00" value="' + (parcela.valor || '') + '"' +
         ' onchange="_parcelasCapPag[' + idx + '].valor = parseFloat(this.value)||0; recalcularSaldoCapPag();"' +
         ' style="width:100%;min-width:0;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
@@ -17970,7 +17970,7 @@ function renderizarParcelasEditCapPag() {
 
   _parcelasEditCapPag.forEach(function(parcela, idx) {
     var row = document.createElement('div');
-    row.style.cssText = 'display:grid;grid-template-columns:18px 64px minmax(210px,1fr) minmax(96px,112px) 26px;align-items:center;gap:4px;margin-bottom:4px;padding:6px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--borda);border-radius:6px;box-sizing:border-box;width:100%;';
+    row.style.cssText = 'display:grid;grid-template-columns:18px 64px minmax(198px,1fr) minmax(96px,110px) 26px;align-items:center;gap:5px;margin-bottom:4px;padding:6px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--borda);border-radius:6px;box-sizing:border-box;width:100%;';
     row.innerHTML =
       '<span style="font-size:0.85em;text-align:center;opacity:0.7;">📅</span>' +
       '<input type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="DD" title="Dia do mês para pagamento" value="' + (parcela.dia || '') + '"' +
@@ -17978,7 +17978,7 @@ function renderizarParcelasEditCapPag() {
         ' style="width:100%;padding:5px 6px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;text-align:center;">' +
       '<input type="month" value="' + escapeHtml(parcela.mes) + '"' +
         ' onchange="_parcelasEditCapPag[' + idx + '].mes = this.value; recalcularSaldoEditCapPag();"' +
-        ' style="width:100%;min-width:210px;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.82em;">' +
+        ' style="width:100%;min-width:198px;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.82em;">' +
       '<input type="number" min="0" step="0.01" placeholder="R$ 0,00" value="' + (parcela.valor || '') + '"' +
         ' onchange="_parcelasEditCapPag[' + idx + '].valor = parseFloat(this.value)||0; recalcularSaldoEditCapPag();"' +
         ' style="width:100%;min-width:0;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
