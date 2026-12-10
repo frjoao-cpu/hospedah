@@ -17737,17 +17737,24 @@ function adicionarParcelaComissao() {
 
 function _normalizarInputDiaParcela(el, estrito) {
   if (!el) return null;
-  var v = String(el.value == null ? '' : el.value).replace(/\D/g, '').slice(0, 2);
-  if (v.length === 2 || (estrito && v.length > 0)) {
-    var n = parseInt(v, 10);
-    if (!isNaN(n)) {
-      if (n < 1) n = 1;
-      if (n > 31) n = 31;
-      v = String(n);
-    }
+  var raw = String(el.value == null ? '' : el.value).replace(/\D/g, '');
+  if (!raw) {
+    el.value = '';
+    return null;
   }
-  el.value = v;
-  return v ? (parseInt(v, 10) || null) : null;
+  var n = parseInt(raw, 10);
+  if (isNaN(n)) {
+    el.value = '';
+    return null;
+  }
+  if (estrito) {
+    if (n < 1) n = 1;
+    if (n > 31) n = 31;
+    el.value = String(n);
+  } else {
+    el.value = raw.slice(0, 2);
+  }
+  return n;
 }
 
 function _onDiaParcelaComissaoInput(idx, el, estrito) {
@@ -17773,18 +17780,18 @@ function renderizarParcelasComissao() {
 
   _parcelasComissao.forEach(function(parcela, idx) {
     var row = document.createElement('div');
-    row.style.cssText = 'display:grid;grid-template-columns:18px minmax(64px,72px) minmax(170px,1.35fr) minmax(130px,1fr) 26px;align-items:center;gap:6px;margin-bottom:4px;padding:6px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--borda);border-radius:6px;';
+    row.style.cssText = 'display:grid;grid-template-columns:18px 72px minmax(0,1.3fr) minmax(0,0.9fr) 26px;align-items:center;gap:6px;margin-bottom:4px;padding:6px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--borda);border-radius:6px;';
     row.innerHTML =
       '<span style="font-size:0.85em;text-align:center;opacity:0.7;">📅</span>' +
-      '<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="DD" title="Dia do mês para recebimento" value="' + (parcela.dia || '') + '"' +
+      '<input type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="DD" title="Dia do mês para recebimento" value="' + (parcela.dia || '') + '"' +
         ' oninput="_onDiaParcelaComissaoInput(' + idx + ', this)" onblur="_onDiaParcelaComissaoInput(' + idx + ', this, true)"' +
         ' style="width:100%;padding:5px 6px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;text-align:center;">' +
       '<input type="month" value="' + escapeHtml(parcela.mes) + '"' +
         ' onchange="_parcelasComissao[' + idx + '].mes = this.value; recalcularSaldoComissao();"' +
-        ' style="width:100%;min-width:170px;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
+        ' style="width:100%;min-width:0;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
       '<input type="number" min="0" step="0.01" placeholder="R$ 0,00" value="' + (parcela.valor || '') + '"' +
         ' onchange="_parcelasComissao[' + idx + '].valor = parseFloat(this.value)||0; recalcularSaldoComissao();"' +
-        ' style="width:100%;min-width:120px;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
+        ' style="width:100%;min-width:0;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
       '<button type="button"' +
         ' onclick="_parcelasComissao.splice(' + idx + ',1); renderizarParcelasComissao(); recalcularSaldoComissao();"' +
         ' style="background:rgba(231,76,60,0.12);border:none;border-radius:4px;color:var(--vermelho);cursor:pointer;font-size:0.8em;padding:3px;width:26px;text-align:center;"' +
@@ -17871,18 +17878,18 @@ function renderizarParcelasCapPag() {
 
   _parcelasCapPag.forEach(function(parcela, idx) {
     var row = document.createElement('div');
-    row.style.cssText = 'display:grid;grid-template-columns:18px minmax(64px,72px) minmax(170px,1.35fr) minmax(130px,1fr) 26px;align-items:center;gap:6px;margin-bottom:4px;padding:6px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--borda);border-radius:6px;';
+    row.style.cssText = 'display:grid;grid-template-columns:18px 72px minmax(0,1.3fr) minmax(0,0.9fr) 26px;align-items:center;gap:6px;margin-bottom:4px;padding:6px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--borda);border-radius:6px;';
     row.innerHTML =
       '<span style="font-size:0.85em;text-align:center;opacity:0.7;">📅</span>' +
-      '<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="DD" title="Dia do mês para pagamento" value="' + (parcela.dia || '') + '"' +
+      '<input type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="DD" title="Dia do mês para pagamento" value="' + (parcela.dia || '') + '"' +
         ' oninput="_onDiaParcelaCapPagInput(' + idx + ', this)" onblur="_onDiaParcelaCapPagInput(' + idx + ', this, true)"' +
         ' style="width:100%;padding:5px 6px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;text-align:center;">' +
       '<input type="month" value="' + escapeHtml(parcela.mes) + '"' +
         ' onchange="_parcelasCapPag[' + idx + '].mes = this.value; recalcularSaldoCapPag();"' +
-        ' style="width:100%;min-width:170px;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
+        ' style="width:100%;min-width:0;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
       '<input type="number" min="0" step="0.01" placeholder="R$ 0,00" value="' + (parcela.valor || '') + '"' +
         ' onchange="_parcelasCapPag[' + idx + '].valor = parseFloat(this.value)||0; recalcularSaldoCapPag();"' +
-        ' style="width:100%;min-width:120px;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
+        ' style="width:100%;min-width:0;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
       '<button type="button"' +
         ' onclick="_parcelasCapPag.splice(' + idx + ',1); renderizarParcelasCapPag(); recalcularSaldoCapPag();"' +
         ' style="background:rgba(231,76,60,0.12);border:none;border-radius:4px;color:var(--vermelho);cursor:pointer;font-size:0.8em;padding:3px;width:26px;text-align:center;"' +
@@ -17963,18 +17970,18 @@ function renderizarParcelasEditCapPag() {
 
   _parcelasEditCapPag.forEach(function(parcela, idx) {
     var row = document.createElement('div');
-    row.style.cssText = 'display:grid;grid-template-columns:18px minmax(64px,72px) minmax(170px,1.35fr) minmax(130px,1fr) 26px;align-items:center;gap:6px;margin-bottom:4px;padding:6px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--borda);border-radius:6px;';
+    row.style.cssText = 'display:grid;grid-template-columns:18px 72px minmax(0,1.3fr) minmax(0,0.9fr) 26px;align-items:center;gap:6px;margin-bottom:4px;padding:6px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--borda);border-radius:6px;';
     row.innerHTML =
       '<span style="font-size:0.85em;text-align:center;opacity:0.7;">📅</span>' +
-      '<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="DD" title="Dia do mês para pagamento" value="' + (parcela.dia || '') + '"' +
+      '<input type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="DD" title="Dia do mês para pagamento" value="' + (parcela.dia || '') + '"' +
         ' oninput="_onDiaParcelaEditCapPagInput(' + idx + ', this)" onblur="_onDiaParcelaEditCapPagInput(' + idx + ', this, true)"' +
         ' style="width:100%;padding:5px 6px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;text-align:center;">' +
       '<input type="month" value="' + escapeHtml(parcela.mes) + '"' +
         ' onchange="_parcelasEditCapPag[' + idx + '].mes = this.value; recalcularSaldoEditCapPag();"' +
-        ' style="width:100%;min-width:170px;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
+        ' style="width:100%;min-width:0;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
       '<input type="number" min="0" step="0.01" placeholder="R$ 0,00" value="' + (parcela.valor || '') + '"' +
         ' onchange="_parcelasEditCapPag[' + idx + '].valor = parseFloat(this.value)||0; recalcularSaldoEditCapPag();"' +
-        ' style="width:100%;min-width:120px;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
+        ' style="width:100%;min-width:0;padding:5px 8px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:5px;color:var(--cor-texto);font-size:0.84em;">' +
       '<button type="button"' +
         ' onclick="_parcelasEditCapPag.splice(' + idx + ',1); renderizarParcelasEditCapPag(); recalcularSaldoEditCapPag();"' +
         ' style="background:rgba(231,76,60,0.12);border:none;border-radius:4px;color:var(--vermelho);cursor:pointer;font-size:0.8em;padding:3px;width:26px;text-align:center;"' +
