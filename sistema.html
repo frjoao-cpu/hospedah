@@ -3955,7 +3955,7 @@ thead .col-sticky-right {
 
       <div class="field-group">
         <label>Resort / Imóvel *</label>
-        <select id="c_resort">
+        <select id="c_resort" onchange="onCResortChange()">
           <option value="">Selecione o resort</option>
           <option>Hot Beach Suites</option>
           <option>São Pedro Thermas</option>
@@ -3967,6 +3967,7 @@ thead .col-sticky-right {
           <option>Porto 2 Life</option>
           <option>Outro</option>
         </select>
+        <input type="text" id="c_resort_outro" placeholder="Digite o nome do resort" autocomplete="off" style="display:none;margin-top:6px;">
       </div>
 
       <div class="field-group">
@@ -8056,10 +8057,43 @@ async function _carregarPrecosFormCache(resort) {
 }
 
 // Auto-preenche valor/noite com preço dinâmico ao escolher resort + datas
+function obterResortReservaFormulario() {
+  var sel = document.getElementById('c_resort');
+  if (!sel) return '';
+  if (sel.value === 'Outro') {
+    var inpOutro = document.getElementById('c_resort_outro');
+    return inpOutro ? inpOutro.value.trim() : '';
+  }
+  return sel.value || '';
+}
+
+function onCResortChange() {
+  var sel = document.getElementById('c_resort');
+  var inpOutro = document.getElementById('c_resort_outro');
+  if (!sel || !inpOutro) {
+    triggerPrecoDinamicoFormulario();
+    return;
+  }
+  if (sel.value === 'Outro') {
+    inpOutro.style.display = '';
+    inpOutro.focus();
+  } else {
+    inpOutro.style.display = 'none';
+    inpOutro.value = '';
+  }
+  triggerPrecoDinamicoFormulario();
+}
+
 function triggerPrecoDinamicoFormulario() {
-  var resort  = document.getElementById('c_resort').value;
+  var resortSel = (document.getElementById('c_resort') || {}).value || '';
+  var resort  = obterResortReservaFormulario();
   var entrada = document.getElementById('c_entrada').value;
   var saida   = document.getElementById('c_saida').value;
+  if (resortSel === 'Outro') {
+    var hintOutro = document.getElementById('c_preco_hint');
+    if (hintOutro) hintOutro.style.display = 'none';
+    return;
+  }
   if (resort) {
     _carregarPrecosFormCache(resort).then(function() {
       preencherPrecoDinamicoNoFormulario(resort, entrada, saida);
@@ -8069,7 +8103,7 @@ function triggerPrecoDinamicoFormulario() {
     if (hint) hint.style.display = 'none';
   }
 }
-['c_resort','c_entrada','c_saida'].forEach(function(id) {
+['c_resort','c_entrada','c_saida','c_resort_outro'].forEach(function(id) {
   var el = document.getElementById(id);
   if (el) {
     el.addEventListener('change', triggerPrecoDinamicoFormulario);
@@ -8117,7 +8151,8 @@ function preencherPrecoDinamicoNoFormulario(resort, entrada, saida) {
 
 function adicionarReserva() {
   var cliente    = document.getElementById('c_cliente').value.trim();
-  var resort     = document.getElementById('c_resort').value;
+  var resort     = obterResortReservaFormulario();
+  var resortSel  = (document.getElementById('c_resort') || {}).value || '';
   var status     = document.getElementById('c_status').value;
   var entrada    = document.getElementById('c_entrada').value;
   var saida      = document.getElementById('c_saida').value;
@@ -8131,6 +8166,7 @@ function adicionarReserva() {
   var valorCaptacao = parseFloat(document.getElementById('c_valor_captacao').value) || 0;
 
   if (!cliente)   { mostrarToast('⚠️ Informe o nome do cliente.', 'error');  return; }
+  if (resortSel === 'Outro' && !resort) { mostrarToast('⚠️ Informe o nome do resort.', 'error'); return; }
   if (!resort)    { mostrarToast('⚠️ Selecione o resort.', 'error');          return; }
   if (!entrada)   { mostrarToast('⚠️ Informe a data de check-in.', 'error'); return; }
   if (!saida)     { mostrarToast('⚠️ Informe a data de check-out.', 'error'); return; }
@@ -8325,7 +8361,9 @@ function salvarUltimoPreenchimentoReserva() {
   try {
     var payload = {
       cliente: (document.getElementById('c_cliente') || {}).value || '',
-      resort: (document.getElementById('c_resort') || {}).value || '',
+      resort: obterResortReservaFormulario(),
+      resortSelecionado: (document.getElementById('c_resort') || {}).value || '',
+      resortOutro: (document.getElementById('c_resort_outro') || {}).value || '',
       status: (document.getElementById('c_status') || {}).value || 'pendente',
       entrada: (document.getElementById('c_entrada') || {}).value || '',
       saida: (document.getElementById('c_saida') || {}).value || '',
@@ -8365,8 +8403,25 @@ function preencherComUltimoCadastroReserva() {
       el.value = (val == null ? '' : String(val));
     }
 
+    function selectTemOpcao(id, val) {
+      var el = document.getElementById(id);
+      if (!el) return false;
+      return Array.prototype.some.call(el.options || [], function (op) {
+        return op && op.value === String(val);
+      });
+    }
+
     setVal('c_cliente', payload.cliente);
-    setVal('c_resort', payload.resort);
+    if (payload.resortSelecionado) {
+      setVal('c_resort', payload.resortSelecionado);
+    } else if (selectTemOpcao('c_resort', payload.resort)) {
+      setVal('c_resort', payload.resort);
+    } else {
+      setVal('c_resort', 'Outro');
+      setVal('c_resort_outro', payload.resort || '');
+    }
+    if (payload.resortSelecionado === 'Outro') setVal('c_resort_outro', payload.resortOutro || payload.resort || '');
+    if (typeof onCResortChange === 'function') onCResortChange();
     setVal('c_status', payload.status || 'pendente');
     setVal('c_entrada', payload.entrada);
     setVal('c_saida', payload.saida);
@@ -8404,7 +8459,7 @@ function preencherComUltimoCadastroReserva() {
    LIMPAR FORMULÁRIO
 ========================================== */
 function limparFormulario() {
-  ['c_cliente','c_resort','c_status','c_entrada','c_saida',
+  ['c_cliente','c_resort','c_resort_outro','c_status','c_entrada','c_saida',
    'c_valor_noite','c_obs','c_data_captacao','c_valor_captacao'].forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
@@ -8423,6 +8478,7 @@ function limparFormulario() {
   document.getElementById('c_canal').selectedIndex = 0;
   document.getElementById('c_avaliacao').value = '';
   document.getElementById('c_comissao_pct').value = '15';
+  if (typeof onCResortChange === 'function') onCResortChange();
   document.getElementById('c_noites').value       = '';
   document.getElementById('c_valor_total').value  = '';
   document.getElementById('c_comissao_val').value = '';
