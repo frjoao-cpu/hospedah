@@ -4831,6 +4831,7 @@ thead .col-sticky-right {
 
     <div class="btn-row">
       <button class="btn btn-primary" onclick="adicionarCaptacao()">🏡 Adicionar Captação</button>
+      <button class="btn btn-secondary" onclick="preencherComUltimoCadastroCaptacao()">🧠 Preencher com último cadastro</button>
       <button class="btn btn-secondary" onclick="limparFormCaptacao()">🗑️ Limpar</button>
     </div>
   </section>
@@ -12331,6 +12332,7 @@ function obterNomeCaptacao(selId, inputId) {
 ========================================== */
 var CAP_KEY  = 'hospeda_captacoes';
 var RES_LAST_FORM_KEY = 'hospeda_reserva_ultimo_preenchimento';
+var CAP_LAST_FORM_KEY = 'hospeda_captacao_ultimo_preenchimento';
 var captacoes = [];
 var captacoesAvancado = false;
 var captacoesSelecionadas = {};
@@ -12650,6 +12652,7 @@ function adicionarCaptacao() {
 
   captacoes.push(cap);
   salvarCaptacoes(captacoes);
+  salvarUltimoPreenchimentoCaptacao();
   /* Lança saída automática no caixa se já houver valor pago ao proprietário */
   if (cap.valorPago > 0) {
     _autoSaidaCaixaCaptacao(cap, 'cap_inicial_' + cap.id, cap.valorPago, cap.dataPag || cap.criadoEm.slice(0, 10));
@@ -12664,6 +12667,123 @@ function adicionarCaptacao() {
   mostrarToast('✅ Captação adicionada com sucesso!', 'success');
   renderHistoricoProprietario('');
   document.getElementById('captacoes').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function salvarUltimoPreenchimentoCaptacao() {
+  try {
+    var nomeSel = (document.getElementById('cap_nome_sel') || {}).value || '';
+    var nomeOutro = (document.getElementById('cap_nome') || {}).value || '';
+    var payload = {
+      proprietario: (document.getElementById('cap_proprietario') || {}).value || '',
+      telefone: (document.getElementById('cap_telefone') || {}).value || '',
+      nomeSelecionado: nomeSel,
+      nomeOutro: nomeOutro,
+      nomeFinal: obterNomeCaptacao('cap_nome_sel', 'cap_nome'),
+      obs: (document.getElementById('cap_obs') || {}).value || '',
+      cota: (document.getElementById('cap_cota') || {}).value || '',
+      dormitorio: (document.getElementById('cap_dormitorio') || {}).value || '',
+      dataIni: (document.getElementById('cap_data_ini') || {}).value || '',
+      dataFim: (document.getElementById('cap_data_fim') || {}).value || '',
+      valorPeriodo: (document.getElementById('cap_valor_periodo') || {}).value || '',
+      valorPago: (document.getElementById('cap_valor_pago') || {}).value || '',
+      valorAberto: (document.getElementById('cap_valor_aberto') || {}).value || '',
+      dataPag: (document.getElementById('cap_data_pag') || {}).value || '',
+      formaPag: (document.getElementById('cap_forma_pag') || {}).value || 'pix',
+      numParcelas: (document.getElementById('cap_num_parcelas') || {}).value || '1',
+      parcelaAtual: (document.getElementById('cap_parcela_atual') || {}).value || '1',
+      statusReserva: (document.getElementById('cap_status_reserva') || {}).value || 'nao',
+      dataCaptacao: (document.getElementById('cap_data_captacao') || {}).value || '',
+      entradaCapPag: (document.getElementById('capEntradaDinheiro') || {}).value || '',
+      parcelasCapPag: Array.isArray(_parcelasCapPag) ? _parcelasCapPag.map(function (p) {
+        return { mes: p.mes || '', dia: p.dia || null, valor: p.valor || 0 };
+      }) : []
+    };
+    localStorage.setItem(CAP_LAST_FORM_KEY, JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function preencherComUltimoCadastroCaptacao() {
+  try {
+    var raw = localStorage.getItem(CAP_LAST_FORM_KEY);
+    if (!raw) {
+      mostrarToast('⚠️ Nenhum preenchimento anterior salvo em captação.', 'error');
+      return;
+    }
+    var payload = JSON.parse(raw);
+    if (!payload || typeof payload !== 'object') {
+      mostrarToast('⚠️ Não foi possível recuperar o último preenchimento da captação.', 'error');
+      return;
+    }
+
+    function setVal(id, val) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.value = (val == null ? '' : String(val));
+    }
+
+    setVal('cap_proprietario', payload.proprietario);
+    setVal('cap_telefone', payload.telefone);
+    setVal('cap_obs', payload.obs);
+    setVal('cap_cota', payload.cota);
+    setVal('cap_data_ini', payload.dataIni);
+    setVal('cap_data_fim', payload.dataFim);
+    setVal('cap_valor_periodo', payload.valorPeriodo);
+    setVal('cap_valor_pago', payload.valorPago);
+    setVal('cap_valor_aberto', payload.valorAberto);
+    setVal('cap_data_pag', payload.dataPag);
+    setVal('cap_forma_pag', payload.formaPag || 'pix');
+    setVal('cap_num_parcelas', payload.numParcelas || '1');
+    setVal('cap_parcela_atual', payload.parcelaAtual || '1');
+    setVal('cap_status_reserva', payload.statusReserva || 'nao');
+    setVal('cap_data_captacao', payload.dataCaptacao);
+    setVal('capEntradaDinheiro', payload.entradaCapPag || '');
+
+    var sel = document.getElementById('cap_nome_sel');
+    var inpOutro = document.getElementById('cap_nome');
+    var nomeSel = payload.nomeSelecionado || '';
+    if (sel) {
+      var existe = Array.prototype.some.call(sel.options || [], function (op) {
+        return op && op.value === nomeSel;
+      });
+      if (nomeSel === 'outro' || !existe) {
+        sel.value = 'outro';
+        if (inpOutro) {
+          inpOutro.style.display = '';
+          inpOutro.value = payload.nomeOutro || payload.nomeFinal || '';
+        }
+      } else {
+        sel.value = nomeSel;
+        if (inpOutro) {
+          inpOutro.style.display = 'none';
+          inpOutro.value = '';
+        }
+      }
+      if (typeof onCapNomeSel === 'function') onCapNomeSel();
+    }
+
+    setVal('cap_dormitorio', payload.dormitorio || '');
+    if (typeof onFormaPagCaptacao === 'function') onFormaPagCaptacao();
+    if (typeof calcularDiasCaptacao === 'function') calcularDiasCaptacao();
+    if (typeof calcularAbertoCaptacao === 'function') calcularAbertoCaptacao();
+
+    _parcelasCapPag = Array.isArray(payload.parcelasCapPag)
+      ? payload.parcelasCapPag.map(function (p) {
+          return {
+            mes: p && p.mes ? p.mes : '',
+            dia: p && p.dia ? parseInt(p.dia, 10) : null,
+            valor: p && p.valor ? parseFloat(p.valor) || 0 : 0
+          };
+        }).filter(function (p) { return p.mes || p.valor > 0 || p.dia; })
+      : [];
+    if (typeof renderizarParcelasCapPag === 'function') renderizarParcelasCapPag();
+    if (typeof recalcularSaldoCapPag === 'function') recalcularSaldoCapPag();
+
+    if (typeof renderHistoricoProprietario === 'function') renderHistoricoProprietario();
+    if (typeof renderAvisoTelefoneDuplicadoCaptacao === 'function') renderAvisoTelefoneDuplicadoCaptacao();
+    mostrarToast('✅ Último preenchimento de captação aplicado.', 'success');
+  } catch (e) {
+    mostrarToast('⚠️ Não foi possível recuperar o último preenchimento da captação.', 'error');
+  }
 }
 
 function limparFormCaptacao() {
