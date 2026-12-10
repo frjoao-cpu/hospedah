@@ -4653,6 +4653,10 @@ thead .col-sticky-right {
 
       <div class="field-group" style="grid-column: span 2; margin-top:-4px;">
         <div id="capHistoricoProprietario" style="display:none;background:rgba(255,255,255,0.04);border:1px solid var(--borda);border-radius:10px;padding:10px 12px;font-size:0.82em;color:var(--cor-sub);"></div>
+        <label id="capConfirmarMesmoPropWrap" style="display:none;margin-top:8px;align-items:flex-start;gap:8px;font-size:0.8em;color:var(--cor-sub);line-height:1.35;">
+          <input type="checkbox" id="capConfirmarMesmoProp" style="margin-top:2px;">
+          <span>Confirmo que este novo período pertence ao <strong style="color:var(--dourado);">mesmo proprietário</strong> do histórico exibido acima.</span>
+        </label>
       </div>
 
       <div class="field-group">
@@ -12197,6 +12201,8 @@ var _capRenderTimer = null;
 var capFiltrosAvancadosAbertos = false;
 var capModoRapidoAtual = 'cadastradas';
 var capPastasAnoRef = new Date().getFullYear();
+var capHistoricoRequerConfirmacao = false;
+var capHistoricoChaveConfirmacao = '';
 
 /* Retorna o status financeiro de uma captação:
    'sem-negociacao' | 'quitado' | 'pendente-dia' | 'vencido' */
@@ -12254,7 +12260,18 @@ function _normalizarNomeProprietario(nome) {
   return String(nome || '').trim().toLowerCase();
 }
 
-function _listarCaptacoesDoProprietario(nome) {
+function _listarCaptacoesDoProprietario(nome, telefone) {
+  var tel = _normalizarDigitos(telefone);
+  if (tel.length >= 8) {
+    var porTelefone = _captacoesPorTelefone(tel);
+    if (porTelefone.length) {
+      return porTelefone.sort(function (a, b) {
+        var daTel = new Date((a.dataIni || a.criadoEm || '1970-01-01') + 'T00:00:00').getTime();
+        var dbTel = new Date((b.dataIni || b.criadoEm || '1970-01-01') + 'T00:00:00').getTime();
+        return dbTel - daTel;
+      });
+    }
+  }
   var key = _normalizarNomeProprietario(nome);
   if (!key) return [];
   return (captacoes || []).filter(function (c) {
@@ -12269,20 +12286,44 @@ function _listarCaptacoesDoProprietario(nome) {
 function renderHistoricoProprietario(nomeForcado) {
   var box = document.getElementById('capHistoricoProprietario');
   var inp = document.getElementById('cap_proprietario');
+  var telInp = document.getElementById('cap_telefone');
+  var chkWrap = document.getElementById('capConfirmarMesmoPropWrap');
+  var chk = document.getElementById('capConfirmarMesmoProp');
   if (!box || !inp) return;
 
   var nome = (typeof nomeForcado === 'string') ? nomeForcado : inp.value;
-  var lista = _listarCaptacoesDoProprietario(nome);
+  var telefone = telInp ? telInp.value : '';
+  var telDig = _normalizarDigitos(telefone);
+  var chaveAtual = _normalizarNomeProprietario(nome) + '|' + telDig;
+  var lista = _listarCaptacoesDoProprietario(nome, telefone);
 
   if (!String(nome || '').trim()) {
     box.style.display = 'none';
     box.innerHTML = '';
+    if (chkWrap) chkWrap.style.display = 'none';
+    if (chk) chk.checked = false;
+    capHistoricoRequerConfirmacao = false;
+    capHistoricoChaveConfirmacao = '';
+    return;
+  }
+
+  if (telDig.length < 8 && String(nome || '').trim().indexOf(' ') === -1) {
+    box.style.display = '';
+    box.innerHTML = 'ℹ️ Digite o <strong>nome completo</strong> (nome e sobrenome) ou informe o <strong>telefone</strong> para abrir o histórico correto deste proprietário.';
+    if (chkWrap) chkWrap.style.display = 'none';
+    if (chk) chk.checked = false;
+    capHistoricoRequerConfirmacao = false;
+    capHistoricoChaveConfirmacao = '';
     return;
   }
 
   if (!lista.length) {
     box.style.display = '';
     box.innerHTML = '🆕 <strong style="color:var(--dourado)">Primeiro período</strong> para este proprietário. Use o status <em>Não confirmada</em> para disponível ou <em>Confirmada</em> para já locada.';
+    if (chkWrap) chkWrap.style.display = 'none';
+    if (chk) chk.checked = false;
+    capHistoricoRequerConfirmacao = false;
+    capHistoricoChaveConfirmacao = '';
     return;
   }
 
@@ -12312,6 +12353,15 @@ function renderHistoricoProprietario(nomeForcado) {
     '<div style="overflow:auto;max-height:160px;">' +
       '<table style="width:100%;border-collapse:collapse;font-size:0.8em;">' + rows + '</table>' +
     '</div>';
+
+  capHistoricoRequerConfirmacao = telDig.length < 8;
+  if (chkWrap) {
+    chkWrap.style.display = '';
+    chkWrap.style.opacity = capHistoricoRequerConfirmacao ? '1' : '0.72';
+  }
+  if (chk && capHistoricoChaveConfirmacao !== chaveAtual) chk.checked = false;
+  if (chk && !capHistoricoRequerConfirmacao) chk.checked = true;
+  capHistoricoChaveConfirmacao = chaveAtual;
 }
 
 function renderAvisoTelefoneDuplicadoCaptacao(telefoneForcado) {
@@ -12344,8 +12394,8 @@ function inicializarHistoricoProprietario() {
   inp.addEventListener('input', function () { renderHistoricoProprietario(); });
   inp.addEventListener('blur', function () { renderHistoricoProprietario(); });
   if (tel) {
-    tel.addEventListener('input', function () { renderAvisoTelefoneDuplicadoCaptacao(); });
-    tel.addEventListener('blur', function () { renderAvisoTelefoneDuplicadoCaptacao(); });
+    tel.addEventListener('input', function () { renderAvisoTelefoneDuplicadoCaptacao(); renderHistoricoProprietario(); });
+    tel.addEventListener('blur', function () { renderAvisoTelefoneDuplicadoCaptacao(); renderHistoricoProprietario(); });
   }
   renderHistoricoProprietario();
   renderAvisoTelefoneDuplicadoCaptacao();
@@ -12413,6 +12463,13 @@ function adicionarCaptacao() {
   if (!nome)         { mostrarToast('⚠️ Informe o nome da propriedade.', 'error'); return; }
   if (!dataIni)      { mostrarToast('⚠️ Informe a data inicial.', 'error'); return; }
   if (!dataFim)      { mostrarToast('⚠️ Informe a data final.', 'error'); return; }
+  if (capHistoricoRequerConfirmacao) {
+    var chkMesmo = document.getElementById('capConfirmarMesmoProp');
+    if (!chkMesmo || !chkMesmo.checked) {
+      mostrarToast('⚠️ Marque a confirmação de mesmo proprietário no histórico, ou informe o telefone para diferenciar.', 'error');
+      return;
+    }
+  }
 
   /* ── Verificação de duplicidade/anomalias ── */
   var _dupCap = _verificarDuplicidadeCaptacao({
@@ -12493,6 +12550,12 @@ function limparFormCaptacao() {
   if (typeof resetarParcelasCapPag === 'function') resetarParcelasCapPag();
   renderHistoricoProprietario('');
   renderAvisoTelefoneDuplicadoCaptacao('');
+  var chkWrap = document.getElementById('capConfirmarMesmoPropWrap');
+  var chk = document.getElementById('capConfirmarMesmoProp');
+  if (chkWrap) chkWrap.style.display = 'none';
+  if (chk) chk.checked = false;
+  capHistoricoRequerConfirmacao = false;
+  capHistoricoChaveConfirmacao = '';
 }
 
 /* ==========================================
