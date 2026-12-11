@@ -571,6 +571,65 @@ body {
 .dash-card.verde .dash-value  { color: var(--verde); }
 .dash-card.vermelho .dash-value { color: var(--vermelho); }
 .dash-card.amarelo .dash-value  { color: var(--amarelo); }
+.dash-sub {
+  margin-top: 6px;
+  font-size: 0.72em;
+  color: var(--cor-sub);
+}
+.dash-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid rgba(212,175,55,0.28);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-weight: 600;
+}
+.dash-trend.pos { color: #25D366; border-color: rgba(37,211,102,0.35); background: rgba(37,211,102,0.08); }
+.dash-trend.neg { color: #ff6b5c; border-color: rgba(231,76,60,0.35); background: rgba(231,76,60,0.08); }
+.dash-trend.neu { color: var(--cor-sub); border-color: rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); }
+.dash-smart-alerts {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: rgba(255,255,255,0.02);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+.dash-smart-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78em;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 8px 10px;
+}
+.dash-smart-alert strong { font-weight: 700; }
+.dash-smart-alert.info { border-color: rgba(77,166,255,0.35); background: rgba(77,166,255,0.08); }
+.dash-smart-alert.warn { border-color: rgba(243,156,18,0.35); background: rgba(243,156,18,0.08); }
+.dash-smart-alert.danger { border-color: rgba(231,76,60,0.35); background: rgba(231,76,60,0.08); }
+.dash-smart-alert.success { border-color: rgba(37,211,102,0.35); background: rgba(37,211,102,0.08); }
+.dash-mini-table { margin-top: 8px; text-align: left; font-size: 0.75em; }
+.dash-mini-row {
+  display: flex; justify-content: space-between; gap: 10px;
+  padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,0.08);
+}
+.dash-mini-row:last-child { border-bottom: none; }
+.dash-mini-row .ok { color: #25D366; font-weight: 600; }
+.dash-mini-row .risk { color: #ff6b5c; font-weight: 600; }
+.dash-actions-wrap {
+  margin-top: 10px;
+  display: grid;
+  gap: 6px;
+}
+.dash-actions-wrap .btn {
+  width: 100%;
+  font-size: 0.74em;
+  padding: 6px 8px;
+}
 
 /* PERIOD FILTER BUTTONS */
 .dash-period-btn {
@@ -3596,47 +3655,54 @@ thead .col-sticky-right {
         </button>
       </div>
     </div>
+    <div id="dashSmartAlerts" class="dash-smart-alerts"></div>
     <div class="dashboard-grid">
-      <div class="dash-card">
+      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('reservas')">
         <div class="dash-icon">📋</div>
         <div class="dash-label">Total de Reservas</div>
         <div class="dash-value" id="dash-total">0</div>
       </div>
-      <div class="dash-card verde">
+      <div class="dash-card verde" style="cursor:pointer;" onclick="dashDrilldown('receita')">
         <div class="dash-icon">💰</div>
         <div class="dash-label">Vendido no Período</div>
         <div class="dash-value" id="dash-receita">R$ 0,00</div>
+        <div class="dash-sub"><span id="dash-trend-receita" class="dash-trend neu">—</span></div>
       </div>
-      <div class="dash-card">
+      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('comissao-gerada')">
         <div class="dash-icon">🏷️</div>
         <div class="dash-label">Comissão Gerada</div>
         <div class="dash-value" id="dash-comissao">R$ 0,00</div>
         <div id="dash-comissao-ant" class="dash-comissao-ant" style="display:none;"></div>
+        <div class="dash-sub"><span id="dash-trend-comissao" class="dash-trend neu">—</span></div>
       </div>
-      <div class="dash-card verde">
+      <div class="dash-card verde" style="cursor:pointer;" onclick="dashDrilldown('comissao-recebida')">
         <div class="dash-icon">✅</div>
         <div class="dash-label">Comissão Recebida</div>
         <div class="dash-value" id="dash-comissao-recebida">R$ 0,00</div>
+        <div class="dash-sub"><span id="dash-trend-comissao-recebida" class="dash-trend neu">—</span></div>
       </div>
-      <div class="dash-card amarelo">
+      <div class="dash-card amarelo" style="cursor:pointer;" onclick="dashDrilldown('comissao-pendente')">
         <div class="dash-icon">⏳</div>
         <div class="dash-label">Comissão Pendente</div>
         <div class="dash-value" id="dash-pendente">R$ 0,00</div>
+        <div class="dash-sub"><span id="dash-trend-pendente" class="dash-trend neu">—</span></div>
       </div>
-      <div class="dash-card">
+      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('noites')">
         <div class="dash-icon">🌙</div>
         <div class="dash-label">Total de Noites</div>
         <div class="dash-value" id="dash-noites">0</div>
+        <div class="dash-sub"><span id="dash-trend-noites" class="dash-trend neu">—</span></div>
       </div>
-      <div class="dash-card vermelho">
+      <div class="dash-card vermelho" style="cursor:pointer;" onclick="dashDrilldown('canceladas')">
         <div class="dash-icon">❌</div>
         <div class="dash-label">Canceladas</div>
         <div class="dash-value" id="dash-canceladas">0</div>
       </div>
-      <div class="dash-card verde">
+      <div class="dash-card verde" style="cursor:pointer;" onclick="dashDrilldown('lucro')">
         <div class="dash-icon">📈</div>
         <div class="dash-label">Lucro Total</div>
         <div class="dash-value" id="dash-lucro">R$ 0,00</div>
+        <div class="dash-sub"><span id="dash-trend-lucro" class="dash-trend neu">—</span></div>
       </div>
       <div class="dash-card">
         <div class="dash-icon">⭐</div>
@@ -3650,6 +3716,7 @@ thead .col-sticky-right {
         <div class="goal-bar-wrap">
           <div class="goal-bar" id="dash-meta-bar" style="width:0%"></div>
         </div>
+        <div class="dash-sub" id="dash-meta-gap">Faltam —</div>
         <div class="goal-edit-wrap">
           <input type="number" id="inputMeta" placeholder="R$ meta..." min="0" step="100">
           <button class="btn btn-secondary btn-sm" data-action="salvar-meta">✔</button>
@@ -3673,6 +3740,55 @@ thead .col-sticky-right {
         <div class="dash-value" id="dash-score-nivel" style="font-size:0.95em;">—</div>
         <div id="dash-score-detalhe" style="display:none;">
           <div id="dash-score-fatores"></div>
+        </div>
+      </div>
+      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('previsao-caixa')">
+        <div class="dash-icon">🔮</div>
+        <div class="dash-label">Previsão de Caixa</div>
+        <div class="dash-mini-table">
+          <div class="dash-mini-row"><span>30 dias</span><strong id="dash-proj-30">R$ 0,00</strong></div>
+          <div class="dash-mini-row"><span>60 dias</span><strong id="dash-proj-60">R$ 0,00</strong></div>
+          <div class="dash-mini-row"><span>90 dias</span><strong id="dash-proj-90">R$ 0,00</strong></div>
+        </div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-icon">🎛️</div>
+        <div class="dash-label">Metas por Indicador</div>
+        <div class="dash-mini-table" id="dash-kpi-goals-status"></div>
+        <div class="goal-edit-wrap">
+          <input type="number" id="meta_kpi_reservas" placeholder="Meta reservas" min="0" step="1">
+          <input type="number" id="meta_kpi_comissao_recebida" placeholder="Meta comissão R$" min="0" step="100">
+        </div>
+        <div class="goal-edit-wrap">
+          <input type="number" id="meta_kpi_lucro" placeholder="Meta lucro R$" min="0" step="100">
+          <input type="number" id="meta_kpi_cancelamento_max" placeholder="Cancelamento máx. %" min="0" max="100" step="1">
+        </div>
+        <div class="goal-edit-wrap">
+          <button class="btn btn-secondary btn-sm" onclick="salvarMetasKPI()">Salvar metas KPI</button>
+        </div>
+      </div>
+      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('qualidade-dados')">
+        <div class="dash-icon">🧪</div>
+        <div class="dash-label">Qualidade de Dados</div>
+        <div class="dash-value" id="dash-dados-incompletos">0</div>
+        <div class="dash-sub" id="dash-dados-det">Sem pendências</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-icon">⚡</div>
+        <div class="dash-label">Ações Rápidas</div>
+        <div class="dash-actions-wrap">
+          <button class="btn btn-secondary btn-sm" onclick="dashAcaoCobrancasPendentes()">Cobrar pendentes</button>
+          <button class="btn btn-secondary btn-sm" onclick="dashAcaoExportarExecutivo()">Exportar relatório executivo</button>
+          <button class="btn btn-secondary btn-sm" onclick="gerarBackupSeguro()">Backup seguro agora</button>
+        </div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-icon">🛡️</div>
+        <div class="dash-label">Governança & Segurança</div>
+        <div class="dash-mini-table">
+          <div class="dash-mini-row"><span>Perfil</span><strong id="dash-role-atual">—</strong></div>
+          <div class="dash-mini-row"><span>Auditoria</span><strong id="dash-audit-total">0 eventos</strong></div>
+          <div class="dash-mini-row"><span>Último backup</span><strong id="dash-backup-info">não registrado</strong></div>
         </div>
       </div>
     </div>
@@ -6340,6 +6456,7 @@ var CONFIG = {
   whatsappNumero: '',   // 📱 Seu nº WhatsApp p/ contato (ex: 5511999999999) — opcional
   metaPadrao: 10000     // 🎯 Meta mensal padrão (R$)
 };
+var _roleAtualDashboard = 'admin';
 
 /* ==========================================
    SUPABASE AUTH
@@ -8384,6 +8501,18 @@ async function importarReservasSite() {
         parcelasComissao: (function() {
           var comissaoRecebida = parseFloat(r.valor_comissao_recebida) || 0;
           var pendente = _comissaoPendente(comissao, comissaoRecebida);
+
+          var antIntervalo = _intervaloAnterior(periodo);
+          var listaAnt = _reservasPorIntervalo(antIntervalo);
+          var mAnt = _metricsFromLista(listaAnt);
+          var comissaoAnt = mAnt.comissao;
+          (Array.isArray(cotasVendas) ? cotasVendas : []).forEach(function (c) {
+            if (c.status === 'cancelada') return;
+            var d = _parseDateField(c.dataVenda || c.criadoEm || '');
+            if (!d || (antIntervalo.de && d < antIntervalo.de) || (antIntervalo.ate && d > antIntervalo.ate)) return;
+            comissaoAnt += parseFloat(c.margem || 0);
+          });
+          var pendenteAnt = _comissaoPendente(comissaoAnt, mAnt.comissaoRecebida);
           if (r.data_prevista_comissao && pendente > 0) {
             return [{ mes: r.data_prevista_comissao.slice(0, 7), valor: pendente, recebido: 0, status: 'pendente' }];
           }
@@ -9130,6 +9259,204 @@ document.getElementById('editModal').addEventListener('click', function (e) {
 /* ==========================================
    DASHBOARD
 ========================================== */
+var DASH_KPI_GOALS_KEY = 'hospeda_metas_kpi';
+var DASH_BACKUP_INFO_KEY = 'hospeda_ultimo_backup_info';
+
+function _metricsFromLista(lista) {
+  var m = {
+    total: 0,
+    receita: 0,
+    comissao: 0,
+    comissaoRecebida: 0,
+    canceladas: 0,
+    noites: 0,
+    lucroTotal: 0,
+    somaAval: 0,
+    countAval: 0
+  };
+  (Array.isArray(lista) ? lista : []).forEach(function (r) {
+    m.total++;
+    if ((r.status || '').toLowerCase() === 'cancelado') { m.canceladas++; return; }
+    m.receita += parseFloat(r.total || 0);
+    m.comissao += parseFloat(r.comissao || 0);
+    m.comissaoRecebida += parseFloat(r.comissaoRecebida || 0);
+    m.noites += parseInt(r.noites || 0, 10);
+    m.lucroTotal += parseFloat(r.lucro || 0);
+    if (r.avaliacao !== null && r.avaliacao !== undefined && !isNaN(r.avaliacao)) {
+      m.somaAval += parseFloat(r.avaliacao);
+      m.countAval++;
+    }
+  });
+  return m;
+}
+
+function _intervaloAnterior(periodo) {
+  var atual = _computarIntervalo(periodo);
+  if (!atual.de && !atual.ate) return { de: null, ate: null };
+  var de = atual.de ? new Date(atual.de.getTime()) : null;
+  var ate = atual.ate ? new Date(atual.ate.getTime()) : null;
+  if (periodo === 'month' && de) {
+    return {
+      de: new Date(de.getFullYear(), de.getMonth() - 1, 1),
+      ate: new Date(de.getFullYear(), de.getMonth(), 0, 23, 59, 59, 999)
+    };
+  }
+  if (periodo === '3m' && de) {
+    return {
+      de: new Date(de.getFullYear(), de.getMonth() - 3, 1),
+      ate: new Date(de.getFullYear(), de.getMonth(), 0, 23, 59, 59, 999)
+    };
+  }
+  if (periodo === '6m' && de) {
+    return {
+      de: new Date(de.getFullYear(), de.getMonth() - 6, 1),
+      ate: new Date(de.getFullYear(), de.getMonth(), 0, 23, 59, 59, 999)
+    };
+  }
+  if (periodo === 'year' && de) {
+    return {
+      de: new Date(de.getFullYear() - 1, 0, 1),
+      ate: new Date(de.getFullYear() - 1, 11, 31, 23, 59, 59, 999)
+    };
+  }
+  if (periodo === 'custom' && de && ate) {
+    var ms = (ate.getTime() - de.getTime()) + 86400000;
+    return {
+      de: new Date(de.getTime() - ms),
+      ate: new Date(de.getTime() - 1)
+    };
+  }
+  return { de: null, ate: null };
+}
+
+function _reservasPorIntervalo(intervalo) {
+  var todas = (typeof reservas !== 'undefined' ? reservas : []);
+  if (!intervalo || (!intervalo.de && !intervalo.ate)) return todas.slice();
+  return todas.filter(function (r) {
+    var ts = _parseDateField(r.dataCaptacao || r.criadoEm || r.entrada || '');
+    if (!ts || isNaN(ts.getTime())) return false;
+    if (intervalo.de && ts < intervalo.de) return false;
+    if (intervalo.ate && ts > intervalo.ate) return false;
+    return true;
+  });
+}
+
+function _setTrendBadge(id, atual, anterior, isMoney) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  if (!isFinite(atual) || !isFinite(anterior) || anterior === 0) {
+    el.className = 'dash-trend neu';
+    el.textContent = 'sem base anterior';
+    return;
+  }
+  var delta = ((atual - anterior) / Math.abs(anterior)) * 100;
+  var sinal = delta >= 0 ? '▲' : '▼';
+  var classe = delta > 0.1 ? 'pos' : delta < -0.1 ? 'neg' : 'neu';
+  var txt = sinal + ' ' + Math.abs(delta).toFixed(1) + '% vs ant.';
+  if (isMoney) txt += ' (' + (atual >= anterior ? '+' : '-') + formatBRL(Math.abs(atual - anterior)) + ')';
+  el.className = 'dash-trend ' + classe;
+  el.textContent = txt;
+}
+
+function _parseMetasKPI() {
+  var padrao = { reservas: 20, comissaoRecebida: 10000, lucro: 8000, cancelamentoMaxPct: 10 };
+  try {
+    var raw = JSON.parse(localStorage.getItem(DASH_KPI_GOALS_KEY) || '{}') || {};
+    return {
+      reservas: Math.max(0, parseInt(raw.reservas || padrao.reservas, 10) || 0),
+      comissaoRecebida: Math.max(0, parseFloat(raw.comissaoRecebida || padrao.comissaoRecebida) || 0),
+      lucro: Math.max(0, parseFloat(raw.lucro || padrao.lucro) || 0),
+      cancelamentoMaxPct: Math.max(0, Math.min(100, parseFloat(raw.cancelamentoMaxPct || padrao.cancelamentoMaxPct) || 0))
+    };
+  } catch (e) {
+    return padrao;
+  }
+}
+
+function _setValIfExists(id, v) {
+  var el = document.getElementById(id);
+  if (el) el.value = v;
+}
+
+function _renderKpiGoalsStatus(metrics) {
+  var metas = _parseMetasKPI();
+  _setValIfExists('meta_kpi_reservas', metas.reservas);
+  _setValIfExists('meta_kpi_comissao_recebida', metas.comissaoRecebida);
+  _setValIfExists('meta_kpi_lucro', metas.lucro);
+  _setValIfExists('meta_kpi_cancelamento_max', metas.cancelamentoMaxPct);
+
+  var cancelPct = metrics.total > 0 ? (metrics.canceladas / metrics.total) * 100 : 0;
+  var box = document.getElementById('dash-kpi-goals-status');
+  if (!box) return;
+  box.innerHTML = [
+    '<div class="dash-mini-row"><span>Reservas</span><strong class="' + (metrics.total >= metas.reservas ? 'ok' : 'risk') + '">' + metrics.total + '/' + metas.reservas + '</strong></div>',
+    '<div class="dash-mini-row"><span>Comissão recebida</span><strong class="' + (metrics.comissaoRecebida >= metas.comissaoRecebida ? 'ok' : 'risk') + '">' + formatBRL(metrics.comissaoRecebida) + '</strong></div>',
+    '<div class="dash-mini-row"><span>Lucro</span><strong class="' + (metrics.lucroTotal >= metas.lucro ? 'ok' : 'risk') + '">' + formatBRL(metrics.lucroTotal) + '</strong></div>',
+    '<div class="dash-mini-row"><span>Cancelamento</span><strong class="' + (cancelPct <= metas.cancelamentoMaxPct ? 'ok' : 'risk') + '">' + cancelPct.toFixed(1) + '%</strong></div>'
+  ].join('');
+}
+
+function _forecastSaldoCaixa(dias, saldoAtual) {
+  var hoje = new Date();
+  var fim = new Date(hoje.getTime() + (dias * 86400000));
+  var entradasPrevistas = 0;
+  var saidasPrevistas = 0;
+
+  (Array.isArray(cobrancas) ? cobrancas : []).forEach(function(c) {
+    var st = (c.statusCobranca || '').toLowerCase();
+    if (st === 'pago' || st === 'cancelado') return;
+    var d = _parseDateField(c.dataVencimento || '');
+    if (!d || d > fim) return;
+    entradasPrevistas += Math.max(0, parseFloat(c.valorTotal || c.valor || 0) - parseFloat(c.valorPago || 0));
+  });
+
+  (Array.isArray(reservas) ? reservas : []).forEach(function(r) {
+    if ((r.status || '').toLowerCase() === 'cancelado') return;
+    (r.parcelasComissao || []).forEach(function(p) {
+      if (!p || !p.mes) return;
+      var d = new Date(p.mes + '-' + String(p.dia || 1).padStart(2, '0') + 'T00:00:00');
+      if (isNaN(d.getTime()) || d > fim) return;
+      entradasPrevistas += parseFloat(p.valor || 0);
+    });
+  });
+
+  var limiteHistorico = new Date(hoje.getTime() - (60 * 86400000));
+  var totalSaidasHist = 0;
+  var diasComMov = new Set();
+  (Array.isArray(caixaLancamentos) ? caixaLancamentos : []).forEach(function(l) {
+    var d = _parseDateField(l.data || '');
+    if (!d || d < limiteHistorico || d > hoje) return;
+    if (l.tipo === 'saida') {
+      totalSaidasHist += parseFloat(l.valor || 0);
+      diasComMov.add(l.data);
+    }
+  });
+  var mediaSaidaDia = diasComMov.size ? (totalSaidasHist / diasComMov.size) : 0;
+  saidasPrevistas = mediaSaidaDia * dias;
+
+  return saldoAtual + entradasPrevistas - saidasPrevistas;
+}
+
+function _renderSmartAlerts(ctx) {
+  var box = document.getElementById('dashSmartAlerts');
+  if (!box) return;
+  var itens = [];
+  if (ctx.vencidas > 0) {
+    itens.push({ tipo: ctx.vencidas > 3 ? 'danger' : 'warn', txt: '💸 <strong>' + ctx.vencidas + '</strong> cobrança(s) vencida(s).' });
+  }
+  if (ctx.pendente > 0 && ctx.comissao > 0) {
+    var pctPend = Math.round((ctx.pendente / ctx.comissao) * 100);
+    if (pctPend >= 60) itens.push({ tipo: 'warn', txt: '⏳ Comissão pendente em <strong>' + pctPend + '%</strong> do total gerado.' });
+  }
+  if (ctx.saldoCaixa < 0) itens.push({ tipo: 'danger', txt: '📉 Saldo de caixa negativo no período filtrado.' });
+  if (ctx.metaPct >= 100) itens.push({ tipo: 'success', txt: '🎯 Meta mensal batida em <strong>' + ctx.metaPct + '%</strong>.' });
+  if (!itens.length) itens.push({ tipo: 'info', txt: '✅ Sem alertas críticos no momento.' });
+
+  box.innerHTML = itens.slice(0, 4).map(function(a) {
+    return '<div class="dash-smart-alert ' + a.tipo + '">' + a.txt + '</div>';
+  }).join('');
+}
+
 function atualizarDashboard() {
   /* Usa o período ativo para filtrar as reservas. _dashPeriod é declarado
      mais abaixo no mesmo bloco <script>; a atribuição `var _dashPeriod` é
@@ -9139,28 +9466,16 @@ function atualizarDashboard() {
   var periodo = (typeof _dashPeriod !== 'undefined') ? _dashPeriod : 'all';
   var lista   = _getFilteredReservas(periodo);
 
-  var total      = lista.length;
-  var receita    = 0;
-  var comissao   = 0;
-  var comissaoRecebida = 0;
-  var canceladas = 0;
-  var noites     = 0;
-  var lucroTotal = 0;
-  var somaAval   = 0;
-  var countAval  = 0;
-
-  lista.forEach(function (r) {
-    if ((r.status || '').toLowerCase() === 'cancelado') { canceladas++; return; }
-    receita    += parseFloat(r.total    || 0);
-    comissao   += parseFloat(r.comissao || 0);
-    comissaoRecebida += parseFloat(r.comissaoRecebida || 0);
-    noites     += parseInt(r.noites     || 0, 10);
-    lucroTotal += parseFloat(r.lucro    || 0);
-    if (r.avaliacao !== null && r.avaliacao !== undefined && !isNaN(r.avaliacao)) {
-      somaAval += parseFloat(r.avaliacao);
-      countAval++;
-    }
-  });
+  var metricas = _metricsFromLista(lista);
+  var total = metricas.total;
+  var receita = metricas.receita;
+  var comissao = metricas.comissao;
+  var comissaoRecebida = metricas.comissaoRecebida;
+  var canceladas = metricas.canceladas;
+  var noites = metricas.noites;
+  var lucroTotal = metricas.lucroTotal;
+  var somaAval = metricas.somaAval;
+  var countAval = metricas.countAval;
 
   /* Inclui margem de cotas vendidas (não canceladas) em Comissão Gerada */
   (Array.isArray(cotasVendas) ? cotasVendas : []).forEach(function (c) {
@@ -9178,6 +9493,12 @@ function atualizarDashboard() {
   document.getElementById('dash-noites').textContent     = noites;
   document.getElementById('dash-canceladas').textContent = canceladas;
   document.getElementById('dash-lucro').textContent      = formatBRL(lucroTotal);
+  _setTrendBadge('dash-trend-receita', receita, mAnt.receita, true);
+  _setTrendBadge('dash-trend-comissao', comissao, comissaoAnt, true);
+  _setTrendBadge('dash-trend-comissao-recebida', comissaoRecebida, mAnt.comissaoRecebida, true);
+  _setTrendBadge('dash-trend-pendente', pendente, pendenteAnt, true);
+  _setTrendBadge('dash-trend-noites', noites, mAnt.noites, false);
+  _setTrendBadge('dash-trend-lucro', lucroTotal, mAnt.lucroTotal, true);
 
   /* Carry-over: parcelas de vendas de meses anteriores previstas para o mês atual */
   var antEl = document.getElementById('dash-comissao-ant');
@@ -9231,6 +9552,11 @@ function atualizarDashboard() {
   var meta = parseFloat(localStorage.getItem('hospeda_meta')) || CONFIG.metaPadrao;
   var pct  = meta > 0 ? Math.min(100, Math.round((metaBase / meta) * 100)) : 0;
   document.getElementById('dash-meta-pct').textContent = pct + '%';
+  var metaGapEl = document.getElementById('dash-meta-gap');
+  if (metaGapEl) {
+    var gap = Math.max(0, meta - metaBase);
+    metaGapEl.textContent = gap > 0 ? ('Faltam ' + formatBRL(gap)) : 'Meta atingida ✅';
+  }
   var barEl = document.getElementById('dash-meta-bar');
   if (barEl) {
     barEl.style.width = pct + '%';
@@ -9260,12 +9586,65 @@ function atualizarDashboard() {
     saldoCard.classList.add(saldoCaixa >= 0 ? 'verde' : 'vermelho');
   }
 
+  /* ── Previsão de Caixa (30/60/90) ── */
+  var p30 = _forecastSaldoCaixa(30, saldoCaixa);
+  var p60 = _forecastSaldoCaixa(60, saldoCaixa);
+  var p90 = _forecastSaldoCaixa(90, saldoCaixa);
+  var p30El = document.getElementById('dash-proj-30');
+  var p60El = document.getElementById('dash-proj-60');
+  var p90El = document.getElementById('dash-proj-90');
+  if (p30El) p30El.textContent = (p30 < 0 ? '- ' : '') + formatBRL(Math.abs(p30));
+  if (p60El) p60El.textContent = (p60 < 0 ? '- ' : '') + formatBRL(Math.abs(p60));
+  if (p90El) p90El.textContent = (p90 < 0 ? '- ' : '') + formatBRL(Math.abs(p90));
+
+  /* ── Qualidade de Dados ── */
+  var falhasReserva = (Array.isArray(reservas) ? reservas : []).filter(function(r) {
+    return !r.cliente || !r.resort || !r.entrada || !r.saida || !(parseFloat(r.valorNoite) > 0);
+  }).length;
+  var falhasCaixa = (Array.isArray(caixaLancamentos) ? caixaLancamentos : []).filter(function(l) {
+    return !l.categoria || !l.descricao || !l.data || !(parseFloat(l.valor) > 0);
+  }).length;
+  var falhasTotal = falhasReserva + falhasCaixa;
+  var dInc = document.getElementById('dash-dados-incompletos');
+  var dDet = document.getElementById('dash-dados-det');
+  if (dInc) dInc.textContent = String(falhasTotal);
+  if (dDet) {
+    dDet.textContent = falhasTotal
+      ? (falhasReserva + ' reserva(s) + ' + falhasCaixa + ' lançamento(s) com pendência')
+      : 'Sem pendências';
+  }
+
+  /* ── Metas de KPI ── */
+  _renderKpiGoalsStatus({
+    total: total,
+    canceladas: canceladas,
+    comissaoRecebida: comissaoRecebida,
+    lucroTotal: lucroTotal
+  });
+
   /* ── Score Financeiro ── */
   var vencidas = (Array.isArray(cobrancas) ? cobrancas : []).filter(function(c) {
     return c.statusCobranca === 'vencido';
   }).length;
   _atualizarScoreFinanceiro(saldoCaixa, comissao, pendente, vencidas, pct);
   verificarSaldoBaixoCaixa(saldoCaixa);
+  _renderSmartAlerts({
+    vencidas: vencidas,
+    pendente: pendente,
+    comissao: comissao,
+    saldoCaixa: saldoCaixa,
+    metaPct: pct
+  });
+
+  var roleEl = document.getElementById('dash-role-atual');
+  if (roleEl) roleEl.textContent = (_roleAtualDashboard || 'admin');
+  var audEl = document.getElementById('dash-audit-total');
+  if (audEl) audEl.textContent = ((Array.isArray(auditLogs) ? auditLogs.length : 0) + ' eventos');
+  var backupEl = document.getElementById('dash-backup-info');
+  if (backupEl) {
+    var backupRaw = localStorage.getItem(DASH_BACKUP_INFO_KEY);
+    backupEl.textContent = backupRaw || 'não registrado';
+  }
 
   /* ── Timestamp de última atualização ── */
   var syncEl = document.getElementById('dash-sync-time');
@@ -12216,6 +12595,69 @@ function salvarMeta() {
   mostrarToast('🎯 Meta atualizada: ' + formatBRL(val), 'success');
 }
 
+function salvarMetasKPI() {
+  var metas = {
+    reservas: Math.max(0, parseInt((document.getElementById('meta_kpi_reservas') || {}).value || 0, 10) || 0),
+    comissaoRecebida: Math.max(0, parseFloat((document.getElementById('meta_kpi_comissao_recebida') || {}).value || 0) || 0),
+    lucro: Math.max(0, parseFloat((document.getElementById('meta_kpi_lucro') || {}).value || 0) || 0),
+    cancelamentoMaxPct: Math.max(0, Math.min(100, parseFloat((document.getElementById('meta_kpi_cancelamento_max') || {}).value || 0) || 0))
+  };
+  localStorage.setItem(DASH_KPI_GOALS_KEY, JSON.stringify(metas));
+  if (typeof salvarNoSupabase === 'function') salvarNoSupabase(DASH_KPI_GOALS_KEY, metas);
+  atualizarDashboard();
+  registrarAuditoria('Metas KPI atualizadas', JSON.stringify(metas));
+  mostrarToast('✅ Metas por indicador salvas.', 'success');
+}
+
+function dashDrilldown(tipo) {
+  if (tipo === 'canceladas') {
+    var st = document.getElementById('f_status');
+    if (st) st.value = 'cancelado';
+    renderTabela();
+    window.location.hash = '#reservas';
+    return;
+  }
+  if (tipo === 'comissao-pendente') {
+    var cobSt = document.getElementById('cobf_status');
+    if (cobSt) cobSt.value = 'pendente';
+    if (typeof renderTabelaCobrancas === 'function') renderTabelaCobrancas();
+    window.location.hash = '#cobrancas';
+    return;
+  }
+  if (tipo === 'qualidade-dados') {
+    window.location.hash = '#reservas';
+    mostrarToast('🧪 Revise reservas e caixa com dados incompletos.', 'warning');
+    return;
+  }
+  if (tipo === 'previsao-caixa') {
+    window.location.hash = '#fluxo-caixa';
+    return;
+  }
+  if (tipo === 'receita' || tipo === 'reservas' || tipo === 'noites' || tipo === 'lucro' || tipo === 'comissao-gerada' || tipo === 'comissao-recebida') {
+    window.location.hash = '#reservas';
+    return;
+  }
+}
+
+function dashAcaoCobrancasPendentes() {
+  var cobSt = document.getElementById('cobf_status');
+  if (cobSt) cobSt.value = 'pendente';
+  if (typeof renderTabelaCobrancas === 'function') renderTabelaCobrancas();
+  window.location.hash = '#cobrancas';
+  mostrarToast('🔎 Filtro aplicado: cobranças pendentes.', 'success');
+}
+
+function dashAcaoExportarExecutivo() {
+  exportarDashboard();
+  if (typeof exportarCSVCaixa === 'function') exportarCSVCaixa();
+}
+
+function gerarBackupSeguro() {
+  localStorage.setItem(DASH_BACKUP_INFO_KEY, new Date().toLocaleString('pt-BR'));
+  exportarBackup();
+  atualizarDashboard();
+}
+
 /* ==========================================
    BACKUP JSON
 ========================================== */
@@ -12241,6 +12683,7 @@ function exportarBackup() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+  localStorage.setItem(DASH_BACKUP_INFO_KEY, new Date().toLocaleString('pt-BR'));
   registrarAuditoria('Backup exportado', 'Versão ' + dados.versao);
   mostrarToast('💾 Backup exportado com sucesso!', 'success');
 }
@@ -14986,6 +15429,7 @@ async function validarAcessoPainelHospedah() {
     }
 
     var role = roleRes && roleRes.data && roleRes.data.role;
+    _roleAtualDashboard = role || 'admin';
     var podeAcessar = role === 'admin' || role === 'proprietario';
 
     if (!podeAcessar) {
@@ -17163,6 +17607,7 @@ inicializarSistema = async function() {
 };
 
 function _aplicarViewRole(role) {
+  _roleAtualDashboard = role || _roleAtualDashboard || 'admin';
   /* Proprietário: mostrar seção de disponibilidade, ocultar seções admin-only */
   var propSec = document.getElementById('sec-proprietario-view');
   if (role === 'proprietario' && propSec) {
