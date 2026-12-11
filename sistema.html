@@ -9458,6 +9458,7 @@ function _renderSmartAlerts(ctx) {
 }
 
 function atualizarDashboard() {
+  try {
   /* Usa o período ativo para filtrar as reservas. _dashPeriod é declarado
      mais abaixo no mesmo bloco <script>; a atribuição `var _dashPeriod` é
      hoisted, mas o valor 'all' só é atribuído quando o script executa essa
@@ -9652,7 +9653,9 @@ function atualizarDashboard() {
     var agora = new Date();
     syncEl.textContent = '📡 ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   }
-
+  } catch (e) {
+    console.warn('Erro ao atualizar dashboard:', e);
+  }
 }
 
 /* ==========================================
@@ -15322,58 +15325,64 @@ async function inicializarSistema() {
   return sincronizarDoSupabase().catch(function(e) {
     console.warn('Falha ao sincronizar dados do servidor, usando cache local:', e);
   }).then(function() {
-    reservas = carregarReservas();
-    captacoes = carregarCaptacoes();
-    inicializarHistoricoProprietario();
-    var capNomeInp = document.getElementById('cap_nome');
-    if (capNomeInp) capNomeInp.addEventListener('input', function(){ _atualizarCampoDormitorio('cap_nome_sel', 'cap_nome', 'cap_dormitorio'); });
-    var editCapNomeInp = document.getElementById('editCap_nome');
-    if (editCapNomeInp) editCapNomeInp.addEventListener('input', function(){ _atualizarCampoDormitorio('editCap_nome_sel', 'editCap_nome', 'editCap_dormitorio'); });
-    _atualizarCampoDormitorio('cap_nome_sel', 'cap_nome', 'cap_dormitorio');
-    _atualizarCampoDormitorio('editCap_nome_sel', 'editCap_nome', 'editCap_dormitorio');
-    cotasVendas = carregarCotasVendas();
-    cobrancas = carregarCobrancas();
-    caixaLancamentos = carregarListaStorage(CAIXA_KEY);   /* carregado antes do primeiro atualizarDashboard() */
-    automacoes = carregarListaStorage(AUTO_KEY);
-    onboardingFluxos = carregarListaStorage(ONB_KEY);
-    manutencoes = carregarListaStorage(MAINT_KEY);
-    faqRespostas = carregarListaStorage(FAQ_KEY);
-    auditLogs = carregarListaStorage(AUDIT_KEY);
-    renderTabela();
-    atualizarDashboard();
-    atualizarMensal();
-    atualizarPrevisaoRecebimentos();
-    if (typeof _vaAjustarAnoAutomatico === 'function') _vaAjustarAnoAutomatico();
-    if (typeof _vaAplicarEstadoInicialUI === 'function') _vaAplicarEstadoInicialUI();
-    atualizarVendasAnuais();
-    renderGraficos();
-    renderRelatorioDesempenho();
-    renderTabelaCaptacao();
-    atualizarDashboardCaptacao();
-    renderTabelaCotasVendas();
-    renderTabelaAutomacoes();
-    renderTabelaOnboarding();
-    renderTabelaManutencao();
-    renderTabelaFAQ();
-    renderAuditoria();
-    atualizarDashAutomacoes();
-    renderTabelaCobrancas();
-    atualizarDashCobrancas();
-    verificarCobrancasVencidas();
-    verificarRepassesAtrasados();
-    renderTabelaCaixa();
-    atualizarDashCaixa();
-    renderFluxoCaixa();
-    renderCaixaGrafico();
-    carregarSaldoMinimoCaixa();
-    var caixaDataEl = document.getElementById('caixa_data');
-    if (caixaDataEl && !caixaDataEl.value) caixaDataEl.value = new Date().toISOString().slice(0, 10);
-    var metaSalva = parseFloat(localStorage.getItem('hospeda_meta')) || CONFIG.metaPadrao;
-    document.getElementById('inputMeta').value = metaSalva;
-    sincronizarAutomacoes(true);
-    carregarAiConfig();
-    /* Atualização final do Resumo Geral após todos os dados estarem carregados */
-    atualizarDashboard();
+    try {
+      reservas = carregarReservas();
+      captacoes = carregarCaptacoes();
+      inicializarHistoricoProprietario();
+      var capNomeInp = document.getElementById('cap_nome');
+      if (capNomeInp) capNomeInp.addEventListener('input', function(){ _atualizarCampoDormitorio('cap_nome_sel', 'cap_nome', 'cap_dormitorio'); });
+      var editCapNomeInp = document.getElementById('editCap_nome');
+      if (editCapNomeInp) editCapNomeInp.addEventListener('input', function(){ _atualizarCampoDormitorio('editCap_nome_sel', 'editCap_nome', 'editCap_dormitorio'); });
+      _atualizarCampoDormitorio('cap_nome_sel', 'cap_nome', 'cap_dormitorio');
+      _atualizarCampoDormitorio('editCap_nome_sel', 'editCap_nome', 'editCap_dormitorio');
+      cotasVendas = carregarCotasVendas();
+      cobrancas = carregarCobrancas();
+      caixaLancamentos = carregarListaStorage(CAIXA_KEY);   /* carregado antes do primeiro atualizarDashboard() */
+      automacoes = carregarListaStorage(AUTO_KEY);
+      onboardingFluxos = carregarListaStorage(ONB_KEY);
+      manutencoes = carregarListaStorage(MAINT_KEY);
+      faqRespostas = carregarListaStorage(FAQ_KEY);
+      auditLogs = carregarListaStorage(AUDIT_KEY);
+      renderTabela();
+      atualizarDashboard();
+      atualizarMensal();
+      atualizarPrevisaoRecebimentos();
+      if (typeof _vaAjustarAnoAutomatico === 'function') _vaAjustarAnoAutomatico();
+      if (typeof _vaAplicarEstadoInicialUI === 'function') _vaAplicarEstadoInicialUI();
+      atualizarVendasAnuais();
+      renderGraficos();
+      renderRelatorioDesempenho();
+      renderTabelaCaptacao();
+      atualizarDashboardCaptacao();
+      renderTabelaCotasVendas();
+      renderTabelaAutomacoes();
+      renderTabelaOnboarding();
+      renderTabelaManutencao();
+      renderTabelaFAQ();
+      renderAuditoria();
+      atualizarDashAutomacoes();
+      renderTabelaCobrancas();
+      atualizarDashCobrancas();
+      verificarCobrancasVencidas();
+      verificarRepassesAtrasados();
+      renderTabelaCaixa();
+      atualizarDashCaixa();
+      renderFluxoCaixa();
+      renderCaixaGrafico();
+      carregarSaldoMinimoCaixa();
+      var caixaDataEl = document.getElementById('caixa_data');
+      if (caixaDataEl && !caixaDataEl.value) caixaDataEl.value = new Date().toISOString().slice(0, 10);
+      var metaSalva = parseFloat(localStorage.getItem('hospeda_meta')) || CONFIG.metaPadrao;
+      var metaInput = document.getElementById('inputMeta');
+      if (metaInput) metaInput.value = metaSalva;
+      sincronizarAutomacoes(true);
+      carregarAiConfig();
+      /* Atualização final do Resumo Geral após todos os dados estarem carregados */
+      atualizarDashboard();
+    } catch (e) {
+      console.warn('Erro parcial na inicialização do sistema:', e);
+      mostrarToast('⚠️ Algumas partes do painel não carregaram totalmente. Recarregue a página.', 'warning');
+    }
   });
 }
 
