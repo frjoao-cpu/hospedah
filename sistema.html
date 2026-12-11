@@ -3893,7 +3893,12 @@ thead .col-sticky-right {
               <th>Data</th>
               <th>Pagamento</th>
               <th>Reserva</th>
-              <th>Ações</th>
+              <th>
+                <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span>Ações</span>
+                  <button class="btn btn-danger btn-sm" onclick="excluirTodosLancamentosCaixa()" title="Excluir todos os lançamentos">🗑️ Excluir todos</button>
+                </span>
+              </th>
             </tr>
           </thead>
           <tbody id="caixaTabelaBody">
@@ -18492,6 +18497,19 @@ function excluirLancamentoCaixa(id) {
   mostrarToast('🗑️ Lançamento excluído.', '');
 }
 
+function excluirTodosLancamentosCaixa() {
+  if (!caixaLancamentos.length) {
+    mostrarToast('ℹ️ Não há lançamentos para excluir.', 'warning');
+    return;
+  }
+  if (!confirm('Excluir TODOS os lançamentos de caixa? Esta ação não pode ser desfeita.')) return;
+  caixaLancamentos = [];
+  salvarCaixaStorage(caixaLancamentos);
+  _refreshCaixaViews();
+  atualizarDashboard();
+  mostrarToast('🗑️ Todos os lançamentos foram excluídos.', 'success');
+}
+
 function limparFiltrosCaixa() {
   ['caixaf_busca', 'caixaf_de', 'caixaf_ate'].forEach(function(id) {
     var el = document.getElementById(id); if (el) el.value = '';
@@ -18539,7 +18557,7 @@ function renderTabelaCaixa() {
       '<td>' + formatarData(l.data) + '</td>' +
       '<td>' + escapeHtml(formaLabel[l.forma_pagamento] || l.forma_pagamento || '—') + '</td>' +
       '<td>' + (l.reserva_id ? '<span style="font-size:0.8em;color:var(--cor-sub);">' + escapeHtml(l.reserva_id) + '</span>' : '—') + '</td>' +
-      '<td><button class="btn btn-danger btn-sm" onclick="excluirLancamentoCaixa(\'' + l.id + '\')" title="Excluir">🗑️</button></td>' +
+      '<td style="text-align:center;color:var(--cor-sub);">—</td>' +
       '</tr>';
   }).join('');
 }
