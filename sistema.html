@@ -15305,26 +15305,32 @@ document.addEventListener('click', function(e) {
    INICIALIZAÇÃO
 ========================================== */
 async function inicializarSistema() {
-  if (_sistemaInicializado) return;
+  if (_sistemaInicializado) return true;
   _sistemaInicializado = true;
+  try {
+    /* Segurança de rota (client-side):
+       - "sistema.html" só pode ser aberto por admin/proprietario autenticado.
+       - sem sessão ou sem permissão: mostra overlay com mensagem de erro.
+       - bloqueia a inicialização completa antes de carregar dados sensíveis. */
+    var acessoLiberado = await validarAcessoPainelHospedah();
+    if (!acessoLiberado) {
+      _sistemaInicializado = false;
+      return false;
+    }
 
-  /* Segurança de rota (client-side):
-     - "sistema.html" só pode ser aberto por admin/proprietario autenticado.
-     - sem sessão ou sem permissão: mostra overlay com mensagem de erro.
-     - bloqueia a inicialização completa antes de carregar dados sensíveis. */
-  var acessoLiberado = await validarAcessoPainelHospedah();
-  if (!acessoLiberado) {
-    _sistemaInicializado = false;
-    return;
-  }
+    /* Acesso validado: oculta o overlay de login e inicializa o sistema */
+    var lock = document.getElementById('lockOverlay');
+    if (lock) lock.classList.remove('show');
+    if (typeof preencherSelectsResort === 'function') preencherSelectsResort();
 
-  /* Acesso validado: oculta o overlay de login e inicializa o sistema */
-  document.getElementById('lockOverlay').classList.remove('show');
-  preencherSelectsResort();
+    var syncPromise = (typeof sincronizarDoSupabase === 'function')
+      ? sincronizarDoSupabase()
+      : Promise.resolve();
 
-  return sincronizarDoSupabase().catch(function(e) {
-    console.warn('Falha ao sincronizar dados do servidor, usando cache local:', e);
-  }).then(function() {
+    await Promise.resolve(syncPromise).catch(function(e) {
+      console.warn('Falha ao sincronizar dados do servidor, usando cache local:', e);
+    });
+
     try {
       reservas = carregarReservas();
       captacoes = carregarCaptacoes();
@@ -15383,7 +15389,17 @@ async function inicializarSistema() {
       console.warn('Erro parcial na inicialização do sistema:', e);
       mostrarToast('⚠️ Algumas partes do painel não carregaram totalmente. Recarregue a página.', 'warning');
     }
-  });
+    return true;
+  } catch (e) {
+    console.warn('Erro fatal na inicialização do sistema:', e);
+    _sistemaInicializado = false;
+    var lockErr = document.getElementById('lockError');
+    if (lockErr) {
+      lockErr.textContent = '❌ Erro ao inicializar o sistema. Tente novamente.';
+      lockErr.style.display = 'block';
+    }
+    return false;
+  }
 }
 
 async function validarAcessoPainelHospedah() {
