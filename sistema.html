@@ -9596,14 +9596,28 @@ function _setTrendBadge(id, atual, anterior, isMoney) {
 }
 
 function _parseMetasKPI() {
+  function _toNumberInputBR(v) {
+    if (v === null || v === undefined) return 0;
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    var s = String(v).trim();
+    if (!s) return 0;
+    if (s.indexOf(',') >= 0) {
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else {
+      var dots = (s.match(/\./g) || []).length;
+      if (dots > 1 || /\.\d{3}$/.test(s)) s = s.replace(/\./g, '');
+    }
+    var n = parseFloat(s);
+    return isFinite(n) ? n : 0;
+  }
   var padrao = { reservas: 20, comissaoRecebida: 10000, lucro: 8000, cancelamentoMaxPct: 10 };
   try {
     var raw = JSON.parse(localStorage.getItem(DASH_KPI_GOALS_KEY) || '{}') || {};
     return {
-      reservas: Math.max(0, parseInt(raw.reservas || padrao.reservas, 10) || 0),
-      comissaoRecebida: Math.max(0, parseFloat(raw.comissaoRecebida || padrao.comissaoRecebida) || 0),
-      lucro: Math.max(0, parseFloat(raw.lucro || padrao.lucro) || 0),
-      cancelamentoMaxPct: Math.max(0, Math.min(100, parseFloat(raw.cancelamentoMaxPct || padrao.cancelamentoMaxPct) || 0))
+      reservas: Math.max(0, parseInt(_toNumberInputBR(raw.reservas), 10) || padrao.reservas),
+      comissaoRecebida: Math.max(0, _toNumberInputBR(raw.comissaoRecebida) || padrao.comissaoRecebida),
+      lucro: Math.max(0, _toNumberInputBR(raw.lucro) || padrao.lucro),
+      cancelamentoMaxPct: Math.max(0, Math.min(100, _toNumberInputBR(raw.cancelamentoMaxPct) || padrao.cancelamentoMaxPct))
     };
   } catch (e) {
     return padrao;
@@ -9842,6 +9856,14 @@ function atualizarDashboard() {
   var somaAval = metricas.somaAval;
   var countAval = metricas.countAval;
 
+  /* Atualiza Metas por Indicador cedo para não depender de blocos posteriores */
+  _renderKpiGoalsStatus({
+    total: total,
+    canceladas: canceladas,
+    comissaoRecebida: comissaoRecebida,
+    lucroTotal: lucroTotal
+  });
+
   /* Inclui margem de cotas vendidas (não canceladas) em Comissão Gerada */
   (Array.isArray(cotasVendas) ? cotasVendas : []).forEach(function (c) {
     if (c.status === 'cancelada') return;
@@ -9875,7 +9897,7 @@ function atualizarDashboard() {
         if ((r.status || '').toLowerCase() === 'cancelado') return;
         var saleMes = (r.dataCaptacao || r.criadoEm) ? (r.dataCaptacao || r.criadoEm).slice(0, 7) : null;
         if (!saleMes || saleMes >= mesAtualKey) return;
-        (r.parcelasComissao || []).forEach(function (p) {
+        (Array.isArray(r.parcelasComissao) ? r.parcelasComissao : []).forEach(function (p) {
           if (p.mes === mesAtualKey) carryOver += parseFloat(p.valor) || 0;
         });
       });
@@ -9978,14 +10000,6 @@ function atualizarDashboard() {
       ? (falhasReserva + ' reserva(s) + ' + falhasCaixa + ' lançamento(s) com pendência')
       : 'Sem pendências';
   }
-
-  /* ── Metas de KPI ── */
-  _renderKpiGoalsStatus({
-    total: total,
-    canceladas: canceladas,
-    comissaoRecebida: comissaoRecebida,
-    lucroTotal: lucroTotal
-  });
 
   /* ── Score Financeiro ── */
   var vencidas = (Array.isArray(cobrancas) ? cobrancas : []).filter(function(c) {
@@ -12963,14 +12977,33 @@ function salvarMeta() {
 }
 
 function salvarMetasKPI() {
+  function _toNumberInputBR(v) {
+    if (v === null || v === undefined) return 0;
+    var s = String(v).trim();
+    if (!s) return 0;
+    if (s.indexOf(',') >= 0) {
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else {
+      var dots = (s.match(/\./g) || []).length;
+      if (dots > 1 || /\.\d{3}$/.test(s)) s = s.replace(/\./g, '');
+    }
+    var n = parseFloat(s);
+    return isFinite(n) ? n : 0;
+  }
   var metas = {
-    reservas: Math.max(0, parseInt((document.getElementById('meta_kpi_reservas') || {}).value || 0, 10) || 0),
-    comissaoRecebida: Math.max(0, parseFloat((document.getElementById('meta_kpi_comissao_recebida') || {}).value || 0) || 0),
-    lucro: Math.max(0, parseFloat((document.getElementById('meta_kpi_lucro') || {}).value || 0) || 0),
-    cancelamentoMaxPct: Math.max(0, Math.min(100, parseFloat((document.getElementById('meta_kpi_cancelamento_max') || {}).value || 0) || 0))
+    reservas: Math.max(0, parseInt(_toNumberInputBR((document.getElementById('meta_kpi_reservas') || {}).value), 10) || 0),
+    comissaoRecebida: Math.max(0, _toNumberInputBR((document.getElementById('meta_kpi_comissao_recebida') || {}).value)),
+    lucro: Math.max(0, _toNumberInputBR((document.getElementById('meta_kpi_lucro') || {}).value)),
+    cancelamentoMaxPct: Math.max(0, Math.min(100, _toNumberInputBR((document.getElementById('meta_kpi_cancelamento_max') || {}).value)))
   };
   localStorage.setItem(DASH_KPI_GOALS_KEY, JSON.stringify(metas));
-  if (typeof salvarNoSupabase === 'function') salvarNoSupabase(DASH_KPI_GOALS_KEY, metas);
+  if (typeof salvarNoSupabase === 'function') {
+    try {
+      salvarNoSupabase(DASH_KPI_GOALS_KEY, metas);
+    } catch (e) {
+      console.warn('Falha ao sincronizar metas KPI no Supabase:', e);
+    }
+  }
   atualizarDashboard();
   registrarAuditoria('Metas KPI atualizadas', JSON.stringify(metas));
   mostrarToast('✅ Metas por indicador salvas.', 'success');
