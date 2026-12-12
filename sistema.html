@@ -4696,7 +4696,7 @@ thead .col-sticky-right {
         <button class="btn btn-secondary btn-sm" onclick="mudarAnoVendas(1)">▶</button>
         <button class="btn btn-secondary btn-sm" onclick="exportarVendasAnuaisCSV()" title="Exportar tabela em CSV">📥 CSV</button>
         <button class="btn btn-secondary btn-sm" onclick="abrirModalMetaAnual()" title="Configurar meta anual de vendas">🎯 Meta</button>
-        <button class="btn btn-secondary btn-sm" onclick="gerarInsightsIAAnual()" title="Análise do ano por IA" style="display:flex;align-items:center;gap:5px;">✨ IA</button>
+        <button class="btn btn-secondary btn-sm" id="btnInsightsIAAnual" onclick="gerarInsightsIAAnual()" title="Análise do ano por IA" style="display:flex;align-items:center;gap:5px;">✨ IA</button>
         <button class="va-min-btn" id="vaMinBtn" onclick="toggleVendasAnuais()" title="Minimizar / Expandir tabela">▲</button>
       </span>
     </div>
@@ -12107,135 +12107,166 @@ function fecharModalVendasMes() {
 
 /* ---------- Insights de IA específicos do quadro anual ---------- */
 function gerarInsightsIAAnual() {
+  var btn = document.getElementById('btnInsightsIAAnual');
   var result = document.getElementById('vaAiInsightsResult');
   if (!result) return;
   var ano = _anoVendasAtual;
   var campoData = _agrupVendas === 'criado' ? 'criadoEm' : 'entrada';
 
-  var canaisMap = {};
-  var mensal = [];
-  var m;
-  for (m = 1; m <= 12; m++) mensal.push({ mes: _NOMES_MESES[m - 1], venda: 0, comissao: 0, reservas: 0 });
+  try {
+    var canaisMap = {};
+    var mensal = [];
+    var m;
+    for (m = 1; m <= 12; m++) mensal.push({ mes: _NOMES_MESES[m - 1], venda: 0, comissao: 0, reservas: 0 });
 
-  var totalVenda = 0, totalCaptacao = 0, lucroTotal = 0, reservasAtivas = 0, reservasComCaptacao = 0;
-  var somaAval = 0, countAval = 0;
+    var totalVenda = 0, totalCaptacao = 0, lucroTotal = 0, reservasAtivas = 0, reservasComCaptacao = 0;
+    var somaAval = 0, countAval = 0;
 
-  reservas.forEach(function (r) {
-    if ((r.status || '').toLowerCase() === 'cancelado') return;
-    if (r.avaliacao !== null && r.avaliacao !== undefined && !isNaN(r.avaliacao)) {
-      somaAval += parseFloat(r.avaliacao); countAval++;
-    }
-    var rawDt = (campoData === 'criadoEm' && r.dataCaptacao) ? r.dataCaptacao : r[campoData];
-    var dt = rawDt ? String(rawDt).slice(0, 7) : null;
-    if (!dt) return;
-    var partes = dt.split('-');
-    if (parseInt(partes[0], 10) !== ano) return;
-    var mes = parseInt(partes[1], 10);
-    if (mes < 1 || mes > 12) return;
-    reservasAtivas++;
-    var v = parseFloat(r.total || 0);
-    var cap = parseFloat(r.valorCaptacao || 0);
-    totalVenda += v; totalCaptacao += cap; lucroTotal += v - cap;
-    if (cap > 0) reservasComCaptacao++;
-    mensal[mes - 1].venda += v;
-    mensal[mes - 1].comissao += parseFloat(r.comissao || 0);
-    mensal[mes - 1].reservas++;
-    var c = r.canal || 'Direta';
-    if (!canaisMap[c]) canaisMap[c] = { count: 0, receita: 0, avaliacao: 0, countAval: 0 };
-    canaisMap[c].count++;
-    canaisMap[c].receita += v;
-  });
-  (Array.isArray(cotasVendas) ? cotasVendas : []).forEach(function (c) {
-    if (c.status === 'cancelada') return;
-    var dt = c.dataVenda ? String(c.dataVenda).slice(0, 7) : (c.criadoEm ? String(c.criadoEm).slice(0, 7) : null);
-    if (!dt) return;
-    var partes = dt.split('-');
-    if (parseInt(partes[0], 10) !== ano) return;
-    var mes = parseInt(partes[1], 10);
-    if (mes < 1 || mes > 12) return;
-    var vv = parseFloat(c.valorVenda || 0);
-    var vc = parseFloat(c.valorCompra || 0);
-    totalVenda += vv; totalCaptacao += vc; lucroTotal += vv - vc;
-    mensal[mes - 1].venda += vv;
-    if (!canaisMap['Cotas']) canaisMap['Cotas'] = { count: 0, receita: 0, avaliacao: 0, countAval: 0 };
-    canaisMap['Cotas'].count++;
-    canaisMap['Cotas'].receita += vv;
-  });
-
-  /* lucro12meses terminando em dezembro do ano selecionado */
-  var lucro12 = [];
-  for (var i = 0; i < 12; i++) {
-    var d = new Date(ano, i, 1);
-    var key = ano + '-' + String(i + 1).padStart(2, '0');
-    var mesLbl = d.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' });
-    var rec = 0, cap2 = 0;
     reservas.forEach(function (r) {
-      var dtVenda = r.dataCaptacao || r.criadoEm || r.entrada;
-      if ((r.status || '').toLowerCase() !== 'cancelado' && dtVenda && String(dtVenda).slice(0, 7) === key) {
-        rec += parseFloat(r.total || 0);
-        cap2 += parseFloat(r.valorCaptacao || 0);
+      if ((r.status || '').toLowerCase() === 'cancelado') return;
+      if (r.avaliacao !== null && r.avaliacao !== undefined && !isNaN(r.avaliacao)) {
+        somaAval += parseFloat(r.avaliacao); countAval++;
       }
+      var rawDt = (campoData === 'criadoEm' && r.dataCaptacao) ? r.dataCaptacao : r[campoData];
+      var dt = rawDt ? String(rawDt).slice(0, 7) : null;
+      if (!dt) return;
+      var partes = dt.split('-');
+      if (parseInt(partes[0], 10) !== ano) return;
+      var mes = parseInt(partes[1], 10);
+      if (mes < 1 || mes > 12) return;
+      reservasAtivas++;
+      var v = parseFloat(r.total || 0);
+      var cap = parseFloat(r.valorCaptacao || 0);
+      totalVenda += v; totalCaptacao += cap; lucroTotal += v - cap;
+      if (cap > 0) reservasComCaptacao++;
+      mensal[mes - 1].venda += v;
+      mensal[mes - 1].comissao += parseFloat(r.comissao || 0);
+      mensal[mes - 1].reservas++;
+      var c = r.canal || 'Direta';
+      if (!canaisMap[c]) canaisMap[c] = { count: 0, receita: 0, avaliacao: 0, countAval: 0 };
+      canaisMap[c].count++;
+      canaisMap[c].receita += v;
     });
-    lucro12.push({ mes: mesLbl, lucro: rec - cap2 });
-  }
+    (Array.isArray(cotasVendas) ? cotasVendas : []).forEach(function (c) {
+      if (c.status === 'cancelada') return;
+      var dt = c.dataVenda ? String(c.dataVenda).slice(0, 7) : (c.criadoEm ? String(c.criadoEm).slice(0, 7) : null);
+      if (!dt) return;
+      var partes = dt.split('-');
+      if (parseInt(partes[0], 10) !== ano) return;
+      var mes = parseInt(partes[1], 10);
+      if (mes < 1 || mes > 12) return;
+      var vv = parseFloat(c.valorVenda || 0);
+      var vc = parseFloat(c.valorCompra || 0);
+      totalVenda += vv; totalCaptacao += vc; lucroTotal += vv - vc;
+      mensal[mes - 1].venda += vv;
+      if (!canaisMap['Cotas']) canaisMap['Cotas'] = { count: 0, receita: 0, avaliacao: 0, countAval: 0 };
+      canaisMap['Cotas'].count++;
+      canaisMap['Cotas'].receita += vv;
+    });
 
-  var canalKeys = Object.keys(canaisMap).sort(function (a, b) { return canaisMap[b].count - canaisMap[a].count; });
-  var canaisArr = canalKeys.map(function (c) {
-    var dd = canaisMap[c];
-    return {
-      nome: c, count: dd.count,
-      pct: reservasAtivas > 0 ? parseFloat(((dd.count / reservasAtivas) * 100).toFixed(0)) : 0,
-      receita: dd.receita,
-      receitaPct: totalVenda > 0 ? parseFloat(((dd.receita / totalVenda) * 100).toFixed(0)) : 0,
-      avalMedia: null
-    };
-  });
-
-  var melhorMes = mensal.reduce(function (best, cur) { return cur.venda > best.venda ? cur : best; }, mensal[0]);
-  var payload = {
-    totalVenda: totalVenda,
-    totalCaptacao: totalCaptacao,
-    lucroTotal: lucroTotal,
-    margemLucro: totalVenda > 0 ? ((lucroTotal / totalVenda) * 100) : null,
-    ticketMedio: reservasAtivas > 0 ? (totalVenda / reservasAtivas) : 0,
-    reservasAtivas: reservasAtivas,
-    reservasComCaptacao: reservasComCaptacao,
-    rentabilidadeCaptacao: totalCaptacao > 0 ? ((lucroTotal / totalCaptacao) * 100) : null,
-    avalMedia: countAval > 0 ? (somaAval / countAval).toFixed(1) : null,
-    countAval: countAval,
-    canais: canaisArr,
-    lucro12meses: lucro12,
-    contextoAnual: {
-      ano: ano,
-      agrupamento: _agrupVendas === 'criado' ? 'por cadastro' : 'por check-in',
-      mensal: mensal,
-      melhorMes: melhorMes.mes + ' (' + formatBRL(melhorMes.venda) + ')',
-      metaAnual: _vaGetMetaAnual(ano) || null
+    /* lucro12meses terminando em dezembro do ano selecionado */
+    var lucro12 = [];
+    for (var i = 0; i < 12; i++) {
+      var d = new Date(ano, i, 1);
+      var key = ano + '-' + String(i + 1).padStart(2, '0');
+      var mesLbl = d.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' });
+      var rec = 0, cap2 = 0;
+      reservas.forEach(function (r) {
+        var dtVenda = r.dataCaptacao || r.criadoEm || r.entrada;
+        if ((r.status || '').toLowerCase() !== 'cancelado' && dtVenda && String(dtVenda).slice(0, 7) === key) {
+          rec += parseFloat(r.total || 0);
+          cap2 += parseFloat(r.valorCaptacao || 0);
+        }
+      });
+      lucro12.push({ mes: mesLbl, lucro: rec - cap2 });
     }
-  };
 
-  result.style.display = 'block';
-  result.innerHTML = '<span class="ai-insights-spinner"></span> Analisando resultados de ' + ano + '…';
-
-  fetch(SUPABASE_URL + '/functions/v1/ai-insights', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  })
-    .then(function (res) { return res.json(); })
-    .then(function (data) {
-      if (data.insights) {
-        result.innerHTML = '<strong style="display:block;margin-bottom:8px;">✨ Análise IA — Resultados de ' + ano + '</strong>' +
-          String(data.insights)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-      } else {
-        result.textContent = '⚠️ ' + (data.error || 'Não foi possível gerar a análise agora.');
-      }
-    })
-    .catch(function () {
-      result.textContent = '⚠️ Falha de comunicação com o serviço de IA. Tente novamente.';
+    var canalKeys = Object.keys(canaisMap).sort(function (a, b) { return canaisMap[b].count - canaisMap[a].count; });
+    var canaisArr = canalKeys.map(function (c) {
+      var dd = canaisMap[c];
+      return {
+        nome: c, count: dd.count,
+        pct: reservasAtivas > 0 ? parseFloat(((dd.count / reservasAtivas) * 100).toFixed(0)) : 0,
+        receita: dd.receita,
+        receitaPct: totalVenda > 0 ? parseFloat(((dd.receita / totalVenda) * 100).toFixed(0)) : 0,
+        avalMedia: null
+      };
     });
+
+    var melhorMes = mensal.reduce(function (best, cur) { return cur.venda > best.venda ? cur : best; }, mensal[0]);
+    var payload = {
+      totalVenda: totalVenda,
+      totalCaptacao: totalCaptacao,
+      lucroTotal: lucroTotal,
+      margemLucro: totalVenda > 0 ? ((lucroTotal / totalVenda) * 100) : null,
+      ticketMedio: reservasAtivas > 0 ? (totalVenda / reservasAtivas) : 0,
+      reservasAtivas: reservasAtivas,
+      reservasComCaptacao: reservasComCaptacao,
+      rentabilidadeCaptacao: totalCaptacao > 0 ? ((lucroTotal / totalCaptacao) * 100) : null,
+      avalMedia: countAval > 0 ? (somaAval / countAval).toFixed(1) : null,
+      countAval: countAval,
+      canais: canaisArr,
+      lucro12meses: lucro12,
+      contextoAnual: {
+        ano: ano,
+        agrupamento: _agrupVendas === 'criado' ? 'por cadastro' : 'por check-in',
+        mensal: mensal,
+        melhorMes: melhorMes.mes + ' (' + formatBRL(melhorMes.venda) + ')',
+        metaAnual: _vaGetMetaAnual(ano) || null
+      }
+    };
+
+    result.style.display = 'block';
+    result.innerHTML = '<span class="ai-insights-spinner"></span> Analisando resultados de ' + ano + '…';
+    try { result.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { /* noop */ }
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="ai-insights-spinner"></span> IA';
+    }
+
+    fetch(SUPABASE_URL + '/functions/v1/ai-insights', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (res) {
+        return res.text().then(function (txt) {
+          var data = {};
+          try { data = txt ? JSON.parse(txt) : {}; } catch (e) { data = { error: txt || ('HTTP ' + res.status) }; }
+          if (!res.ok) {
+            data.error = data.error || ('HTTP ' + res.status);
+          }
+          return data;
+        });
+      })
+      .then(function (data) {
+        if (data.insights) {
+          result.innerHTML = '<strong style="display:block;margin-bottom:8px;">✨ Análise IA — Resultados de ' + ano + '</strong>' +
+            String(data.insights)
+              .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+              .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        } else {
+          result.textContent = '⚠️ ' + (data.error || 'Não foi possível gerar a análise agora.');
+        }
+      })
+      .catch(function () {
+        result.textContent = '⚠️ Falha de comunicação com o serviço de IA. Tente novamente.';
+      })
+      .finally(function () {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '✨ IA';
+        }
+      });
+  } catch (err) {
+    console.warn('Erro em gerarInsightsIAAnual:', err);
+    result.style.display = 'block';
+    result.textContent = '⚠️ Erro ao preparar a análise anual por IA.';
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '✨ IA';
+    }
+  }
 }
 
 /* ---------- Automações recorrentes da seção ---------- */
