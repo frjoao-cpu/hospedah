@@ -4089,12 +4089,13 @@ thead .col-sticky-right {
       </div>
       <div class="dash-card">
         <div class="dash-icon">🎯</div>
-        <div class="dash-label">Meta Mensal</div>
+        <div class="dash-label">Meta Mensal (Lucro)</div>
         <div class="dash-value" id="dash-meta-pct">—</div>
         <div class="goal-bar-wrap">
           <div class="goal-bar" id="dash-meta-bar" style="width:0%"></div>
         </div>
         <div class="dash-sub" id="dash-meta-gap">Faltam —</div>
+        <div class="dash-sub" id="dash-meta-projecao">Projeção: —</div>
         <div class="goal-edit-wrap">
           <input type="number" id="inputMeta" placeholder="R$ meta..." min="0" step="100">
           <button class="btn btn-secondary btn-sm" data-action="salvar-meta">✔</button>
@@ -10134,7 +10135,7 @@ function atualizarDashboard() {
     countEl.textContent = naoCancel + (naoCancel === 1 ? ' reserva' : ' reservas');
   }
 
-  /* Meta: para período específico usa comissão filtrada; para "todos" usa o mês atual */
+  /* Meta Mensal (Lucro): usa lucro realizado do período; em "todos", usa mês atual */
   var metaBase;
   if (!periodo || periodo === 'all') {
     var mesAtual = _mesKey(new Date());
@@ -10143,11 +10144,11 @@ function atualizarDashboard() {
       var dtVenda = r.dataCaptacao || r.criadoEm || r.entrada;
       if ((r.status || '').toLowerCase() !== 'cancelado' &&
           dtVenda && dtVenda.slice(0, 7) === mesAtual) {
-        metaBase += parseFloat(r.comissao || 0);
+        metaBase += parseFloat(r.lucro || 0);
       }
     });
   } else {
-    metaBase = comissao;
+    metaBase = lucroTotal;
   }
 
   var meta = parseFloat(localStorage.getItem('hospeda_meta')) || CONFIG.metaPadrao;
@@ -10157,6 +10158,32 @@ function atualizarDashboard() {
   if (metaGapEl) {
     var gap = Math.max(0, meta - metaBase);
     metaGapEl.textContent = gap > 0 ? ('Faltam ' + formatBRL(gap)) : 'Meta atingida ✅';
+  }
+  var projEl = document.getElementById('dash-meta-projecao');
+  if (projEl) {
+    var intervaloMeta = _computarIntervalo(periodo);
+    var deMeta = intervaloMeta.de;
+    var ateMeta = intervaloMeta.ate;
+    if ((!deMeta || !ateMeta) && (!periodo || periodo === 'all')) {
+      var agoraMeta = new Date();
+      deMeta = new Date(agoraMeta.getFullYear(), agoraMeta.getMonth(), 1);
+      ateMeta = new Date(agoraMeta.getFullYear(), agoraMeta.getMonth() + 1, 0, 23, 59, 59, 999);
+    }
+    var projTxt = 'Projeção: —';
+    if (deMeta && ateMeta) {
+      var fimDia = new Date();
+      fimDia.setHours(23, 59, 59, 999);
+      var corte = new Date(Math.min(fimDia.getTime(), ateMeta.getTime()));
+      var msDia = 86400000;
+      var totalDias = Math.max(1, Math.floor((ateMeta - deMeta) / msDia) + 1);
+      var diasDecorridos = Math.max(0, Math.floor((corte - deMeta) / msDia) + 1);
+      if (diasDecorridos > 0) {
+        var lucroProjetado = (metaBase / diasDecorridos) * totalDias;
+        var pctProj = meta > 0 ? (lucroProjetado / meta) * 100 : 0;
+        projTxt = 'Projeção: ' + formatBRL(lucroProjetado) + ' (' + pctProj.toFixed(1) + '% da meta)';
+      }
+    }
+    projEl.textContent = projTxt;
   }
   var barEl = document.getElementById('dash-meta-bar');
   if (barEl) {
