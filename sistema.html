@@ -3865,6 +3865,12 @@ thead .col-sticky-right {
         <div class="dash-value" id="dash-receita">R$ 0,00</div>
         <div class="dash-sub"><span id="dash-trend-receita" class="dash-trend neu">—</span></div>
       </div>
+      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('receita')">
+        <div class="dash-icon">🧾</div>
+        <div class="dash-label">Ticket Médio por Venda</div>
+        <div class="dash-value" id="dash-ticket-medio">R$ 0,00</div>
+        <div class="dash-sub" id="dash-ticket-base">Base: 0 venda</div>
+      </div>
       <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('comissao-gerada')">
         <div class="dash-icon">🏷️</div>
         <div class="dash-label">Comissão Gerada</div>
@@ -9851,6 +9857,8 @@ function atualizarDashboard() {
   var comissao = metricas.comissao;
   var comissaoRecebida = metricas.comissaoRecebida;
   var canceladas = metricas.canceladas;
+  var vendasValidas = Math.max(0, total - canceladas);
+  var ticketMedio = vendasValidas > 0 ? (receita / vendasValidas) : 0;
   var noites = metricas.noites;
   var lucroTotal = metricas.lucroTotal;
   var somaAval = metricas.somaAval;
@@ -9874,6 +9882,12 @@ function atualizarDashboard() {
 
   document.getElementById('dash-total').textContent      = total;
   document.getElementById('dash-receita').textContent    = formatBRL(receita);
+  var ticketEl = document.getElementById('dash-ticket-medio');
+  if (ticketEl) ticketEl.textContent = formatBRL(ticketMedio);
+  var ticketBaseEl = document.getElementById('dash-ticket-base');
+  if (ticketBaseEl) {
+    ticketBaseEl.textContent = 'Base: ' + vendasValidas + (vendasValidas === 1 ? ' venda' : ' vendas');
+  }
   document.getElementById('dash-comissao').textContent   = formatBRL(comissao);
   document.getElementById('dash-comissao-recebida').textContent = formatBRL(comissaoRecebida);
   document.getElementById('dash-pendente').textContent   = formatBRL(pendente);
