@@ -4864,6 +4864,7 @@ thead .col-sticky-right {
               <th>Check-in</th>
               <th>Check-out</th>
               <th>Mês Ref.</th>
+              <th>Vencimento</th>
               <th>Previsto</th>
               <th>Recebido</th>
               <th>Restante</th>
@@ -4872,7 +4873,7 @@ thead .col-sticky-right {
             </tr>
           </thead>
           <tbody id="bodyParcelasAtraso">
-            <tr><td colspan="10" class="loading-spinner"><div class="spinner"></div> Carregando...</td></tr>
+            <tr><td colspan="11" class="loading-spinner"><div class="spinner"></div> Carregando...</td></tr>
           </tbody>
         </table>
       </div>
@@ -10478,7 +10479,7 @@ function atualizarPrevisaoRecebimentos() {
         var parts = key.split('-');
         var venc = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(p.dia, 10));
         venc.setHours(0, 0, 0, 0);
-        if (venc < hojeDate) isLate = true;
+        if (venc <= hojeDate) isLate = true;
       }
       if (isLate) {
         atrasadoCount++;
@@ -10533,7 +10534,7 @@ function atualizarPrevisaoRecebimentos() {
       var parts = monthKey.split('-');
       var venc = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(p.dia, 10));
       venc.setHours(0, 0, 0, 0);
-      return venc < hojeDate;
+      return venc <= hojeDate;
     }
     return false;
   }
@@ -10633,7 +10634,7 @@ function carregarParcelasAtraso() {
         var parts = p.mes.split('-');
         var venc = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(p.dia, 10));
         venc.setHours(0, 0, 0, 0);
-        if (venc < hojeDate) isLate = true;
+        if (venc <= hojeDate) isLate = true;
       }
       if (!isLate) return;
 
@@ -10645,6 +10646,7 @@ function carregarParcelasAtraso() {
         entrada:   entrada,
         saida:     saida,
         mes:       p.mes,
+        dia:       p.dia || null,
         valor:     parseFloat(p.valor),
         recebido:  parseFloat(p.recebido) || 0,
         status:    p.status || 'pendente'
@@ -10665,6 +10667,7 @@ function carregarParcelasAtraso() {
             entrada:   entrada,
             saida:     saida,
             mes:       mes,
+            dia:       r.dataPrevistaComissao ? parseInt(String(r.dataPrevistaComissao).slice(8, 10), 10) || null : null,
             valor:     (parseFloat(r.comissao) || 0),
             recebido:  parseFloat(r.comissaoRecebida) || 0,
             status:    r.statusComissao || 'pendente'
@@ -10677,12 +10680,13 @@ function carregarParcelasAtraso() {
   parcelas.sort(function (a, b) { return a.mes < b.mes ? -1 : a.mes > b.mes ? 1 : 0; });
 
   if (!parcelas.length) {
-    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--cor-sub);">✅ Nenhuma parcela em atraso</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--cor-sub);">✅ Nenhuma parcela em atraso</td></tr>';
     return;
   }
 
   tbody.innerHTML = parcelas.map(function (p) {
     var restante = Math.max(0, p.valor - p.recebido);
+    var vencimento = fmtVencimentoParcela(p.mes, p.dia);
     var labelEsc = p.label ? p.label.replace(/\\/g, '\\\\').replace(/'/g, "\\'") : '';
     var btnBaixa = p.parcelIdx >= 0
       ? '<button class="btn btn-success btn-sm" onclick="abrirModalBaixaLocal(\'' + escapeHtml(String(p.reservaId)) + '\',' + p.parcelIdx + ',\'' + labelEsc + '\',\'' + p.mes + '\',' + p.valor + ',' + p.recebido + ')">💳 Dar Baixa</button>'
@@ -10693,6 +10697,7 @@ function carregarParcelasAtraso() {
       + '<td data-label="Check-in">' + formatarData(p.entrada) + '</td>'
       + '<td data-label="Check-out">' + formatarData(p.saida) + '</td>'
       + '<td data-label="Mês Ref.">' + fmtMesRef(p.mes) + '</td>'
+      + '<td data-label="Vencimento">' + vencimento + '</td>'
       + '<td data-label="Previsto">' + fmtMoney(p.valor) + '</td>'
       + '<td data-label="Recebido">' + fmtMoney(p.recebido) + '</td>'
       + '<td data-label="Restante" style="color:#e57373;font-weight:600;">' + fmtMoney(restante) + '</td>'
@@ -10706,6 +10711,19 @@ function fmtMesRef(dateStr) {
   if (!dateStr) return '—';
   var d = new Date(dateStr + 'T12:00:00');
   return d.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+}
+
+function fmtVencimentoParcela(mesRef, dia) {
+  if (!mesRef) return '—';
+  var partes = String(mesRef).split('-');
+  var ano = parseInt(partes[0], 10);
+  var mes = parseInt(partes[1], 10);
+  if (!ano || !mes) return '—';
+  var diaNum = parseInt(dia, 10);
+  if (!(diaNum > 0)) diaNum = 1;
+  var d = new Date(ano, mes - 1, diaNum);
+  if (isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('pt-BR');
 }
 
 function abrirModalBaixa(id, valorPrevisto, valorRecebido, nomeHospede, mesRef) {
