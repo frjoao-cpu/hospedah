@@ -12106,7 +12106,7 @@ function fecharModalVendasMes() {
 }
 
 /* ---------- Insights de IA específicos do quadro anual ---------- */
-function gerarInsightsIAAnual() {
+window.gerarInsightsIAAnual = function gerarInsightsIAAnual() {
   var btn = document.getElementById('btnInsightsIAAnual');
   var result = document.getElementById('vaAiInsightsResult');
   if (!result) return;
@@ -12219,6 +12219,7 @@ function gerarInsightsIAAnual() {
     result.style.display = 'block';
     result.innerHTML = '<span class="ai-insights-spinner"></span> Analisando resultados de ' + ano + '…';
     try { result.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { /* noop */ }
+    if (typeof mostrarToast === 'function') mostrarToast('🤖 Iniciando análise anual por IA…', 'info');
     if (btn) {
       btn.disabled = true;
       btn.innerHTML = '<span class="ai-insights-spinner"></span> IA';
@@ -12251,6 +12252,7 @@ function gerarInsightsIAAnual() {
       })
       .catch(function () {
         result.textContent = '⚠️ Falha de comunicação com o serviço de IA. Tente novamente.';
+        if (typeof mostrarToast === 'function') mostrarToast('⚠️ Falha de comunicação com a IA.', 'error');
       })
       .finally(function () {
         if (btn) {
@@ -12267,7 +12269,7 @@ function gerarInsightsIAAnual() {
       btn.innerHTML = '✨ IA';
     }
   }
-}
+};
 
 /* ---------- Automações recorrentes da seção ---------- */
 var _vaAutosUltimaExec = 0;
