@@ -3837,11 +3837,11 @@ thead .col-sticky-right {
         <div class="dash-value" id="dash-receita">R$ 0,00</div>
         <div class="dash-sub"><span id="dash-trend-receita" class="dash-trend neu">—</span></div>
       </div>
-      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('receita')">
-        <div class="dash-icon">🧾</div>
-        <div class="dash-label">Ticket Médio por Venda</div>
-        <div class="dash-value" id="dash-ticket-medio">R$ 0,00</div>
-        <div class="dash-sub" id="dash-ticket-base">Base: 0 venda</div>
+      <div class="dash-card amarelo" style="cursor:pointer;" onclick="dashDrilldown('comissao-pendente')">
+        <div class="dash-icon">⏳</div>
+        <div class="dash-label">Comissão Pendente</div>
+        <div class="dash-value" id="dash-pendente">R$ 0,00</div>
+        <div class="dash-sub"><span id="dash-trend-pendente" class="dash-trend neu">—</span></div>
       </div>
       <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('comissao-gerada')">
         <div class="dash-icon">🏷️</div>
@@ -3856,11 +3856,11 @@ thead .col-sticky-right {
         <div class="dash-value" id="dash-comissao-recebida">R$ 0,00</div>
         <div class="dash-sub"><span id="dash-trend-comissao-recebida" class="dash-trend neu">—</span></div>
       </div>
-      <div class="dash-card amarelo" style="cursor:pointer;" onclick="dashDrilldown('comissao-pendente')">
-        <div class="dash-icon">⏳</div>
-        <div class="dash-label">Comissão Pendente</div>
-        <div class="dash-value" id="dash-pendente">R$ 0,00</div>
-        <div class="dash-sub"><span id="dash-trend-pendente" class="dash-trend neu">—</span></div>
+      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('receita')">
+        <div class="dash-icon">🧾</div>
+        <div class="dash-label">Ticket Médio por Venda</div>
+        <div class="dash-value" id="dash-ticket-medio">R$ 0,00</div>
+        <div class="dash-sub" id="dash-ticket-base">Base: 0 venda</div>
       </div>
       <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('noites')">
         <div class="dash-icon">🌙</div>
@@ -3868,16 +3868,16 @@ thead .col-sticky-right {
         <div class="dash-value" id="dash-noites">0</div>
         <div class="dash-sub"><span id="dash-trend-noites" class="dash-trend neu">—</span></div>
       </div>
-      <div class="dash-card vermelho" style="cursor:pointer;" onclick="dashDrilldown('canceladas')">
-        <div class="dash-icon">❌</div>
-        <div class="dash-label">Canceladas</div>
-        <div class="dash-value" id="dash-canceladas">0</div>
-      </div>
       <div class="dash-card verde" style="cursor:pointer;" onclick="dashDrilldown('lucro')">
         <div class="dash-icon">📈</div>
         <div class="dash-label">Lucro Total</div>
         <div class="dash-value" id="dash-lucro">R$ 0,00</div>
         <div class="dash-sub"><span id="dash-trend-lucro" class="dash-trend neu">—</span></div>
+      </div>
+      <div class="dash-card vermelho" style="cursor:pointer;" onclick="dashDrilldown('canceladas')">
+        <div class="dash-icon">❌</div>
+        <div class="dash-label">Canceladas</div>
+        <div class="dash-value" id="dash-canceladas">0</div>
       </div>
       <div class="dash-card">
         <div class="dash-icon">⭐</div>
