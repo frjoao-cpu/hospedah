@@ -2372,8 +2372,10 @@ thead .col-sticky-right {
 }
 .kpi-goal-gap.ok { color: #8df0b5; }
 .kpi-goal-gap.risk { color: #ffb0ab; }
+.kpi-goal-gap.neutral { color: rgba(255,255,255,0.68); }
 .kpi-goal-bar.ok { background: #2ecc71 !important; }
 .kpi-goal-bar.risk { background: #ff7b72 !important; }
+.kpi-goal-bar.neutral { background: rgba(255,255,255,0.28) !important; }
 .kpi-goal-margin {
   margin-top: 2px;
   display: block;
@@ -3907,23 +3909,23 @@ thead .col-sticky-right {
             '<div class="kpi-goal-item kpi-reservas" title="Meta por Reservas">' +
               '<span class="kpi-goal-name">Meta por Reservas</span>' +
               '<div class="kpi-goal-values"><div class="kpi-goal-meta"><em>Meta</em><strong>Defina a meta</strong></div><div class="kpi-goal-realizado"><em>Realizado</em><strong>0</strong></div></div>' +
-              '<div class="kpi-goal-track"><div class="kpi-goal-bar risk" style="width:0%"></div></div>' +
-              '<span class="kpi-goal-gap risk">Defina a meta</span><span class="kpi-goal-margin">Margem: -0</span><span class="kpi-goal-updated">Aguardando atualização</span></div>',
+              '<div class="kpi-goal-track"><div class="kpi-goal-bar neutral" style="width:0%"></div></div>' +
+              '<span class="kpi-goal-gap neutral">Defina a meta</span><span class="kpi-goal-margin">Margem: —</span><span class="kpi-goal-updated">Aguardando atualização</span></div>',
             '<div class="kpi-goal-item kpi-comissao" title="Comissão Recebida">' +
               '<span class="kpi-goal-name">Comissão Recebida</span>' +
               '<div class="kpi-goal-values"><div class="kpi-goal-meta"><em>Meta</em><strong>Defina a meta</strong></div><div class="kpi-goal-realizado"><em>Realizado</em><strong>R$ 0,00</strong></div></div>' +
-              '<div class="kpi-goal-track"><div class="kpi-goal-bar risk" style="width:0%"></div></div>' +
-              '<span class="kpi-goal-gap risk">Defina a meta</span><span class="kpi-goal-margin">Margem: -R$ 0,00</span><span class="kpi-goal-updated">Aguardando atualização</span></div>',
+              '<div class="kpi-goal-track"><div class="kpi-goal-bar neutral" style="width:0%"></div></div>' +
+              '<span class="kpi-goal-gap neutral">Defina a meta</span><span class="kpi-goal-margin">Margem: —</span><span class="kpi-goal-updated">Aguardando atualização</span></div>',
             '<div class="kpi-goal-item kpi-lucro" title="Lucro">' +
               '<span class="kpi-goal-name">Lucro</span>' +
               '<div class="kpi-goal-values"><div class="kpi-goal-meta"><em>Meta</em><strong>Defina a meta</strong></div><div class="kpi-goal-realizado"><em>Realizado</em><strong>R$ 0,00</strong></div></div>' +
-              '<div class="kpi-goal-track"><div class="kpi-goal-bar risk" style="width:0%"></div></div>' +
-              '<span class="kpi-goal-gap risk">Defina a meta</span><span class="kpi-goal-margin">Margem: -R$ 0,00</span><span class="kpi-goal-updated">Aguardando atualização</span></div>',
+              '<div class="kpi-goal-track"><div class="kpi-goal-bar neutral" style="width:0%"></div></div>' +
+              '<span class="kpi-goal-gap neutral">Defina a meta</span><span class="kpi-goal-margin">Margem: —</span><span class="kpi-goal-updated">Aguardando atualização</span></div>',
             '<div class="kpi-goal-item kpi-cancelamento" title="Taxa de Cancelamento">' +
               '<span class="kpi-goal-name">Taxa de Cancelamento</span>' +
               '<div class="kpi-goal-values"><div class="kpi-goal-meta"><em>Meta</em><strong>Defina a meta</strong></div><div class="kpi-goal-realizado"><em>Realizado</em><strong>0,0%</strong></div></div>' +
-              '<div class="kpi-goal-track"><div class="kpi-goal-bar ok" style="width:0%"></div></div>' +
-              '<span class="kpi-goal-gap ok">Defina a meta</span><span class="kpi-goal-margin">Margem: +0,0 p.p.</span><span class="kpi-goal-updated">Aguardando atualização</span></div>'
+              '<div class="kpi-goal-track"><div class="kpi-goal-bar neutral" style="width:0%"></div></div>' +
+              '<span class="kpi-goal-gap neutral">Defina a meta</span><span class="kpi-goal-margin">Margem: —</span><span class="kpi-goal-updated">Aguardando atualização</span></div>'
           ].join('');
         })();
       </script>
@@ -9560,10 +9562,11 @@ function _renderKpiGoalsStatus(metrics) {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
   }
-  function _itemCfg(nome, classe, metaValor, realizadoValor, pct, gapLabel, isOk, tooltip) {
+  function _itemCfg(nome, classe, hasMeta, metaValor, realizadoValor, pct, gapLabel, isOk, tooltip) {
     return {
       nome: nome,
       classe: classe,
+      hasMeta: !!hasMeta,
       metaValor: metaValor,
       realizadoValor: realizadoValor,
       pct: _clampPct(pct),
@@ -9611,6 +9614,7 @@ function _renderKpiGoalsStatus(metrics) {
     _itemCfg(
       'Meta por Reservas',
       'kpi-reservas',
+      metas.reservas > 0,
       metas.reservas > 0 ? String(metas.reservas) : 'Defina a meta',
       String(metrics.total),
       metas.reservas > 0 ? (metrics.total / metas.reservas) * 100 : 0,
@@ -9621,6 +9625,7 @@ function _renderKpiGoalsStatus(metrics) {
     _itemCfg(
       'Comissão Recebida',
       'kpi-comissao',
+      metas.comissaoRecebida > 0,
       metas.comissaoRecebida > 0 ? formatBRL(metas.comissaoRecebida) : 'Defina a meta',
       formatBRL(metrics.comissaoRecebida),
       metas.comissaoRecebida > 0 ? (metrics.comissaoRecebida / metas.comissaoRecebida) * 100 : 0,
@@ -9631,6 +9636,7 @@ function _renderKpiGoalsStatus(metrics) {
     _itemCfg(
       'Lucro',
       'kpi-lucro',
+      metas.lucro > 0,
       metas.lucro > 0 ? formatBRL(metas.lucro) : 'Defina a meta',
       formatBRL(metrics.lucroTotal),
       metas.lucro > 0 ? (metrics.lucroTotal / metas.lucro) * 100 : 0,
@@ -9641,15 +9647,16 @@ function _renderKpiGoalsStatus(metrics) {
     _itemCfg(
       'Taxa de Cancelamento',
       'kpi-cancelamento',
+      metas.cancelamentoMaxPct > 0,
       metas.cancelamentoMaxPct > 0 ? (metas.cancelamentoMaxPct.toFixed(1) + '%') : 'Defina a meta',
       cancelPct.toFixed(1) + '%',
       metas.cancelamentoMaxPct > 0 ? (cancelPct / metas.cancelamentoMaxPct) * 100 : 0,
       metas.cancelamentoMaxPct > 0
-        ? (excessoCancel > 0 ? ('Ultrapassou ' + excessoCancel.toFixed(1) + ' p.p.') : (cancelPct === metas.cancelamentoMaxPct ? 'Meta atingida ✅' : ('Dentro da meta • folga ' + folgaCancel.toFixed(1) + ' p.p.')))
+        ? (excessoCancel > 0 ? ('Acima da meta em ' + excessoCancel.toFixed(1) + ' p.p.') : 'Dentro da meta')
         : 'Defina a meta',
       cancelPct <= metas.cancelamentoMaxPct,
       'Taxa de Cancelamento • Meta máxima: ' + (metas.cancelamentoMaxPct > 0 ? (metas.cancelamentoMaxPct.toFixed(1) + '%') : 'não definida') + ' • Realizado: ' + cancelPct.toFixed(1) + '% • ' + (metas.cancelamentoMaxPct > 0
-        ? (excessoCancel > 0 ? ('Ultrapassou ' + excessoCancel.toFixed(1) + ' p.p.') : (cancelPct === metas.cancelamentoMaxPct ? 'Meta atingida' : ('Dentro da meta • folga ' + folgaCancel.toFixed(1) + ' p.p.')))
+        ? (excessoCancel > 0 ? ('Acima da meta em ' + excessoCancel.toFixed(1) + ' p.p.') : 'Dentro da meta')
         : 'Defina a meta')
     )
   ];
@@ -9659,18 +9666,18 @@ function _renderKpiGoalsStatus(metrics) {
   var margemLucro = metrics.lucroTotal - metas.lucro;
   var margemCancel = metas.cancelamentoMaxPct - cancelPct; // positivo = melhor que a meta
 
-  items[0].margemLabel = 'Margem: ' + (margemReservas >= 0 ? '+' : '-') + Math.abs(margemReservas);
-  items[1].margemLabel = 'Margem: ' + (margemComissao >= 0 ? '+' : '-') + formatBRL(Math.abs(margemComissao));
-  items[2].margemLabel = 'Margem: ' + (margemLucro >= 0 ? '+' : '-') + formatBRL(Math.abs(margemLucro));
-  items[3].margemLabel = 'Margem: ' + (margemCancel >= 0 ? '+' : '-') + Math.abs(margemCancel).toFixed(1) + ' p.p.';
+  items[0].margemLabel = items[0].hasMeta ? ('Margem: ' + (margemReservas >= 0 ? '+' : '-') + Math.abs(margemReservas)) : 'Margem: —';
+  items[1].margemLabel = items[1].hasMeta ? ('Margem: ' + (margemComissao >= 0 ? '+' : '-') + formatBRL(Math.abs(margemComissao))) : 'Margem: —';
+  items[2].margemLabel = items[2].hasMeta ? ('Margem: ' + (margemLucro >= 0 ? '+' : '-') + formatBRL(Math.abs(margemLucro))) : 'Margem: —';
+  items[3].margemLabel = items[3].hasMeta ? ('Margem: ' + (margemCancel >= 0 ? '+' : '-') + Math.abs(margemCancel).toFixed(1) + ' p.p.') : 'Margem: —';
   items[0].updatedLabel = 'Atualizado às ' + horaAtualizacao;
   items[1].updatedLabel = 'Atualizado às ' + horaAtualizacao;
   items[2].updatedLabel = 'Atualizado às ' + horaAtualizacao;
   items[3].updatedLabel = 'Atualizado às ' + horaAtualizacao;
-  items[0].barClass = items[0].isOk ? 'ok' : 'risk';
-  items[1].barClass = items[1].isOk ? 'ok' : 'risk';
-  items[2].barClass = items[2].isOk ? 'ok' : 'risk';
-  items[3].barClass = items[3].isOk ? 'ok' : 'risk';
+  items[0].barClass = items[0].hasMeta ? (items[0].isOk ? 'ok' : 'risk') : 'neutral';
+  items[1].barClass = items[1].hasMeta ? (items[1].isOk ? 'ok' : 'risk') : 'neutral';
+  items[2].barClass = items[2].hasMeta ? (items[2].isOk ? 'ok' : 'risk') : 'neutral';
+  items[3].barClass = items[3].hasMeta ? (items[3].isOk ? 'ok' : 'risk') : 'neutral';
 
   items[0].tooltip += ' • ' + items[0].margemLabel + ' • ' + items[0].updatedLabel;
   items[1].tooltip += ' • ' + items[1].margemLabel + ' • ' + items[1].updatedLabel;
