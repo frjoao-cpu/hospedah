@@ -2372,11 +2372,19 @@ thead .col-sticky-right {
 }
 .kpi-goal-gap.ok { color: #8df0b5; }
 .kpi-goal-gap.risk { color: #ffb0ab; }
+.kpi-goal-bar.ok { background: #2ecc71 !important; }
+.kpi-goal-bar.risk { background: #ff7b72 !important; }
 .kpi-goal-margin {
   margin-top: 2px;
   display: block;
   font-size: 0.64em;
   color: rgba(255,255,255,0.82);
+}
+.kpi-goal-updated {
+  margin-top: 2px;
+  display: block;
+  font-size: 0.62em;
+  color: rgba(255,255,255,0.62);
 }
 .kpi-goal-item::after {
   content: attr(data-tooltip);
@@ -9533,9 +9541,23 @@ function _renderKpiGoalsStatus(metrics) {
       pct: _clampPct(pct),
       gapLabel: gapLabel,
       margemLabel: '',
+      updatedLabel: '',
+      barClass: '',
       isOk: isOk,
       tooltip: tooltip
     };
+  }
+  function _fmtHora(d) {
+    try {
+      return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      return '--:--';
+    }
+  }
+  function _statusPadrao(diff, unidade) {
+    if (diff > 0) return 'Faltam ' + unidade(diff);
+    if (diff < 0) return 'Ultrapassou ' + unidade(Math.abs(diff));
+    return 'Meta atingida ✅';
   }
   function _renderItem(cfg) {
     return '' +
@@ -9545,15 +9567,15 @@ function _renderKpiGoalsStatus(metrics) {
           '<div class="kpi-goal-meta"><em>Meta</em><strong>' + cfg.metaValor + '</strong></div>' +
           '<div class="kpi-goal-realizado"><em>Realizado</em><strong>' + cfg.realizadoValor + '</strong></div>' +
         '</div>' +
-        '<div class="kpi-goal-track"><div class="kpi-goal-bar" style="width:' + cfg.pct.toFixed(1) + '%"></div></div>' +
+        '<div class="kpi-goal-track"><div class="kpi-goal-bar ' + cfg.barClass + '" style="width:' + cfg.pct.toFixed(1) + '%"></div></div>' +
         '<span class="kpi-goal-gap ' + (cfg.isOk ? 'ok' : 'risk') + '">' + cfg.gapLabel + '</span>' +
         '<span class="kpi-goal-margin">' + cfg.margemLabel + '</span>' +
+        '<span class="kpi-goal-updated">' + cfg.updatedLabel + '</span>' +
       '</div>';
   }
 
-  var faltaReservas = Math.max(0, metas.reservas - metrics.total);
-  var faltaComissao = Math.max(0, metas.comissaoRecebida - metrics.comissaoRecebida);
-  var faltaLucro = Math.max(0, metas.lucro - metrics.lucroTotal);
+  var now = new Date();
+  var horaAtualizacao = _fmtHora(now);
   var excessoCancel = Math.max(0, cancelPct - metas.cancelamentoMaxPct);
   var folgaCancel = Math.max(0, metas.cancelamentoMaxPct - cancelPct);
 
@@ -9561,42 +9583,46 @@ function _renderKpiGoalsStatus(metrics) {
     _itemCfg(
       'Meta por Reservas',
       'kpi-reservas',
-      String(metas.reservas),
+      metas.reservas > 0 ? String(metas.reservas) : 'Defina a meta',
       String(metrics.total),
       metas.reservas > 0 ? (metrics.total / metas.reservas) * 100 : 0,
-      faltaReservas > 0 ? ('Faltam ' + faltaReservas) : 'Meta atingida ✅',
+      metas.reservas > 0 ? _statusPadrao(metas.reservas - metrics.total, function(v){ return String(v); }) : 'Defina a meta',
       metrics.total >= metas.reservas,
-      'Meta por Reservas • Meta: ' + metas.reservas + ' • Realizado: ' + metrics.total + ' • ' + (faltaReservas > 0 ? ('Faltam ' + faltaReservas) : 'Meta atingida')
+      'Meta por Reservas • Meta: ' + (metas.reservas > 0 ? metas.reservas : 'não definida') + ' • Realizado: ' + metrics.total + ' • ' + (metas.reservas > 0 ? _statusPadrao(metas.reservas - metrics.total, function(v){ return String(v); }) : 'Defina a meta')
     ),
     _itemCfg(
       'Comissão Recebida',
       'kpi-comissao',
-      formatBRL(metas.comissaoRecebida),
+      metas.comissaoRecebida > 0 ? formatBRL(metas.comissaoRecebida) : 'Defina a meta',
       formatBRL(metrics.comissaoRecebida),
       metas.comissaoRecebida > 0 ? (metrics.comissaoRecebida / metas.comissaoRecebida) * 100 : 0,
-      faltaComissao > 0 ? ('Faltam ' + formatBRL(faltaComissao)) : 'Meta atingida ✅',
+      metas.comissaoRecebida > 0 ? _statusPadrao(metas.comissaoRecebida - metrics.comissaoRecebida, formatBRL) : 'Defina a meta',
       metrics.comissaoRecebida >= metas.comissaoRecebida,
-      'Comissão Recebida • Meta: ' + formatBRL(metas.comissaoRecebida) + ' • Realizado: ' + formatBRL(metrics.comissaoRecebida) + ' • ' + (faltaComissao > 0 ? ('Faltam ' + formatBRL(faltaComissao)) : 'Meta atingida')
+      'Comissão Recebida • Meta: ' + (metas.comissaoRecebida > 0 ? formatBRL(metas.comissaoRecebida) : 'não definida') + ' • Realizado: ' + formatBRL(metrics.comissaoRecebida) + ' • ' + (metas.comissaoRecebida > 0 ? _statusPadrao(metas.comissaoRecebida - metrics.comissaoRecebida, formatBRL) : 'Defina a meta')
     ),
     _itemCfg(
       'Lucro',
       'kpi-lucro',
-      formatBRL(metas.lucro),
+      metas.lucro > 0 ? formatBRL(metas.lucro) : 'Defina a meta',
       formatBRL(metrics.lucroTotal),
       metas.lucro > 0 ? (metrics.lucroTotal / metas.lucro) * 100 : 0,
-      faltaLucro > 0 ? ('Faltam ' + formatBRL(faltaLucro)) : 'Meta atingida ✅',
+      metas.lucro > 0 ? _statusPadrao(metas.lucro - metrics.lucroTotal, formatBRL) : 'Defina a meta',
       metrics.lucroTotal >= metas.lucro,
-      'Lucro • Meta: ' + formatBRL(metas.lucro) + ' • Realizado: ' + formatBRL(metrics.lucroTotal) + ' • ' + (faltaLucro > 0 ? ('Faltam ' + formatBRL(faltaLucro)) : 'Meta atingida')
+      'Lucro • Meta: ' + (metas.lucro > 0 ? formatBRL(metas.lucro) : 'não definida') + ' • Realizado: ' + formatBRL(metrics.lucroTotal) + ' • ' + (metas.lucro > 0 ? _statusPadrao(metas.lucro - metrics.lucroTotal, formatBRL) : 'Defina a meta')
     ),
     _itemCfg(
       'Taxa de Cancelamento',
       'kpi-cancelamento',
-      metas.cancelamentoMaxPct.toFixed(1) + '%',
+      metas.cancelamentoMaxPct > 0 ? (metas.cancelamentoMaxPct.toFixed(1) + '%') : 'Defina a meta',
       cancelPct.toFixed(1) + '%',
       metas.cancelamentoMaxPct > 0 ? (cancelPct / metas.cancelamentoMaxPct) * 100 : 0,
-      excessoCancel > 0 ? ('Acima em ' + excessoCancel.toFixed(1) + ' p.p.') : ('Folga de ' + folgaCancel.toFixed(1) + ' p.p.'),
+      metas.cancelamentoMaxPct > 0
+        ? (excessoCancel > 0 ? ('Ultrapassou ' + excessoCancel.toFixed(1) + ' p.p.') : (cancelPct === metas.cancelamentoMaxPct ? 'Meta atingida ✅' : ('Dentro da meta • folga ' + folgaCancel.toFixed(1) + ' p.p.')))
+        : 'Defina a meta',
       cancelPct <= metas.cancelamentoMaxPct,
-      'Taxa de Cancelamento • Meta máxima: ' + metas.cancelamentoMaxPct.toFixed(1) + '% • Realizado: ' + cancelPct.toFixed(1) + '% • ' + (excessoCancel > 0 ? ('Acima em ' + excessoCancel.toFixed(1) + ' p.p.') : ('Folga de ' + folgaCancel.toFixed(1) + ' p.p.'))
+      'Taxa de Cancelamento • Meta máxima: ' + (metas.cancelamentoMaxPct > 0 ? (metas.cancelamentoMaxPct.toFixed(1) + '%') : 'não definida') + ' • Realizado: ' + cancelPct.toFixed(1) + '% • ' + (metas.cancelamentoMaxPct > 0
+        ? (excessoCancel > 0 ? ('Ultrapassou ' + excessoCancel.toFixed(1) + ' p.p.') : (cancelPct === metas.cancelamentoMaxPct ? 'Meta atingida' : ('Dentro da meta • folga ' + folgaCancel.toFixed(1) + ' p.p.')))
+        : 'Defina a meta')
     )
   ];
 
@@ -9609,11 +9635,19 @@ function _renderKpiGoalsStatus(metrics) {
   items[1].margemLabel = 'Margem: ' + (margemComissao >= 0 ? '+' : '-') + formatBRL(Math.abs(margemComissao));
   items[2].margemLabel = 'Margem: ' + (margemLucro >= 0 ? '+' : '-') + formatBRL(Math.abs(margemLucro));
   items[3].margemLabel = 'Margem: ' + (margemCancel >= 0 ? '+' : '-') + Math.abs(margemCancel).toFixed(1) + ' p.p.';
+  items[0].updatedLabel = 'Atualizado às ' + horaAtualizacao;
+  items[1].updatedLabel = 'Atualizado às ' + horaAtualizacao;
+  items[2].updatedLabel = 'Atualizado às ' + horaAtualizacao;
+  items[3].updatedLabel = 'Atualizado às ' + horaAtualizacao;
+  items[0].barClass = items[0].isOk ? 'ok' : 'risk';
+  items[1].barClass = items[1].isOk ? 'ok' : 'risk';
+  items[2].barClass = items[2].isOk ? 'ok' : 'risk';
+  items[3].barClass = items[3].isOk ? 'ok' : 'risk';
 
-  items[0].tooltip += ' • ' + items[0].margemLabel;
-  items[1].tooltip += ' • ' + items[1].margemLabel;
-  items[2].tooltip += ' • ' + items[2].margemLabel;
-  items[3].tooltip += ' • ' + items[3].margemLabel;
+  items[0].tooltip += ' • ' + items[0].margemLabel + ' • ' + items[0].updatedLabel;
+  items[1].tooltip += ' • ' + items[1].margemLabel + ' • ' + items[1].updatedLabel;
+  items[2].tooltip += ' • ' + items[2].margemLabel + ' • ' + items[2].updatedLabel;
+  items[3].tooltip += ' • ' + items[3].margemLabel + ' • ' + items[3].updatedLabel;
 
   box.innerHTML = items.map(_renderItem).join('');
 }
