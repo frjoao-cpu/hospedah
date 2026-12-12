@@ -3083,6 +3083,21 @@ thead .col-sticky-right {
   opacity: 1;
   pointer-events: auto;
 }
+#tabelaParcelasAtraso tbody tr.row-atraso td {
+  border-color: rgba(231,76,60,0.18);
+}
+#tabelaParcelasAtraso tbody tr.row-atraso td[data-label="Vencimento"] {
+  color: #ff8a80 !important;
+  font-weight: 700;
+}
+#tabelaParcelasAtraso .status-badge.s-vencido {
+  background: rgba(231,76,60,0.18) !important;
+  color: #ff8a80 !important;
+  border: 1px solid rgba(231,76,60,0.4) !important;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+}
 @media (max-width: 900px) {
   .previsao-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
   .pv-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -10695,7 +10710,7 @@ function carregarParcelasAtraso() {
     var btnBaixa = p.parcelIdx >= 0
       ? '<button class="btn btn-success btn-sm" onclick="abrirModalBaixaLocal(\'' + escapeHtml(String(p.reservaId)) + '\',' + p.parcelIdx + ',\'' + labelEsc + '\',\'' + p.mes + '\',' + p.valor + ',' + p.recebido + ')">💳 Dar Baixa</button>'
       : '';
-    return '<tr>'
+    return '<tr' + (p.isLate ? ' class="row-atraso"' : '') + '>'
       + '<td data-label="Hóspede / Resort">' + esc(p.label) + '</td>'
       + '<td data-label="Canal"><small>' + esc(p.canal) + '</small></td>'
       + '<td data-label="Check-in">' + formatarData(p.entrada) + '</td>'
