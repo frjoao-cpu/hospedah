@@ -4120,7 +4120,7 @@ thead .col-sticky-right {
         <div class="kpi-goals-panels" id="dash-kpi-goals-status"></div>
         <div class="goal-edit-wrap">
           <input type="number" id="meta_kpi_reservas" placeholder="Meta por reservas" min="0" step="1">
-          <input type="number" id="meta_kpi_margem" placeholder="Meta de margem R$" min="0" step="100">
+          <input type="number" id="meta_kpi_margem" placeholder="Meta de margem (%)" min="0" max="100" step="0.1">
         </div>
         <div class="goal-edit-wrap">
           <input type="number" id="meta_kpi_lucro" placeholder="Meta lucro R$" min="0" step="100">
@@ -4146,7 +4146,7 @@ thead .col-sticky-right {
             '<div class="kpi-goal-item kpi-comissao" title="Meta de Margem">' +
               '<span class="kpi-goal-name">Meta de Margem</span>' +
               '<span class="kpi-col kpi-col-meta"><em>Meta</em><strong>Defina a meta</strong></span>' +
-              '<span class="kpi-col kpi-col-realizado"><em>Realizado</em><strong>R$ 0,00</strong></span>' +
+              '<span class="kpi-col kpi-col-realizado"><em>Realizado</em><strong>0,0%</strong></span>' +
               '<span class="kpi-col kpi-col-margem"><em>Margem</em><strong>—</strong></span>' +
               '<span class="kpi-col kpi-col-status neutral"><em>Status</em><strong class="kpi-goal-gap neutral">Defina a meta</strong><small>Aguardando atualização</small></span>' +
               '<div class="kpi-goal-track"><div class="kpi-goal-bar neutral" style="width:0%"></div></div>' +
@@ -9787,16 +9787,17 @@ function _parseMetasKPI() {
     var n = parseFloat(s);
     return isFinite(n) ? n : 0;
   }
-  var padrao = { reservas: 20, margem: 10000, lucro: 8000, cancelamentoMaxPct: 10 };
+  var padrao = { reservas: 20, margem: 15, lucro: 8000, cancelamentoMaxPct: 10 };
   try {
     var raw = JSON.parse(localStorage.getItem(DASH_KPI_GOALS_KEY) || '{}') || {};
     var margemSalva = _toNumberInputBR(raw.margem);
     if (!(margemSalva > 0) && raw.comissaoRecebida !== undefined) {
       margemSalva = _toNumberInputBR(raw.comissaoRecebida);
     }
+    if (margemSalva > 100) margemSalva = padrao.margem;
     return {
       reservas: Math.max(0, parseInt(_toNumberInputBR(raw.reservas), 10) || padrao.reservas),
-      margem: Math.max(0, margemSalva || padrao.margem),
+      margem: Math.max(0, Math.min(100, margemSalva || padrao.margem)),
       lucro: Math.max(0, _toNumberInputBR(raw.lucro) || padrao.lucro),
       cancelamentoMaxPct: Math.max(0, Math.min(100, _toNumberInputBR(raw.cancelamentoMaxPct) || padrao.cancelamentoMaxPct))
     };
@@ -9821,6 +9822,9 @@ function _renderKpiGoalsStatus(metrics) {
   var totalCanceladas = Math.max(0, metrics.canceladas || 0);
   var reservasValidas = Math.max(0, totalReservas - totalCanceladas);
   var cancelPct = totalReservas > 0 ? (totalCanceladas / totalReservas) * 100 : 0;
+  var margemTotal = Math.max(0, metrics.margemTotal || 0);
+  var baseMargem = Math.max(0, metrics.baseMargem || 0);
+  var margemPct = baseMargem > 0 ? (margemTotal / baseMargem) * 100 : 0;
   var box = document.getElementById('dash-kpi-goals-status');
   if (!box) return;
 
@@ -9896,12 +9900,12 @@ function _renderKpiGoalsStatus(metrics) {
       'Meta de Margem',
       'kpi-comissao',
       metas.margem > 0,
-      metas.margem > 0 ? formatBRL(metas.margem) : 'Defina a meta',
-      formatBRL(metrics.margemTotal || 0),
-      metas.margem > 0 ? ((metrics.margemTotal || 0) / metas.margem) * 100 : 0,
-      metas.margem > 0 ? _statusPadrao(metas.margem - (metrics.margemTotal || 0), formatBRL) : 'Defina a meta',
-      (metrics.margemTotal || 0) >= metas.margem,
-      'Meta de Margem • Meta: ' + (metas.margem > 0 ? formatBRL(metas.margem) : 'não definida') + ' • Realizado: ' + formatBRL(metrics.margemTotal || 0) + ' • ' + (metas.margem > 0 ? _statusPadrao(metas.margem - (metrics.margemTotal || 0), formatBRL) : 'Defina a meta')
+      metas.margem > 0 ? (metas.margem.toFixed(1) + '%') : 'Defina a meta',
+      margemPct.toFixed(1) + '%',
+      metas.margem > 0 ? (margemPct / metas.margem) * 100 : 0,
+      metas.margem > 0 ? _statusPadrao(metas.margem - margemPct, function(v){ return v.toFixed(1) + ' p.p.'; }) : 'Defina a meta',
+      margemPct >= metas.margem,
+      'Meta de Margem • Meta: ' + (metas.margem > 0 ? (metas.margem.toFixed(1) + '%') : 'não definida') + ' • Realizado: ' + margemPct.toFixed(1) + '% • ' + (metas.margem > 0 ? _statusPadrao(metas.margem - margemPct, function(v){ return v.toFixed(1) + ' p.p.'; }) : 'Defina a meta')
     ),
     _itemCfg(
       'Lucro',
@@ -9932,12 +9936,12 @@ function _renderKpiGoalsStatus(metrics) {
   ];
 
   var margemReservas = reservasValidas - metas.reservas;
-  var margemComissao = (metrics.margemTotal || 0) - metas.margem;
+  var margemComissao = margemPct - metas.margem;
   var margemLucro = metrics.lucroTotal - metas.lucro;
   var margemCancel = metas.cancelamentoMaxPct - cancelPct; // positivo = melhor que a meta
 
   items[0].margemValor = items[0].hasMeta ? ((margemReservas >= 0 ? '+' : '-') + Math.abs(margemReservas)) : '—';
-  items[1].margemValor = items[1].hasMeta ? ((margemComissao >= 0 ? '+' : '-') + formatBRL(Math.abs(margemComissao))) : '—';
+  items[1].margemValor = items[1].hasMeta ? ((margemComissao >= 0 ? '+' : '-') + Math.abs(margemComissao).toFixed(1) + ' p.p.') : '—';
   items[2].margemValor = items[2].hasMeta ? ((margemLucro >= 0 ? '+' : '-') + formatBRL(Math.abs(margemLucro))) : '—';
   items[3].margemValor = items[3].hasMeta ? ((margemCancel >= 0 ? '+' : '-') + Math.abs(margemCancel).toFixed(1) + ' p.p.') : '—';
   items[0].updatedLabel = 'Atualizado às ' + horaAtualizacao;
@@ -10054,6 +10058,7 @@ function atualizarDashboard() {
     total: total,
     canceladas: canceladas,
     margemTotal: margemTotalIndicador,
+    baseMargem: receita,
     lucroTotal: lucroTotal
   });
 
@@ -13291,7 +13296,7 @@ function salvarMetasKPI() {
   }
   var metas = {
     reservas: Math.max(0, parseInt(_toNumberInputBR((document.getElementById('meta_kpi_reservas') || {}).value), 10) || 0),
-    margem: Math.max(0, _toNumberInputBR((document.getElementById('meta_kpi_margem') || {}).value)),
+    margem: Math.max(0, Math.min(100, _toNumberInputBR((document.getElementById('meta_kpi_margem') || {}).value))),
     lucro: Math.max(0, _toNumberInputBR((document.getElementById('meta_kpi_lucro') || {}).value)),
     cancelamentoMaxPct: Math.max(0, Math.min(100, _toNumberInputBR((document.getElementById('meta_kpi_cancelamento_max') || {}).value)))
   };
