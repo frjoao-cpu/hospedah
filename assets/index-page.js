@@ -2183,44 +2183,53 @@ function gerarPropostaPDF() {
     });
 }());
 
-/* ── SÃO PEDRO THERMAS: Tabs + Vídeo Modal HD ── */
+/* ── Galerias com abas de Fotos/Vídeos HD ── */
 (function () {
-  var spTabs   = Array.from(document.querySelectorAll('.sp-gallery-tab'));
-  var spPanels = Array.from(document.querySelectorAll('.sp-gallery-panel'));
+  var tablists = Array.from(document.querySelectorAll('.sp-gallery-tabs'));
 
-  function spSwitchTab(name) {
-    spTabs.forEach(function (btn) {
-      var active = btn.id === 'sp-tab-' + name;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-selected', String(active));
-      btn.tabIndex = active ? 0 : -1;
-    });
-    spPanels.forEach(function (p) {
-      p.classList.toggle('active', p.id === 'sp-' + name + '-panel');
-    });
-    if (name !== 'videos') {
-      document.querySelectorAll('#sp-videos-panel video').forEach(function (v) { v.pause(); });
+  tablists.forEach(function (tablist) {
+    var prefix = tablist.getAttribute('data-prefix') || '';
+    var tabs = Array.from(tablist.querySelectorAll('.sp-gallery-tab'));
+    if (!prefix && tabs.length) {
+      var firstId = tabs[0].id || '';
+      prefix = firstId.split('-tab-')[0] || '';
     }
-  }
+    if (!prefix) return;
 
-  spTabs.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      spSwitchTab(btn.id.replace('sp-tab-', ''));
+    var panelFotos = document.getElementById(prefix + '-fotos-panel');
+    var panelVideos = document.getElementById(prefix + '-videos-panel');
+    if (!panelFotos || !panelVideos) return;
+
+    function switchTab(name) {
+      tabs.forEach(function (btn) {
+        var active = btn.id === prefix + '-tab-' + name;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+        btn.tabIndex = active ? 0 : -1;
+      });
+      panelFotos.classList.toggle('active', name === 'fotos');
+      panelVideos.classList.toggle('active', name === 'videos');
+      if (name !== 'videos') {
+        panelVideos.querySelectorAll('video').forEach(function (v) { v.pause(); });
+      }
+    }
+
+    tabs.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        switchTab(btn.id.replace(prefix + '-tab-', ''));
+      });
     });
-  });
 
-  var spTablist = document.querySelector('.sp-gallery-tabs');
-  if (spTablist) {
-    spTablist.addEventListener('keydown', function (e) {
-      var idx = spTabs.findIndex(function (t) { return t === document.activeElement; });
+    tablist.addEventListener('keydown', function (e) {
+      var idx = tabs.findIndex(function (t) { return t === document.activeElement; });
       if (idx === -1) return;
-      if (e.key === 'ArrowRight' && idx < spTabs.length - 1) {
-        spTabs[idx + 1].focus(); spTabs[idx + 1].click(); e.preventDefault();
+      if (e.key === 'ArrowRight' && idx < tabs.length - 1) {
+        tabs[idx + 1].focus(); tabs[idx + 1].click(); e.preventDefault();
       } else if (e.key === 'ArrowLeft' && idx > 0) {
-        spTabs[idx - 1].focus(); spTabs[idx - 1].click(); e.preventDefault();
+        tabs[idx - 1].focus(); tabs[idx - 1].click(); e.preventDefault();
       }
     });
-  }
+  });
 
   var spModal  = document.getElementById('sp-video-modal');
   var spPlayer = document.getElementById('sp-vm-player');
@@ -2268,6 +2277,6 @@ function gerarPropostaPDF() {
         if (!entry.isIntersecting) entry.target.pause();
       });
     }, { threshold: 0.15 });
-    document.querySelectorAll('#sp-videos-panel video').forEach(function (v) { spIO.observe(v); });
+    document.querySelectorAll('.sp-gallery-panel video').forEach(function (v) { spIO.observe(v); });
   }
 }());
