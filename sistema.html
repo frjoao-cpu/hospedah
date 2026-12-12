@@ -499,6 +499,7 @@ body {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 14px;
   margin-bottom: 32px;
+  align-items: start;
 }
 
 .dash-card {
@@ -2283,13 +2284,14 @@ thead .col-sticky-right {
 #dash-card-kpi-goals {
   overflow: visible;
   grid-column: span 1;
-  order: 30;
+  order: 999;
+  justify-self: stretch;
   min-width: 0;
 }
 .kpi-goals-panels {
   margin-top: 8px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 10px;
 }
 .kpi-goal-item {
@@ -2414,6 +2416,12 @@ thead .col-sticky-right {
 @media (max-width: 1300px) {
   #dash-card-kpi-goals {
     grid-column: span 1;
+  }
+}
+
+@media (min-width: 1200px) {
+  #dash-card-kpi-goals {
+    grid-column: -2 / -1;
   }
 }
 @media (max-width: 380px) {
