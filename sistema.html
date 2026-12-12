@@ -3927,12 +3927,6 @@ thead .col-sticky-right {
           <button class="btn btn-secondary btn-sm" onclick="salvarMetasKPI()">Salvar</button>
         </div>
       </div>
-      <div class="dash-card" id="dash-card-saldo-caixa" style="cursor:pointer;" data-action="go-to-hash" data-target-hash="#caixa">
-        <div class="dash-icon">💵</div>
-        <div class="dash-label">Saldo de Caixa</div>
-        <div class="dash-value" id="dash-saldo-caixa">R$ 0,00</div>
-        <div style="font-size:0.7em;color:var(--cor-sub);margin-top:4px;">Período filtrado</div>
-      </div>
       <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('noites')">
         <div class="dash-icon">🌙</div>
         <div class="dash-label">Total de Noites</div>
@@ -3959,6 +3953,12 @@ thead .col-sticky-right {
         <div class="dash-label">Visitas ao Site</div>
         <div class="dash-value" id="dash-visitas-total">—</div>
         <div style="font-size:0.7em;color:var(--cor-sub);margin-top:4px;" id="dash-visitas-hoje">Hoje: —</div>
+      </div>
+      <div class="dash-card" id="dash-card-saldo-caixa" style="cursor:pointer;" data-action="go-to-hash" data-target-hash="#caixa">
+        <div class="dash-icon">💵</div>
+        <div class="dash-label">Saldo de Caixa</div>
+        <div class="dash-value" id="dash-saldo-caixa">R$ 0,00</div>
+        <div style="font-size:0.7em;color:var(--cor-sub);margin-top:4px;">Período filtrado</div>
       </div>
       <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('previsao-caixa')">
         <div class="dash-icon">🔮</div>
