@@ -3877,20 +3877,6 @@ thead .col-sticky-right {
         <div class="dash-label">Avaliação Média</div>
         <div class="dash-value" id="dash-avaliacao">—</div>
       </div>
-      <div class="dash-card">
-        <div class="dash-icon">🎯</div>
-        <div class="dash-label">Meta Mensal (Lucro)</div>
-        <div class="dash-value" id="dash-meta-pct">—</div>
-        <div class="goal-bar-wrap">
-          <div class="goal-bar" id="dash-meta-bar" style="width:0%"></div>
-        </div>
-        <div class="dash-sub" id="dash-meta-gap">Faltam —</div>
-        <div class="dash-sub" id="dash-meta-projecao">Projeção: —</div>
-        <div class="goal-edit-wrap">
-          <input type="number" id="inputMeta" placeholder="R$ meta..." min="0" step="100">
-          <button class="btn btn-secondary btn-sm" data-action="salvar-meta">✔</button>
-        </div>
-      </div>
       <div class="dash-card" style="cursor:pointer;" data-action="go-to-hash" data-target-hash="#visitas-site">
         <div class="dash-icon">👁️</div>
         <div class="dash-label">Visitas ao Site</div>
@@ -3934,6 +3920,20 @@ thead .col-sticky-right {
           <button class="btn btn-secondary btn-sm" onclick="salvarMetasKPI()">Salvar</button>
         </div>
       </div>
+      <div class="dash-card vermelho">
+        <div class="dash-icon">🚫</div>
+        <div class="dash-label">Taxa de Cancelamento</div>
+        <div class="dash-value" id="dash-kpi-cancel-pct">—</div>
+        <div class="goal-bar-wrap">
+          <div class="goal-bar" id="dash-kpi-cancel-bar" style="width:0%"></div>
+        </div>
+        <div class="dash-sub" id="dash-kpi-cancel-status">Defina a meta</div>
+        <div class="dash-sub" id="dash-kpi-cancel-meta-real">Meta — • Realizado —</div>
+        <div class="goal-edit-wrap">
+          <input type="number" id="meta_kpi_cancelamento_max" placeholder="Meta taxa de cancelamento (%)" min="0" max="100" step="0.1" onblur="salvarMetasKPI()">
+          <button class="btn btn-secondary btn-sm" onclick="salvarMetasKPI()">Salvar</button>
+        </div>
+      </div>
       <div class="dash-card">
         <div class="dash-icon">📊</div>
         <div class="dash-label">Meta de Margem</div>
@@ -3948,18 +3948,18 @@ thead .col-sticky-right {
           <button class="btn btn-secondary btn-sm" onclick="salvarMetasKPI()">Salvar</button>
         </div>
       </div>
-      <div class="dash-card vermelho">
-        <div class="dash-icon">🚫</div>
-        <div class="dash-label">Taxa de Cancelamento</div>
-        <div class="dash-value" id="dash-kpi-cancel-pct">—</div>
+      <div class="dash-card">
+        <div class="dash-icon">🎯</div>
+        <div class="dash-label">Meta Mensal (Lucro)</div>
+        <div class="dash-value" id="dash-meta-pct">—</div>
         <div class="goal-bar-wrap">
-          <div class="goal-bar" id="dash-kpi-cancel-bar" style="width:0%"></div>
+          <div class="goal-bar" id="dash-meta-bar" style="width:0%"></div>
         </div>
-        <div class="dash-sub" id="dash-kpi-cancel-status">Defina a meta</div>
-        <div class="dash-sub" id="dash-kpi-cancel-meta-real">Meta — • Realizado —</div>
+        <div class="dash-sub" id="dash-meta-gap">Faltam —</div>
+        <div class="dash-sub" id="dash-meta-projecao">Projeção: —</div>
         <div class="goal-edit-wrap">
-          <input type="number" id="meta_kpi_cancelamento_max" placeholder="Meta taxa de cancelamento (%)" min="0" max="100" step="0.1" onblur="salvarMetasKPI()">
-          <button class="btn btn-secondary btn-sm" onclick="salvarMetasKPI()">Salvar</button>
+          <input type="number" id="inputMeta" placeholder="R$ meta..." min="0" step="100">
+          <button class="btn btn-secondary btn-sm" data-action="salvar-meta">✔</button>
         </div>
       </div>
       <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('qualidade-dados')">
