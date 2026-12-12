@@ -5010,7 +5010,7 @@ thead .col-sticky-right {
        ALERTAS DE PAGAMENTO — CAPTAÇÕES CONFIRMADAS
   =========================================== -->
   <section id="sec-alertas-captacao" class="calc-section" style="border-color:rgba(212,175,55,0.40);">
-    <button id="alertasCaptacaoFloatBtn" onclick="toggleAlertasCaptacao()" title="Minimizar alertas" aria-label="Minimizar alertas">−</button>
+    <button id="alertasCaptacaoFloatBtn" onclick="toggleAlertasCaptacao()" title="Maximizar alertas" aria-label="Maximizar alertas">⤢</button>
     <div class="section-title" style="align-items:center;flex-wrap:wrap;gap:10px;">
       🔔 Alertas de Pagamento — Captações Confirmadas
       <span id="alertas-captacao-badge" style="display:none;background:var(--vermelho,#e74c3c);color:#fff;border-radius:20px;padding:1px 10px;font-size:0.78em;font-weight:700;"></span>
@@ -5019,7 +5019,7 @@ thead .col-sticky-right {
         <button class="btn btn-secondary btn-sm" onclick="renderAlertasPagamentoCaptacao()" title="Atualizar alertas">🔄 Atualizar</button>
       </span>
     </div>
-    <div id="alertas-captacao-container">
+    <div id="alertas-captacao-container" style="display:none;">
       <p style="color:var(--cor-sub);font-size:0.85em;">Carregando alertas...</p>
     </div>
   </section>
@@ -20114,8 +20114,8 @@ function toggleAlertasCaptacao() {
   if (!content || !btn) return;
   var collapsed = content.style.display === 'none';
   content.style.display = collapsed ? '' : 'none';
-  btn.textContent = collapsed ? '−' : '+';
-  btn.title = collapsed ? 'Minimizar alertas' : 'Expandir alertas';
+  btn.textContent = collapsed ? '−' : '⤢';
+  btn.title = collapsed ? 'Minimizar alertas' : 'Maximizar alertas';
   btn.setAttribute('aria-label', btn.title);
 }
 
