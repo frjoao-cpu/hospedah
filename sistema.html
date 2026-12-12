@@ -12198,14 +12198,6 @@ window.gerarInsightsIAAnual = function gerarInsightsIAAnual() {
         receitaPct: totalVenda > 0 ? parseFloat(((dd.receita / totalVenda) * 100).toFixed(0)) : 0,
         avalMedia: null
       };
-
-      window.limparInsightsIAAnual = function limparInsightsIAAnual() {
-        var result = document.getElementById('vaAiInsightsResult');
-        if (!result) return;
-        result.innerHTML = '';
-        result.style.display = 'none';
-        if (typeof mostrarToast === 'function') mostrarToast('🧹 Análise limpa.', 'success');
-      };
     });
 
     var melhorMes = mensal.reduce(function (best, cur) { return cur.venda > best.venda ? cur : best; }, mensal[0]);
@@ -12305,6 +12297,14 @@ window.gerarInsightsIAAnual = function gerarInsightsIAAnual() {
       btn.innerHTML = '✨ IA';
     }
   }
+};
+
+window.limparInsightsIAAnual = function limparInsightsIAAnual() {
+  var result = document.getElementById('vaAiInsightsResult');
+  if (!result) return;
+  result.innerHTML = '';
+  result.style.display = 'none';
+  if (typeof mostrarToast === 'function') mostrarToast('🧹 Análise limpa.', 'success');
 };
 
 /* ---------- Automações recorrentes da seção ---------- */
