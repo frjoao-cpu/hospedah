@@ -3976,7 +3976,7 @@ thead .col-sticky-right {
         <div class="kpi-goals-panels" id="dash-kpi-goals-status"></div>
         <div class="goal-edit-wrap">
           <input type="number" id="meta_kpi_reservas" placeholder="Meta por reservas" min="0" step="1">
-          <input type="number" id="meta_kpi_comissao_recebida" placeholder="Meta comissão recebida R$" min="0" step="100">
+          <input type="number" id="meta_kpi_margem" placeholder="Meta de margem R$" min="0" step="100">
         </div>
         <div class="goal-edit-wrap">
           <input type="number" id="meta_kpi_lucro" placeholder="Meta lucro R$" min="0" step="100">
@@ -3999,8 +3999,8 @@ thead .col-sticky-right {
               '<span class="kpi-col kpi-col-status neutral"><em>Status</em><strong class="kpi-goal-gap neutral">Defina a meta</strong><small>Aguardando atualização</small></span>' +
               '<div class="kpi-goal-track"><div class="kpi-goal-bar neutral" style="width:0%"></div></div>' +
             '</div>',
-            '<div class="kpi-goal-item kpi-comissao" title="Comissão Recebida">' +
-              '<span class="kpi-goal-name">Comissão Recebida</span>' +
+            '<div class="kpi-goal-item kpi-comissao" title="Meta de Margem">' +
+              '<span class="kpi-goal-name">Meta de Margem</span>' +
               '<span class="kpi-col kpi-col-meta"><em>Meta</em><strong>Defina a meta</strong></span>' +
               '<span class="kpi-col kpi-col-realizado"><em>Realizado</em><strong>R$ 0,00</strong></span>' +
               '<span class="kpi-col kpi-col-margem"><em>Margem</em><strong>—</strong></span>' +
@@ -9632,12 +9632,16 @@ function _parseMetasKPI() {
     var n = parseFloat(s);
     return isFinite(n) ? n : 0;
   }
-  var padrao = { reservas: 20, comissaoRecebida: 10000, lucro: 8000, cancelamentoMaxPct: 10 };
+  var padrao = { reservas: 20, margem: 10000, lucro: 8000, cancelamentoMaxPct: 10 };
   try {
     var raw = JSON.parse(localStorage.getItem(DASH_KPI_GOALS_KEY) || '{}') || {};
+    var margemSalva = _toNumberInputBR(raw.margem);
+    if (!(margemSalva > 0) && raw.comissaoRecebida !== undefined) {
+      margemSalva = _toNumberInputBR(raw.comissaoRecebida);
+    }
     return {
       reservas: Math.max(0, parseInt(_toNumberInputBR(raw.reservas), 10) || padrao.reservas),
-      comissaoRecebida: Math.max(0, _toNumberInputBR(raw.comissaoRecebida) || padrao.comissaoRecebida),
+      margem: Math.max(0, margemSalva || padrao.margem),
       lucro: Math.max(0, _toNumberInputBR(raw.lucro) || padrao.lucro),
       cancelamentoMaxPct: Math.max(0, Math.min(100, _toNumberInputBR(raw.cancelamentoMaxPct) || padrao.cancelamentoMaxPct))
     };
@@ -9654,7 +9658,7 @@ function _setValIfExists(id, v) {
 function _renderKpiGoalsStatus(metrics) {
   var metas = _parseMetasKPI();
   _setValIfExists('meta_kpi_reservas', metas.reservas);
-  _setValIfExists('meta_kpi_comissao_recebida', metas.comissaoRecebida);
+  _setValIfExists('meta_kpi_margem', metas.margem);
   _setValIfExists('meta_kpi_lucro', metas.lucro);
   _setValIfExists('meta_kpi_cancelamento_max', metas.cancelamentoMaxPct);
 
@@ -9734,15 +9738,15 @@ function _renderKpiGoalsStatus(metrics) {
       'Meta por Reservas • Meta: ' + (metas.reservas > 0 ? metas.reservas : 'não definida') + ' • Realizado: ' + reservasValidas + ' • ' + (metas.reservas > 0 ? _statusPadrao(metas.reservas - reservasValidas, function(v){ return String(v); }) : 'Defina a meta')
     ),
     _itemCfg(
-      'Comissão Recebida',
+      'Meta de Margem',
       'kpi-comissao',
-      metas.comissaoRecebida > 0,
-      metas.comissaoRecebida > 0 ? formatBRL(metas.comissaoRecebida) : 'Defina a meta',
-      formatBRL(metrics.comissaoRecebida),
-      metas.comissaoRecebida > 0 ? (metrics.comissaoRecebida / metas.comissaoRecebida) * 100 : 0,
-      metas.comissaoRecebida > 0 ? _statusPadrao(metas.comissaoRecebida - metrics.comissaoRecebida, formatBRL) : 'Defina a meta',
-      metrics.comissaoRecebida >= metas.comissaoRecebida,
-      'Comissão Recebida • Meta: ' + (metas.comissaoRecebida > 0 ? formatBRL(metas.comissaoRecebida) : 'não definida') + ' • Realizado: ' + formatBRL(metrics.comissaoRecebida) + ' • ' + (metas.comissaoRecebida > 0 ? _statusPadrao(metas.comissaoRecebida - metrics.comissaoRecebida, formatBRL) : 'Defina a meta')
+      metas.margem > 0,
+      metas.margem > 0 ? formatBRL(metas.margem) : 'Defina a meta',
+      formatBRL(metrics.margemTotal || 0),
+      metas.margem > 0 ? ((metrics.margemTotal || 0) / metas.margem) * 100 : 0,
+      metas.margem > 0 ? _statusPadrao(metas.margem - (metrics.margemTotal || 0), formatBRL) : 'Defina a meta',
+      (metrics.margemTotal || 0) >= metas.margem,
+      'Meta de Margem • Meta: ' + (metas.margem > 0 ? formatBRL(metas.margem) : 'não definida') + ' • Realizado: ' + formatBRL(metrics.margemTotal || 0) + ' • ' + (metas.margem > 0 ? _statusPadrao(metas.margem - (metrics.margemTotal || 0), formatBRL) : 'Defina a meta')
     ),
     _itemCfg(
       'Lucro',
@@ -9773,7 +9777,7 @@ function _renderKpiGoalsStatus(metrics) {
   ];
 
   var margemReservas = reservasValidas - metas.reservas;
-  var margemComissao = metrics.comissaoRecebida - metas.comissaoRecebida;
+  var margemComissao = (metrics.margemTotal || 0) - metas.margem;
   var margemLucro = metrics.lucroTotal - metas.lucro;
   var margemCancel = metas.cancelamentoMaxPct - cancelPct; // positivo = melhor que a meta
 
@@ -9882,18 +9886,20 @@ function atualizarDashboard() {
   var somaAval = metricas.somaAval;
   var countAval = metricas.countAval;
 
+  /* Margem total: comissão das reservas + margem de cotas vendidas */
+  var margemTotalIndicador = comissao;
+  (Array.isArray(cotasVendas) ? cotasVendas : []).forEach(function (c) {
+    if (c.status === 'cancelada') return;
+    margemTotalIndicador += parseFloat(c.margem || 0);
+  });
+  comissao = margemTotalIndicador;
+
   /* Atualiza Metas por Indicador cedo para não depender de blocos posteriores */
   _renderKpiGoalsStatus({
     total: total,
     canceladas: canceladas,
-    comissaoRecebida: comissaoRecebida,
+    margemTotal: margemTotalIndicador,
     lucroTotal: lucroTotal
-  });
-
-  /* Inclui margem de cotas vendidas (não canceladas) em Comissão Gerada */
-  (Array.isArray(cotasVendas) ? cotasVendas : []).forEach(function (c) {
-    if (c.status === 'cancelada') return;
-    comissao += parseFloat(c.margem || 0);
   });
 
   var pendente = _comissaoPendente(comissao, comissaoRecebida);
@@ -13024,7 +13030,7 @@ function salvarMetasKPI() {
   }
   var metas = {
     reservas: Math.max(0, parseInt(_toNumberInputBR((document.getElementById('meta_kpi_reservas') || {}).value), 10) || 0),
-    comissaoRecebida: Math.max(0, _toNumberInputBR((document.getElementById('meta_kpi_comissao_recebida') || {}).value)),
+    margem: Math.max(0, _toNumberInputBR((document.getElementById('meta_kpi_margem') || {}).value)),
     lucro: Math.max(0, _toNumberInputBR((document.getElementById('meta_kpi_lucro') || {}).value)),
     cancelamentoMaxPct: Math.max(0, Math.min(100, _toNumberInputBR((document.getElementById('meta_kpi_cancelamento_max') || {}).value)))
   };
