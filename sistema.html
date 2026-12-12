@@ -3863,12 +3863,13 @@ thead .col-sticky-right {
         <div class="dash-value" id="dash-ticket-medio">R$ 0,00</div>
         <div class="dash-sub" id="dash-ticket-base">Base: 0 venda</div>
       </div>
-      <div class="dash-card" id="dash-card-score" style="cursor:pointer;" data-action="toggle-score-detalhe" title="Clique para ver os fatores">
-        <div class="dash-icon" id="dash-score-emoji">⚪</div>
-        <div class="dash-label">Score Financeiro</div>
-        <div class="dash-value" id="dash-score-nivel" style="font-size:0.95em;">—</div>
-        <div id="dash-score-detalhe" style="display:none;">
-          <div id="dash-score-fatores"></div>
+      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('previsao-caixa')">
+        <div class="dash-icon">🔮</div>
+        <div class="dash-label">Previsão de Caixa</div>
+        <div class="dash-mini-table">
+          <div class="dash-mini-row"><span>30 dias</span><strong id="dash-proj-30">R$ 0,00</strong></div>
+          <div class="dash-mini-row"><span>60 dias</span><strong id="dash-proj-60">R$ 0,00</strong></div>
+          <div class="dash-mini-row"><span>90 dias</span><strong id="dash-proj-90">R$ 0,00</strong></div>
         </div>
       </div>
       <div class="dash-card">
@@ -3960,13 +3961,12 @@ thead .col-sticky-right {
         <div class="dash-value" id="dash-saldo-caixa">R$ 0,00</div>
         <div style="font-size:0.7em;color:var(--cor-sub);margin-top:4px;">Período filtrado</div>
       </div>
-      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('previsao-caixa')">
-        <div class="dash-icon">🔮</div>
-        <div class="dash-label">Previsão de Caixa</div>
-        <div class="dash-mini-table">
-          <div class="dash-mini-row"><span>30 dias</span><strong id="dash-proj-30">R$ 0,00</strong></div>
-          <div class="dash-mini-row"><span>60 dias</span><strong id="dash-proj-60">R$ 0,00</strong></div>
-          <div class="dash-mini-row"><span>90 dias</span><strong id="dash-proj-90">R$ 0,00</strong></div>
+      <div class="dash-card" id="dash-card-score" style="cursor:pointer;" data-action="toggle-score-detalhe" title="Clique para ver os fatores">
+        <div class="dash-icon" id="dash-score-emoji">⚪</div>
+        <div class="dash-label">Score Financeiro</div>
+        <div class="dash-value" id="dash-score-nivel" style="font-size:0.95em;">—</div>
+        <div id="dash-score-detalhe" style="display:none;">
+          <div id="dash-score-fatores"></div>
         </div>
       </div>
       <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('qualidade-dados')">
