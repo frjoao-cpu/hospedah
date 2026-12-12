@@ -4668,11 +4668,12 @@ thead .col-sticky-right {
               <th>Recebido</th>
               <th>Restante</th>
               <th>Status</th>
+              <th>Venda</th>
               <th>Dar Baixa</th>
             </tr>
           </thead>
           <tbody id="bodyParcelasAtraso">
-            <tr><td colspan="11" class="loading-spinner"><div class="spinner"></div> Carregando...</td></tr>
+            <tr><td colspan="12" class="loading-spinner"><div class="spinner"></div> Carregando...</td></tr>
           </tbody>
         </table>
       </div>
@@ -10535,7 +10536,7 @@ function carregarParcelasAtraso() {
   parcelas.sort(function (a, b) { return a.mes < b.mes ? -1 : a.mes > b.mes ? 1 : 0; });
 
   if (!parcelas.length) {
-    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--cor-sub);">✅ Nenhuma parcela em atraso</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:var(--cor-sub);">✅ Nenhuma parcela em atraso</td></tr>';
     return;
   }
 
@@ -10545,8 +10546,12 @@ function carregarParcelasAtraso() {
     var statusTxt = p.isLate ? 'vencido' : p.status;
     var statusCls = p.isLate ? 's-vencido' : ('s-' + esc(p.status));
     var labelEsc = p.label ? p.label.replace(/\\/g, '\\\\').replace(/'/g, "\\'") : '';
+    var reservaIdEsc = String(p.reservaId || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     var btnBaixa = p.parcelIdx >= 0
       ? '<button class="btn btn-success btn-sm" onclick="abrirModalBaixaLocal(\'' + escapeHtml(String(p.reservaId)) + '\',' + p.parcelIdx + ',\'' + labelEsc + '\',\'' + p.mes + '\',' + p.valor + ',' + p.recebido + ')">💳 Dar Baixa</button>'
+      : '';
+    var btnVenda = p.reservaId
+      ? '<button class="btn btn-secondary btn-sm" onclick="abrirVendaAtraso(\'' + reservaIdEsc + '\')">🔎 Ver venda</button>'
       : '';
     return '<tr' + (p.isLate ? ' class="row-atraso"' : '') + '>'
       + '<td data-label="Hóspede / Resort">' + esc(p.label) + '</td>'
@@ -10559,9 +10564,24 @@ function carregarParcelasAtraso() {
       + '<td data-label="Recebido">' + fmtMoney(p.recebido) + '</td>'
       + '<td data-label="Restante" style="color:#e57373;font-weight:600;">' + fmtMoney(restante) + '</td>'
       + '<td data-label="Status"><span class="status-badge ' + statusCls + '"' + (p.isLate ? ' style="background:rgba(231,76,60,0.18);color:#ff8a80;border:1px solid rgba(231,76,60,0.4);padding:2px 8px;border-radius:999px;font-weight:700;"' : '') + '>' + esc(statusTxt) + '</span></td>'
+      + '<td data-label="Venda">' + btnVenda + '</td>'
       + '<td data-label="Dar Baixa">' + btnBaixa + '</td>'
       + '</tr>';
   }).join('');
+}
+
+function abrirVendaAtraso(reservaId) {
+  if (!reservaId) return;
+  var reserva = (Array.isArray(reservas) ? reservas : []).find(function (r) { return r.id === reservaId; });
+  if (!reserva) {
+    mostrarToast('⚠️ Venda da reserva não encontrada.', 'error');
+    return;
+  }
+  window.location.hash = '#reservas';
+  var buscaEl = document.getElementById('f_busca');
+  if (buscaEl) buscaEl.value = reserva.cliente || '';
+  if (typeof renderTabela === 'function') renderTabela();
+  if (typeof abrirEdicao === 'function') abrirEdicao(reservaId);
 }
 
 function fmtMesRef(dateStr) {
