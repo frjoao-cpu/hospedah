@@ -3899,6 +3899,34 @@ thead .col-sticky-right {
           <button class="btn btn-secondary btn-sm" onclick="salvarMetasKPI()">Salvar metas KPI</button>
         </div>
       </div>
+      <script>
+        (function() {
+          var box = document.getElementById('dash-kpi-goals-status');
+          if (!box || box.children.length) return;
+          box.innerHTML = [
+            '<div class="kpi-goal-item kpi-reservas" title="Meta por Reservas">' +
+              '<span class="kpi-goal-name">Meta por Reservas</span>' +
+              '<div class="kpi-goal-values"><div class="kpi-goal-meta"><em>Meta</em><strong>Defina a meta</strong></div><div class="kpi-goal-realizado"><em>Realizado</em><strong>0</strong></div></div>' +
+              '<div class="kpi-goal-track"><div class="kpi-goal-bar risk" style="width:0%"></div></div>' +
+              '<span class="kpi-goal-gap risk">Defina a meta</span><span class="kpi-goal-margin">Margem: -0</span><span class="kpi-goal-updated">Aguardando atualização</span></div>',
+            '<div class="kpi-goal-item kpi-comissao" title="Comissão Recebida">' +
+              '<span class="kpi-goal-name">Comissão Recebida</span>' +
+              '<div class="kpi-goal-values"><div class="kpi-goal-meta"><em>Meta</em><strong>Defina a meta</strong></div><div class="kpi-goal-realizado"><em>Realizado</em><strong>R$ 0,00</strong></div></div>' +
+              '<div class="kpi-goal-track"><div class="kpi-goal-bar risk" style="width:0%"></div></div>' +
+              '<span class="kpi-goal-gap risk">Defina a meta</span><span class="kpi-goal-margin">Margem: -R$ 0,00</span><span class="kpi-goal-updated">Aguardando atualização</span></div>',
+            '<div class="kpi-goal-item kpi-lucro" title="Lucro">' +
+              '<span class="kpi-goal-name">Lucro</span>' +
+              '<div class="kpi-goal-values"><div class="kpi-goal-meta"><em>Meta</em><strong>Defina a meta</strong></div><div class="kpi-goal-realizado"><em>Realizado</em><strong>R$ 0,00</strong></div></div>' +
+              '<div class="kpi-goal-track"><div class="kpi-goal-bar risk" style="width:0%"></div></div>' +
+              '<span class="kpi-goal-gap risk">Defina a meta</span><span class="kpi-goal-margin">Margem: -R$ 0,00</span><span class="kpi-goal-updated">Aguardando atualização</span></div>',
+            '<div class="kpi-goal-item kpi-cancelamento" title="Taxa de Cancelamento">' +
+              '<span class="kpi-goal-name">Taxa de Cancelamento</span>' +
+              '<div class="kpi-goal-values"><div class="kpi-goal-meta"><em>Meta</em><strong>Defina a meta</strong></div><div class="kpi-goal-realizado"><em>Realizado</em><strong>0,0%</strong></div></div>' +
+              '<div class="kpi-goal-track"><div class="kpi-goal-bar ok" style="width:0%"></div></div>' +
+              '<span class="kpi-goal-gap ok">Defina a meta</span><span class="kpi-goal-margin">Margem: +0,0 p.p.</span><span class="kpi-goal-updated">Aguardando atualização</span></div>'
+          ].join('');
+        })();
+      </script>
       <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('qualidade-dados')">
         <div class="dash-icon">🧪</div>
         <div class="dash-label">Qualidade de Dados</div>
