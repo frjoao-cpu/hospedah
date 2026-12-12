@@ -187,6 +187,34 @@
         { "id": "y752mvd", "ext": "jpeg" },
         { "id": "qDYmnf4", "ext": "jpeg" }
       ]
+    },
+    {
+      "slug": "ondaspraia",
+      "emoji": "🌊",
+      "name": "Ondas Praia Resort 01 dormitório",
+      "title": "Ondas Praia Resort 01 dormitório - HOSPEDAH",
+      "description": "Ondas Praia Resort 01 dormitório em Porto Seguro-BA: conforto premium, lazer completo e experiência exclusiva à beira-mar.",
+      "schemaDescription": "Resort com estrutura de alto padrão, área de lazer completa e acomodações de 01 dormitório em Porto Seguro-BA.",
+      "city": "Porto Seguro",
+      "state": "BA",
+      "ogImage": "https://i.imgur.com/j7PixWr.jpeg",
+      "whatsappMessage": "Olá! Tenho interesse no Ondas Praia Resort 01 dormitório. Pode me enviar mais informações e valores?",
+      "images": [
+        { "id": "j7PixWr", "ext": "jpeg" },
+        { "id": "3tXmcwJ", "ext": "jpeg" },
+        { "id": "xr10kgq", "ext": "jpeg" },
+        { "id": "YDv6Hun", "ext": "jpeg" },
+        { "id": "bXFMkkD", "ext": "jpeg" },
+        { "id": "2j5dr8c", "ext": "jpeg" },
+        { "id": "ivFBquK", "ext": "jpeg" },
+        { "id": "AN48uhq", "ext": "jpeg" },
+        { "id": "Bo0h8sp", "ext": "jpeg" },
+        { "id": "8KNUmgF", "ext": "jpeg" },
+        { "id": "m2w4R0b", "ext": "jpeg" },
+        { "id": "iOofSnN", "ext": "jpeg" },
+        { "id": "xNabuBC", "ext": "jpeg" },
+        { "id": "vw3HzZZ", "ext": "jpeg" }
+      ]
     }
   ]
 }
