@@ -2278,6 +2278,130 @@ thead .col-sticky-right {
 }
 
 /* ==========================================
+   METAS POR INDICADOR — PAINEL DIGITAL
+========================================== */
+#dash-card-kpi-goals {
+  overflow: visible;
+}
+.kpi-goals-panels {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.kpi-goal-item {
+  position: relative;
+  border-radius: 10px;
+  padding: 9px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.03);
+  text-align: left;
+  cursor: help;
+}
+.kpi-goal-item.kpi-reservas {
+  border-color: rgba(77,166,255,0.4);
+  background: rgba(77,166,255,0.08);
+}
+.kpi-goal-item.kpi-comissao {
+  border-color: rgba(46,204,113,0.4);
+  background: rgba(46,204,113,0.08);
+}
+.kpi-goal-item.kpi-lucro {
+  border-color: rgba(155,89,182,0.4);
+  background: rgba(155,89,182,0.1);
+}
+.kpi-goal-item.kpi-cancelamento {
+  border-color: rgba(231,76,60,0.4);
+  background: rgba(231,76,60,0.08);
+}
+.kpi-goal-name {
+  display: block;
+  font-size: 0.68em;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #d7e5ff;
+  margin-bottom: 5px;
+}
+.kpi-goal-values {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+.kpi-goal-meta,
+.kpi-goal-realizado {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.kpi-goal-values em {
+  font-style: normal;
+  font-size: 0.62em;
+  color: rgba(255,255,255,0.75);
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+}
+.kpi-goal-values strong {
+  font-size: 0.8em;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+.kpi-goal-track {
+  margin-top: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.25);
+  overflow: hidden;
+}
+.kpi-goal-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+}
+.kpi-goal-item.kpi-reservas .kpi-goal-bar { background: #4da6ff; }
+.kpi-goal-item.kpi-comissao .kpi-goal-bar { background: #2ecc71; }
+.kpi-goal-item.kpi-lucro .kpi-goal-bar { background: #b37ad8; }
+.kpi-goal-item.kpi-cancelamento .kpi-goal-bar { background: #ff7b72; }
+.kpi-goal-gap {
+  margin-top: 5px;
+  display: block;
+  font-size: 0.66em;
+  color: #d7e5ff;
+}
+.kpi-goal-gap.ok { color: #8df0b5; }
+.kpi-goal-gap.risk { color: #ffb0ab; }
+.kpi-goal-margin {
+  margin-top: 2px;
+  display: block;
+  font-size: 0.64em;
+  color: rgba(255,255,255,0.82);
+}
+.kpi-goal-item::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  background: #0b1c3d;
+  color: #fff;
+  border: 1px solid rgba(212,175,55,0.45);
+  border-radius: 6px;
+  padding: 6px 8px;
+  white-space: nowrap;
+  font-size: 0.7em;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 20;
+}
+.kpi-goal-item:hover::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ==========================================
    AVALIAÇÃO POR ESTRELAS
 ========================================== */
 .stars-display {
@@ -3751,17 +3875,17 @@ thead .col-sticky-right {
           <div class="dash-mini-row"><span>90 dias</span><strong id="dash-proj-90">R$ 0,00</strong></div>
         </div>
       </div>
-      <div class="dash-card">
+      <div class="dash-card" id="dash-card-kpi-goals">
         <div class="dash-icon">🎛️</div>
         <div class="dash-label">Metas por Indicador</div>
-        <div class="dash-mini-table" id="dash-kpi-goals-status"></div>
+        <div class="kpi-goals-panels" id="dash-kpi-goals-status"></div>
         <div class="goal-edit-wrap">
-          <input type="number" id="meta_kpi_reservas" placeholder="Meta reservas" min="0" step="1">
-          <input type="number" id="meta_kpi_comissao_recebida" placeholder="Meta comissão R$" min="0" step="100">
+          <input type="number" id="meta_kpi_reservas" placeholder="Meta por reservas" min="0" step="1">
+          <input type="number" id="meta_kpi_comissao_recebida" placeholder="Meta comissão recebida R$" min="0" step="100">
         </div>
         <div class="goal-edit-wrap">
           <input type="number" id="meta_kpi_lucro" placeholder="Meta lucro R$" min="0" step="100">
-          <input type="number" id="meta_kpi_cancelamento_max" placeholder="Cancelamento máx. %" min="0" max="100" step="1">
+          <input type="number" id="meta_kpi_cancelamento_max" placeholder="Meta taxa de cancelamento (%)" min="0" max="100" step="1">
         </div>
         <div class="goal-edit-wrap">
           <button class="btn btn-secondary btn-sm" onclick="salvarMetasKPI()">Salvar metas KPI</button>
@@ -9385,15 +9509,113 @@ function _renderKpiGoalsStatus(metrics) {
   _setValIfExists('meta_kpi_lucro', metas.lucro);
   _setValIfExists('meta_kpi_cancelamento_max', metas.cancelamentoMaxPct);
 
-  var cancelPct = metrics.total > 0 ? (metrics.canceladas / metrics.total) * 100 : 0;
+  var totalComCanceladas = (metrics.total || 0) + (metrics.canceladas || 0);
+  var cancelPct = totalComCanceladas > 0 ? (metrics.canceladas / totalComCanceladas) * 100 : 0;
   var box = document.getElementById('dash-kpi-goals-status');
   if (!box) return;
-  box.innerHTML = [
-    '<div class="dash-mini-row"><span>Reservas</span><strong class="' + (metrics.total >= metas.reservas ? 'ok' : 'risk') + '">' + metrics.total + '/' + metas.reservas + '</strong></div>',
-    '<div class="dash-mini-row"><span>Comissão recebida</span><strong class="' + (metrics.comissaoRecebida >= metas.comissaoRecebida ? 'ok' : 'risk') + '">' + formatBRL(metrics.comissaoRecebida) + '</strong></div>',
-    '<div class="dash-mini-row"><span>Lucro</span><strong class="' + (metrics.lucroTotal >= metas.lucro ? 'ok' : 'risk') + '">' + formatBRL(metrics.lucroTotal) + '</strong></div>',
-    '<div class="dash-mini-row"><span>Cancelamento</span><strong class="' + (cancelPct <= metas.cancelamentoMaxPct ? 'ok' : 'risk') + '">' + cancelPct.toFixed(1) + '%</strong></div>'
-  ].join('');
+
+  function _clampPct(n) {
+    return Math.max(0, Math.min(100, n));
+  }
+  function _escAttr(txt) {
+    return String(txt || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+  function _itemCfg(nome, classe, metaValor, realizadoValor, pct, gapLabel, isOk, tooltip) {
+    return {
+      nome: nome,
+      classe: classe,
+      metaValor: metaValor,
+      realizadoValor: realizadoValor,
+      pct: _clampPct(pct),
+      gapLabel: gapLabel,
+      margemLabel: '',
+      isOk: isOk,
+      tooltip: tooltip
+    };
+  }
+  function _renderItem(cfg) {
+    return '' +
+      '<div class="kpi-goal-item ' + cfg.classe + '" data-tooltip="' + _escAttr(cfg.tooltip) + '" title="' + _escAttr(cfg.nome) + '">' +
+        '<span class="kpi-goal-name">' + cfg.nome + '</span>' +
+        '<div class="kpi-goal-values">' +
+          '<div class="kpi-goal-meta"><em>Meta</em><strong>' + cfg.metaValor + '</strong></div>' +
+          '<div class="kpi-goal-realizado"><em>Realizado</em><strong>' + cfg.realizadoValor + '</strong></div>' +
+        '</div>' +
+        '<div class="kpi-goal-track"><div class="kpi-goal-bar" style="width:' + cfg.pct.toFixed(1) + '%"></div></div>' +
+        '<span class="kpi-goal-gap ' + (cfg.isOk ? 'ok' : 'risk') + '">' + cfg.gapLabel + '</span>' +
+        '<span class="kpi-goal-margin">' + cfg.margemLabel + '</span>' +
+      '</div>';
+  }
+
+  var faltaReservas = Math.max(0, metas.reservas - metrics.total);
+  var faltaComissao = Math.max(0, metas.comissaoRecebida - metrics.comissaoRecebida);
+  var faltaLucro = Math.max(0, metas.lucro - metrics.lucroTotal);
+  var excessoCancel = Math.max(0, cancelPct - metas.cancelamentoMaxPct);
+  var folgaCancel = Math.max(0, metas.cancelamentoMaxPct - cancelPct);
+
+  var items = [
+    _itemCfg(
+      'Meta por Reservas',
+      'kpi-reservas',
+      String(metas.reservas),
+      String(metrics.total),
+      metas.reservas > 0 ? (metrics.total / metas.reservas) * 100 : 0,
+      faltaReservas > 0 ? ('Faltam ' + faltaReservas) : 'Meta atingida ✅',
+      metrics.total >= metas.reservas,
+      'Meta por Reservas • Meta: ' + metas.reservas + ' • Realizado: ' + metrics.total + ' • ' + (faltaReservas > 0 ? ('Faltam ' + faltaReservas) : 'Meta atingida')
+    ),
+    _itemCfg(
+      'Comissão Recebida',
+      'kpi-comissao',
+      formatBRL(metas.comissaoRecebida),
+      formatBRL(metrics.comissaoRecebida),
+      metas.comissaoRecebida > 0 ? (metrics.comissaoRecebida / metas.comissaoRecebida) * 100 : 0,
+      faltaComissao > 0 ? ('Faltam ' + formatBRL(faltaComissao)) : 'Meta atingida ✅',
+      metrics.comissaoRecebida >= metas.comissaoRecebida,
+      'Comissão Recebida • Meta: ' + formatBRL(metas.comissaoRecebida) + ' • Realizado: ' + formatBRL(metrics.comissaoRecebida) + ' • ' + (faltaComissao > 0 ? ('Faltam ' + formatBRL(faltaComissao)) : 'Meta atingida')
+    ),
+    _itemCfg(
+      'Lucro',
+      'kpi-lucro',
+      formatBRL(metas.lucro),
+      formatBRL(metrics.lucroTotal),
+      metas.lucro > 0 ? (metrics.lucroTotal / metas.lucro) * 100 : 0,
+      faltaLucro > 0 ? ('Faltam ' + formatBRL(faltaLucro)) : 'Meta atingida ✅',
+      metrics.lucroTotal >= metas.lucro,
+      'Lucro • Meta: ' + formatBRL(metas.lucro) + ' • Realizado: ' + formatBRL(metrics.lucroTotal) + ' • ' + (faltaLucro > 0 ? ('Faltam ' + formatBRL(faltaLucro)) : 'Meta atingida')
+    ),
+    _itemCfg(
+      'Taxa de Cancelamento',
+      'kpi-cancelamento',
+      metas.cancelamentoMaxPct.toFixed(1) + '%',
+      cancelPct.toFixed(1) + '%',
+      metas.cancelamentoMaxPct > 0 ? (cancelPct / metas.cancelamentoMaxPct) * 100 : 0,
+      excessoCancel > 0 ? ('Acima em ' + excessoCancel.toFixed(1) + ' p.p.') : ('Folga de ' + folgaCancel.toFixed(1) + ' p.p.'),
+      cancelPct <= metas.cancelamentoMaxPct,
+      'Taxa de Cancelamento • Meta máxima: ' + metas.cancelamentoMaxPct.toFixed(1) + '% • Realizado: ' + cancelPct.toFixed(1) + '% • ' + (excessoCancel > 0 ? ('Acima em ' + excessoCancel.toFixed(1) + ' p.p.') : ('Folga de ' + folgaCancel.toFixed(1) + ' p.p.'))
+    )
+  ];
+
+  var margemReservas = metrics.total - metas.reservas;
+  var margemComissao = metrics.comissaoRecebida - metas.comissaoRecebida;
+  var margemLucro = metrics.lucroTotal - metas.lucro;
+  var margemCancel = metas.cancelamentoMaxPct - cancelPct; // positivo = melhor que a meta
+
+  items[0].margemLabel = 'Margem: ' + (margemReservas >= 0 ? '+' : '-') + Math.abs(margemReservas);
+  items[1].margemLabel = 'Margem: ' + (margemComissao >= 0 ? '+' : '-') + formatBRL(Math.abs(margemComissao));
+  items[2].margemLabel = 'Margem: ' + (margemLucro >= 0 ? '+' : '-') + formatBRL(Math.abs(margemLucro));
+  items[3].margemLabel = 'Margem: ' + (margemCancel >= 0 ? '+' : '-') + Math.abs(margemCancel).toFixed(1) + ' p.p.';
+
+  items[0].tooltip += ' • ' + items[0].margemLabel;
+  items[1].tooltip += ' • ' + items[1].margemLabel;
+  items[2].tooltip += ' • ' + items[2].margemLabel;
+  items[3].tooltip += ' • ' + items[3].margemLabel;
+
+  box.innerHTML = items.map(_renderItem).join('');
 }
 
 function _forecastSaldoCaixa(dias, saldoAtual) {
