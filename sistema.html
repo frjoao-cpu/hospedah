@@ -496,7 +496,7 @@ body {
 ========================================== */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 12px;
   margin-bottom: 24px;
   align-items: stretch;
@@ -510,6 +510,7 @@ body {
   text-align: center;
   transition: transform 0.2s, box-shadow 0.2s;
   height: 100%;
+  min-height: 152px;
 }
 
 .dash-card:hover {
@@ -9642,8 +9643,10 @@ function _renderKpiGoalsStatus(metrics) {
   _setValIfExists('meta_kpi_lucro', metas.lucro);
   _setValIfExists('meta_kpi_cancelamento_max', metas.cancelamentoMaxPct);
 
-  var totalComCanceladas = (metrics.total || 0) + (metrics.canceladas || 0);
-  var cancelPct = totalComCanceladas > 0 ? (metrics.canceladas / totalComCanceladas) * 100 : 0;
+  var totalReservas = Math.max(0, metrics.total || 0);
+  var totalCanceladas = Math.max(0, metrics.canceladas || 0);
+  var reservasValidas = Math.max(0, totalReservas - totalCanceladas);
+  var cancelPct = totalReservas > 0 ? (totalCanceladas / totalReservas) * 100 : 0;
   var box = document.getElementById('dash-kpi-goals-status');
   if (!box) return;
 
@@ -9709,11 +9712,11 @@ function _renderKpiGoalsStatus(metrics) {
       'kpi-reservas',
       metas.reservas > 0,
       metas.reservas > 0 ? String(metas.reservas) : 'Defina a meta',
-      String(metrics.total),
-      metas.reservas > 0 ? (metrics.total / metas.reservas) * 100 : 0,
-      metas.reservas > 0 ? _statusPadrao(metas.reservas - metrics.total, function(v){ return String(v); }) : 'Defina a meta',
-      metrics.total >= metas.reservas,
-      'Meta por Reservas • Meta: ' + (metas.reservas > 0 ? metas.reservas : 'não definida') + ' • Realizado: ' + metrics.total + ' • ' + (metas.reservas > 0 ? _statusPadrao(metas.reservas - metrics.total, function(v){ return String(v); }) : 'Defina a meta')
+      String(reservasValidas),
+      metas.reservas > 0 ? (reservasValidas / metas.reservas) * 100 : 0,
+      metas.reservas > 0 ? _statusPadrao(metas.reservas - reservasValidas, function(v){ return String(v); }) : 'Defina a meta',
+      reservasValidas >= metas.reservas,
+      'Meta por Reservas • Meta: ' + (metas.reservas > 0 ? metas.reservas : 'não definida') + ' • Realizado: ' + reservasValidas + ' • ' + (metas.reservas > 0 ? _statusPadrao(metas.reservas - reservasValidas, function(v){ return String(v); }) : 'Defina a meta')
     ),
     _itemCfg(
       'Comissão Recebida',
@@ -9754,7 +9757,7 @@ function _renderKpiGoalsStatus(metrics) {
     )
   ];
 
-  var margemReservas = metrics.total - metas.reservas;
+  var margemReservas = reservasValidas - metas.reservas;
   var margemComissao = metrics.comissaoRecebida - metas.comissaoRecebida;
   var margemLucro = metrics.lucroTotal - metas.lucro;
   var margemCancel = metas.cancelamentoMaxPct - cancelPct; // positivo = melhor que a meta
