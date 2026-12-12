@@ -10649,7 +10649,8 @@ function carregarParcelasAtraso() {
         dia:       p.dia || null,
         valor:     parseFloat(p.valor),
         recebido:  parseFloat(p.recebido) || 0,
-        status:    p.status || 'pendente'
+        status:    p.status || 'pendente',
+        isLate:    true
       });
     });
 
@@ -10670,7 +10671,8 @@ function carregarParcelasAtraso() {
             dia:       r.dataPrevistaComissao ? parseInt(String(r.dataPrevistaComissao).slice(8, 10), 10) || null : null,
             valor:     (parseFloat(r.comissao) || 0),
             recebido:  parseFloat(r.comissaoRecebida) || 0,
-            status:    r.statusComissao || 'pendente'
+            status:    r.statusComissao || 'pendente',
+            isLate:    true
           });
         }
       }
@@ -10687,6 +10689,8 @@ function carregarParcelasAtraso() {
   tbody.innerHTML = parcelas.map(function (p) {
     var restante = Math.max(0, p.valor - p.recebido);
     var vencimento = fmtVencimentoParcela(p.mes, p.dia);
+    var statusTxt = p.isLate ? 'vencido' : p.status;
+    var statusCls = p.isLate ? 's-vencido' : ('s-' + esc(p.status));
     var labelEsc = p.label ? p.label.replace(/\\/g, '\\\\').replace(/'/g, "\\'") : '';
     var btnBaixa = p.parcelIdx >= 0
       ? '<button class="btn btn-success btn-sm" onclick="abrirModalBaixaLocal(\'' + escapeHtml(String(p.reservaId)) + '\',' + p.parcelIdx + ',\'' + labelEsc + '\',\'' + p.mes + '\',' + p.valor + ',' + p.recebido + ')">💳 Dar Baixa</button>'
@@ -10697,11 +10701,11 @@ function carregarParcelasAtraso() {
       + '<td data-label="Check-in">' + formatarData(p.entrada) + '</td>'
       + '<td data-label="Check-out">' + formatarData(p.saida) + '</td>'
       + '<td data-label="Mês Ref.">' + fmtMesRef(p.mes) + '</td>'
-      + '<td data-label="Vencimento">' + vencimento + '</td>'
+      + '<td data-label="Vencimento"' + (p.isLate ? ' style="color:#ff8a80;font-weight:700;"' : '') + '>' + vencimento + '</td>'
       + '<td data-label="Previsto">' + fmtMoney(p.valor) + '</td>'
       + '<td data-label="Recebido">' + fmtMoney(p.recebido) + '</td>'
       + '<td data-label="Restante" style="color:#e57373;font-weight:600;">' + fmtMoney(restante) + '</td>'
-      + '<td data-label="Status"><span class="status-badge s-' + esc(p.status) + '">' + esc(p.status) + '</span></td>'
+      + '<td data-label="Status"><span class="status-badge ' + statusCls + '"' + (p.isLate ? ' style="background:rgba(231,76,60,0.18);color:#ff8a80;border:1px solid rgba(231,76,60,0.4);padding:2px 8px;border-radius:999px;font-weight:700;"' : '') + '>' + esc(statusTxt) + '</span></td>'
       + '<td data-label="Dar Baixa">' + btnBaixa + '</td>'
       + '</tr>';
   }).join('');
