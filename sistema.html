@@ -2282,13 +2282,14 @@ thead .col-sticky-right {
 ========================================== */
 #dash-card-kpi-goals {
   overflow: visible;
-  grid-column: span 2;
+  grid-column: span 1;
+  order: 30;
   min-width: 0;
 }
 .kpi-goals-panels {
   margin-top: 8px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(165px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 .kpi-goal-item {
@@ -2328,15 +2329,16 @@ thead .col-sticky-right {
 }
 .kpi-goal-values {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: 1fr;
+  gap: 4px;
   align-items: start;
 }
 .kpi-goal-meta,
 .kpi-goal-realizado {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   min-width: 0;
 }
 .kpi-goal-values em {
@@ -2348,12 +2350,20 @@ thead .col-sticky-right {
   font-weight: 600;
 }
 .kpi-goal-values strong {
-  font-size: 0.95em;
+  font-size: 0.9em;
   font-weight: 700;
   color: #fff;
-  line-height: 1.15;
+  line-height: 1.1;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 62%;
+}
+.kpi-goal-item.kpi-empty .kpi-goal-values strong {
+  font-size: 0.8em;
   white-space: normal;
-  word-break: break-word;
+  max-width: 60%;
 }
 .kpi-goal-track {
   margin-top: 8px;
@@ -2406,7 +2416,7 @@ thead .col-sticky-right {
     grid-column: span 1;
   }
 }
-@media (max-width: 520px) {
+@media (max-width: 380px) {
   .kpi-goals-panels {
     grid-template-columns: 1fr;
   }
@@ -9615,7 +9625,7 @@ function _renderKpiGoalsStatus(metrics) {
   }
   function _renderItem(cfg) {
     return '' +
-      '<div class="kpi-goal-item ' + cfg.classe + '" data-tooltip="' + _escAttr(cfg.tooltip) + '" title="' + _escAttr(cfg.nome) + '">' +
+      '<div class="kpi-goal-item ' + cfg.classe + (cfg.hasMeta ? '' : ' kpi-empty') + '" data-tooltip="' + _escAttr(cfg.tooltip) + '" title="' + _escAttr(cfg.nome) + '">' +
         '<span class="kpi-goal-name">' + cfg.nome + '</span>' +
         '<div class="kpi-goal-values">' +
           '<div class="kpi-goal-meta"><em>Meta</em><strong>' + cfg.metaValor + '</strong></div>' +
