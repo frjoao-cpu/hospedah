@@ -2897,25 +2897,157 @@ thead .col-sticky-right {
 .pv-row.pv-atraso .pv-row-valor { color: var(--vermelho); }
 .previsao-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 10px;
-  margin-bottom: 32px;
+  margin-bottom: 16px;
+}
+.previsao-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0 10px;
+}
+.previsao-resumo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(212,175,55,0.35);
+  background: rgba(212,175,55,0.08);
+  color: var(--dourado);
+  font-size: 0.74em;
+  font-weight: 600;
+}
+.previsao-grupo {
+  grid-column: 1 / -1;
+}
+.previsao-grupo-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--cor-sub);
+  margin: 2px 0 2px;
+}
+.previsao-grupo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 0 6px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(77,166,255,0.14);
+  color: #4da6ff;
+  font-size: 0.78em;
+  font-weight: 700;
 }
 .previsao-card {
   background: var(--bg2);
   border: 1px solid rgba(77,166,255,0.2);
   border-radius: var(--radius);
-  padding: 12px 14px;
+  padding: 10px 11px;
+  max-height: 238px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .previsao-card .pv-title {
-  font-size: 0.78em; font-weight: 700; color: #4da6ff;
-  margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;
+  font-size: 0.73em;
+  font-weight: 700;
+  color: #4da6ff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pv-status-badge {
+  margin-left: auto;
+  font-size: 0.66em;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.pv-status-badge.ok {
+  color: #8df0b5;
+  border-color: rgba(37,211,102,0.35);
+  background: rgba(37,211,102,0.1);
+}
+.pv-status-badge.risk {
+  color: #ffb0ab;
+  border-color: rgba(231,76,60,0.35);
+  background: rgba(231,76,60,0.1);
+}
+.pv-status-badge.partial {
+  color: #f7d27b;
+  border-color: rgba(212,175,55,0.35);
+  background: rgba(212,175,55,0.1);
+}
+.pv-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.pv-kpi {
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 4px 6px;
+  background: rgba(255,255,255,0.02);
+}
+.pv-kpi em {
+  display: block;
+  font-style: normal;
+  font-size: 0.56em;
+  color: rgba(255,255,255,0.68);
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+}
+.pv-kpi strong {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.75em;
+  line-height: 1.15;
+  color: #fff;
+}
+.pv-details {
+  margin-top: 2px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  padding-top: 5px;
+  overflow: auto;
+  display: none;
+  scrollbar-width: thin;
+}
+.previsao-card.is-open .pv-details {
+  display: block;
+}
+.pv-toggle {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.15);
+  color: var(--cor-sub);
+  border-radius: 999px;
+  font-size: 0.68em;
+  font-weight: 600;
+  padding: 1px 8px;
+  cursor: pointer;
+}
+.pv-toggle:hover {
+  color: var(--cor-texto);
+  border-color: rgba(212,175,55,0.45);
 }
 .previsao-card .pv-row {
   display: grid; grid-template-columns: auto 1fr auto auto;
   align-items: center; gap: 5px;
-  padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
-  font-size: 0.78em;
+  padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 0.74em;
 }
 .previsao-card .pv-row:last-child { border-bottom: none; }
 .previsao-card .pv-row.pv-total {
@@ -2937,12 +3069,24 @@ thead .col-sticky-right {
 .pv-row.pv-total .pv-row-label { color: var(--cor-texto); font-weight: 600; font-size: 0.88em; }
 .pv-row.pv-total .pv-row-valor { color: var(--dourado); font-weight: 700; }
 .pv-btn-baixa {
-  font-size: 0.75em; padding: 2px 6px; line-height: 1.4;
+  font-size: 0.71em; padding: 1px 6px; line-height: 1.35;
   background: rgba(46,204,113,0.15); color: #2ecc71;
   border: 1px solid rgba(46,204,113,0.3); border-radius: 5px;
   cursor: pointer; white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
 }
 .pv-btn-baixa:hover { background: rgba(46,204,113,0.3); }
+.previsao-card.is-open .pv-btn-baixa,
+.previsao-card:hover .pv-btn-baixa {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (max-width: 900px) {
+  .previsao-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .pv-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .va-agrup-toggle {
   display: flex; gap: 0;
   border: 1px solid var(--borda);
@@ -4693,6 +4837,12 @@ thead .col-sticky-right {
       <span style="margin-left:auto;font-size:0.75em;color:var(--cor-sub);font-weight:400;">Por mês de recebimento previsto</span>
     </div>
     <div id="previsaoAtrasoBanner"></div>
+    <div class="previsao-toolbar">
+      <span id="previsaoResumoCompacto" class="previsao-resumo-chip">Sem previsões</span>
+      <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" onclick="togglePrevisaoExpandAll()" id="previsaoExpandAllBtn" title="Expandir ou recolher detalhes">▶ Expandir detalhes</button>
+      </span>
+    </div>
     <div class="previsao-grid" id="previsaoGrid">
       <div style="color: var(--cor-sub); font-size:0.9em; padding:10px;">
         Nenhuma previsão cadastrada. Adicione parcelas de comissão nas reservas.
@@ -10186,13 +10336,48 @@ function atualizarMensal() {
 /* ==========================================
    PREVISÃO DE RECEBIMENTOS DE COMISSÃO
 ========================================== */
+var PREVISAO_UI_KEY = 'hospeda_previsao_ui';
+
+function _getPrevisaoUIState() {
+  try {
+    var st = JSON.parse(localStorage.getItem(PREVISAO_UI_KEY) || '{}') || {};
+    return {
+      expandAll: !!st.expandAll,
+      open: st.open && typeof st.open === 'object' ? st.open : {}
+    };
+  } catch (e) {
+    return { expandAll: false, open: {} };
+  }
+}
+
+function _savePrevisaoUIState(st) {
+  try { localStorage.setItem(PREVISAO_UI_KEY, JSON.stringify(st || {})); } catch (e) { /* noop */ }
+}
+
+function togglePrevisaoCard(mes) {
+  var st = _getPrevisaoUIState();
+  st.open[mes] = !st.open[mes];
+  if (st.open[mes]) st.expandAll = false;
+  _savePrevisaoUIState(st);
+  atualizarPrevisaoRecebimentos();
+}
+
+function togglePrevisaoExpandAll() {
+  var st = _getPrevisaoUIState();
+  st.expandAll = !st.expandAll;
+  if (st.expandAll) st.open = {};
+  _savePrevisaoUIState(st);
+  atualizarPrevisaoRecebimentos();
+}
+
 function atualizarPrevisaoRecebimentos() {
   /* Agrupa todas as parcelas de comissão (de qualquer reserva) por mês de recebimento */
   var grid = document.getElementById('previsaoGrid');
   if (!grid) return;
 
-  /* map: mes -> { total, parcelas: [{clienteResort, valor, status}] } */
+  /* map: mes -> resumo + detalhes */
   var meses = {};
+  var uiState = _getPrevisaoUIState();
 
   reservas.forEach(function (r) {
     if ((r.status || '').toLowerCase() === 'cancelado') return;
@@ -10201,12 +10386,26 @@ function atualizarPrevisaoRecebimentos() {
 
     (r.parcelasComissao || []).forEach(function (p, idxP) {
       if (!p.mes || parseFloat(p.valor) <= 0) return;
-      if (!meses[p.mes]) meses[p.mes] = { total: 0, parcelas: [] };
-      meses[p.mes].total += parseFloat(p.valor);
+      if (!meses[p.mes]) meses[p.mes] = {
+        totalPrevisto: 0,
+        totalRecebido: 0,
+        totalPendente: 0,
+        parcelasPendentes: 0,
+        parcelasAtrasadas: 0,
+        parcelas: []
+      };
+      var valor = parseFloat(p.valor) || 0;
+      var recebido = parseFloat(p.recebido) || 0;
+      var pendente = Math.max(0, valor - recebido);
+      meses[p.mes].totalPrevisto += valor;
+      meses[p.mes].totalRecebido += Math.min(recebido, valor);
+      meses[p.mes].totalPendente += pendente;
+      if ((p.status || 'pendente') !== 'recebida' && pendente > 0) meses[p.mes].parcelasPendentes++;
       meses[p.mes].parcelas.push({
         label:      label,
-        valor:      parseFloat(p.valor),
-        recebido:   parseFloat(p.recebido) || 0,
+        valor:      valor,
+        recebido:   recebido,
+        pendente:   pendente,
         mesVenda:   mesVenda,
         dia:        p.dia || null,
         status:     p.status || 'pendente',
@@ -10220,9 +10419,26 @@ function atualizarPrevisaoRecebimentos() {
       var mes = r.dataPrevistaComissao.slice(0, 7);
       var pendente = _comissaoPendente(r.comissao, r.comissaoRecebida);
       if (pendente > 0) {
-        if (!meses[mes]) meses[mes] = { total: 0, parcelas: [] };
-        meses[mes].total += pendente;
-        meses[mes].parcelas.push({ label: label, valor: pendente, mesVenda: mesVenda, status: r.statusComissao || 'pendente' });
+        if (!meses[mes]) meses[mes] = {
+          totalPrevisto: 0,
+          totalRecebido: 0,
+          totalPendente: 0,
+          parcelasPendentes: 0,
+          parcelasAtrasadas: 0,
+          parcelas: []
+        };
+        meses[mes].totalPrevisto += parseFloat(r.comissao || 0);
+        meses[mes].totalRecebido += parseFloat(r.comissaoRecebida || 0);
+        meses[mes].totalPendente += pendente;
+        meses[mes].parcelasPendentes++;
+        meses[mes].parcelas.push({
+          label: label,
+          valor: parseFloat(r.comissao || 0),
+          recebido: parseFloat(r.comissaoRecebida || 0),
+          pendente: pendente,
+          mesVenda: mesVenda,
+          status: r.statusComissao || 'pendente'
+        });
       }
     }
   });
@@ -10233,11 +10449,16 @@ function atualizarPrevisaoRecebimentos() {
   var bannerEl = document.getElementById('previsaoAtrasoBanner');
   var hojeDate = new Date(); hojeDate.setHours(0, 0, 0, 0);
   var hoje = _mesKey(new Date());
+  var proximoMesKey = (function() {
+    var d = new Date();
+    d.setMonth(d.getMonth() + 1);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  })();
   var atrasadoCount = 0, atrasadoTotal = 0;
 
   chaves.forEach(function (key) {
     meses[key].parcelas.forEach(function (p) {
-      if (p.status === 'recebida') return;
+      if (p.status === 'recebida' || p.pendente <= 0) return;
       var isLate = false;
       if (key < hoje) {
         /* mês inteiro no passado */
@@ -10249,7 +10470,11 @@ function atualizarPrevisaoRecebimentos() {
         venc.setHours(0, 0, 0, 0);
         if (venc < hojeDate) isLate = true;
       }
-      if (isLate) { atrasadoCount++; atrasadoTotal += p.valor; }
+      if (isLate) {
+        atrasadoCount++;
+        atrasadoTotal += p.pendente;
+        meses[key].parcelasAtrasadas++;
+      }
     });
   });
 
@@ -10272,65 +10497,96 @@ function atualizarPrevisaoRecebimentos() {
 
   if (chaves.length === 0) {
     grid.innerHTML = '<div style="color: var(--cor-sub); font-size:0.9em; padding:10px;">Nenhuma previsão cadastrada. Adicione parcelas de comissão nas reservas.</div>';
+    var resumoVazio = document.getElementById('previsaoResumoCompacto');
+    if (resumoVazio) resumoVazio.textContent = 'Sem previsões';
     carregarParcelasAtraso();
     return;
   }
 
-  var html = '';
-  chaves.forEach(function (key) {
-    var m = meses[key];
-    /* "YYYY-MM" lexicographic comparison is reliable across year/month boundaries */
-    var isPast    = key < hoje;
-    var isPresent = key === hoje;
-    var borderColor = isPast ? 'rgba(231,76,60,0.3)' : isPresent ? 'rgba(212,175,55,0.4)' : 'rgba(77,166,255,0.2)';
-    var titleColor  = isPast ? 'var(--vermelho)' : isPresent ? 'var(--dourado)' : '#4da6ff';
-    var icon        = isPast ? '🔴' : isPresent ? '🟡' : '📆';
-    var cardHasAtraso = false;
+  var resumoEl = document.getElementById('previsaoResumoCompacto');
+  if (resumoEl) {
+    var totalPrev = 0, totalRec = 0, totalPend = 0;
+    chaves.forEach(function(k) {
+      totalPrev += meses[k].totalPrevisto;
+      totalRec += meses[k].totalRecebido;
+      totalPend += meses[k].totalPendente;
+    });
+    resumoEl.textContent = chaves.length + ' mês(es) • Previsto ' + formatBRL(totalPrev) + ' • Recebido ' + formatBRL(totalRec) + ' • Pendente ' + formatBRL(totalPend);
+  }
+  var expandBtn = document.getElementById('previsaoExpandAllBtn');
+  if (expandBtn) expandBtn.textContent = uiState.expandAll ? '▼ Recolher detalhes' : '▶ Expandir detalhes';
 
+  function _isLateForMonthParcel(monthKey, p) {
+    if (p.status === 'recebida' || p.pendente <= 0) return false;
+    if (monthKey < hoje) return true;
+    if (p.dia && monthKey === hoje) {
+      var parts = monthKey.split('-');
+      var venc = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(p.dia, 10));
+      venc.setHours(0, 0, 0, 0);
+      return venc < hojeDate;
+    }
+    return false;
+  }
+  function _cardHtml(key) {
+    var m = meses[key];
+    var isPast = key < hoje;
+    var isPresent = key === hoje;
+    var isPriority = m.parcelasAtrasadas > 0 || key === hoje || key === proximoMesKey;
+    var borderColor = m.parcelasAtrasadas > 0 ? 'rgba(231,76,60,0.35)' : (isPresent ? 'rgba(212,175,55,0.4)' : isPast ? 'rgba(231,76,60,0.24)' : 'rgba(77,166,255,0.2)');
+    var titleColor  = m.parcelasAtrasadas > 0 ? 'var(--vermelho)' : (isPresent ? 'var(--dourado)' : '#4da6ff');
+    var icon        = m.parcelasAtrasadas > 0 ? '🔴' : (isPresent ? '🟡' : isPriority ? '📌' : '📆');
+    var isOpen = uiState.expandAll || !!uiState.open[key];
+    var statusClass = m.parcelasAtrasadas > 0 ? 'risk' : (m.totalPendente > 0 ? 'partial' : 'ok');
+    var statusLabel = m.parcelasAtrasadas > 0 ? 'Atraso' : (m.totalPendente > 0 ? 'Pendente' : 'Em dia');
     var rowsHtml = '';
     m.parcelas.forEach(function (p) {
+      var isLate = _isLateForMonthParcel(key, p);
       var statusIcon = p.status === 'recebida' ? '✅' : p.status === 'parcial' ? '🔶' : '⏳';
-      /* Late payment: past month OR day within current month already passed */
-      var isLate = false;
-      if (p.status !== 'recebida') {
-        if (isPast) {
-          isLate = true;
-        } else if (p.dia && isPresent) {
-          var parts = key.split('-');
-          var venc = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(p.dia, 10));
-          venc.setHours(0, 0, 0, 0);
-          if (venc < hojeDate) isLate = true;
-        }
-      }
-      if (isLate) cardHasAtraso = true;
-      var diaBadge = p.dia
-        ? '<span class="pv-dia' + (isLate ? ' pv-dia-late' : '') + '">' + parseInt(p.dia, 10) + '</span>'
-        : '';
+      var diaBadge = p.dia ? '<span class="pv-dia' + (isLate ? ' pv-dia-late' : '') + '">' + parseInt(p.dia, 10) + '</span>' : '';
       var lateTag = isLate ? '<span class="parcela-atrasada">⚠</span>' : '';
       var labelEsc = p.label ? p.label.replace(/\\/g, '\\\\').replace(/'/g, "\\'") : '';
       var btnBaixa = p.status !== 'recebida' && p.reservaId != null
-        ? '<button class="btn btn-sm pv-btn-baixa" onclick="abrirModalBaixaLocal(\'' + escapeHtml(String(p.reservaId)) + '\',' + p.parcelIdx + ',\'' + labelEsc + '\',\'' + key + '\',' + p.valor + ',' + (p.recebido || 0) + ')" title="Dar Baixa">💳</button>'
+        ? '<button class="btn btn-sm pv-btn-baixa" onclick="abrirModalBaixaLocal(\'' + escapeHtml(String(p.reservaId)) + '\',' + p.parcelIdx + ',\'' + labelEsc + '\',\'' + key + '\',' + p.valor + ',' + (p.recebido || 0) + ')" title="Dar baixa">💳</button>'
         : '';
-      rowsHtml +=
-        '<div class="pv-row' + (isLate ? ' pv-atraso' : '') + '">' +
+      rowsHtml += '<div class="pv-row' + (isLate ? ' pv-atraso' : '') + '">' +
         '<span class="pv-row-left">' + statusIcon + ' ' + diaBadge + lateTag + '</span>' +
         '<span class="pv-row-label" title="' + escapeHtml(p.label) + '">' + escapeHtml(p.label) + '</span>' +
-        '<span class="pv-row-valor">' + formatBRL(p.valor) + '</span>' +
+        '<span class="pv-row-valor">' + formatBRL(p.pendente > 0 ? p.pendente : p.valor) + '</span>' +
         btnBaixa +
-        '</div>';
-    });
-
-    html += '<div class="previsao-card' + (cardHasAtraso ? ' has-atraso' : '') + '" style="border-color:' + borderColor + ';">' +
-      '<div class="pv-title" style="color:' + titleColor + ';">' + icon + ' ' + nomeDoMes(key) + '</div>';
-    html += rowsHtml;
-    html +=
-      '<div class="pv-row pv-total">' +
-      '<span class="pv-row-left"></span>' +
-      '<span class="pv-row-label">Total</span>' +
-      '<span class="pv-row-valor" style="color:var(--dourado);font-weight:700;">' + formatBRL(m.total) + '</span>' +
-      '</div>' +
       '</div>';
-  });
+    });
+    return '' +
+      '<div class="previsao-card' + (m.parcelasAtrasadas > 0 ? ' has-atraso' : '') + (isOpen ? ' is-open' : '') + '" style="border-color:' + borderColor + ';">' +
+        '<div class="pv-title" style="color:' + titleColor + ';">' + icon + ' ' + nomeDoMes(key) +
+          '<span class="pv-status-badge ' + statusClass + '">' + statusLabel + '</span>' +
+        '</div>' +
+        '<div class="pv-summary">' +
+          '<div class="pv-kpi"><em>Previsto</em><strong>' + formatBRL(m.totalPrevisto) + '</strong></div>' +
+          '<div class="pv-kpi"><em>Recebido</em><strong>' + formatBRL(m.totalRecebido) + '</strong></div>' +
+          '<div class="pv-kpi"><em>Pendente</em><strong>' + formatBRL(m.totalPendente) + '</strong></div>' +
+          '<div class="pv-kpi"><em>Parcelas</em><strong>' + m.parcelasPendentes + ' pend.</strong></div>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;">' +
+          '<small style="font-size:0.66em;color:var(--cor-sub);">' + (m.parcelasAtrasadas > 0 ? (m.parcelasAtrasadas + ' em atraso') : 'Sem atrasos') + '</small>' +
+          '<button class="pv-toggle" onclick="togglePrevisaoCard(\'' + key + '\')">' + (isOpen ? 'Ocultar' : 'Detalhes') + '</button>' +
+        '</div>' +
+        '<div class="pv-details">' + rowsHtml +
+          '<div class="pv-row pv-total"><span class="pv-row-left"></span><span class="pv-row-label">Total do mês</span><span class="pv-row-valor">' + formatBRL(m.totalPrevisto) + '</span></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  var prioridade = chaves.filter(function(k) { return meses[k].parcelasAtrasadas > 0 || k === hoje || k === proximoMesKey; });
+  var demais = chaves.filter(function(k) { return prioridade.indexOf(k) === -1; });
+  var html = '';
+  if (prioridade.length) {
+    html += '<div class="previsao-grupo"><div class="previsao-grupo-titulo">🔥 Prioridade <span class="previsao-grupo-badge">' + prioridade.length + '</span></div></div>';
+    prioridade.forEach(function(k){ html += _cardHtml(k); });
+  }
+  if (demais.length) {
+    html += '<div class="previsao-grupo"><div class="previsao-grupo-titulo">📁 Demais meses <span class="previsao-grupo-badge">' + demais.length + '</span></div></div>';
+    demais.forEach(function(k){ html += _cardHtml(k); });
+  }
 
   grid.innerHTML = html;
   carregarParcelasAtraso();
