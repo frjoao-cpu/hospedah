@@ -496,9 +496,9 @@ body {
 ========================================== */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px;
-  margin-bottom: 32px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
   align-items: stretch;
 }
 
@@ -506,7 +506,7 @@ body {
   background: var(--bg2);
   border: 1px solid var(--borda);
   border-radius: var(--radius);
-  padding: 20px 18px;
+  padding: 15px 14px;
   text-align: center;
   transition: transform 0.2s, box-shadow 0.2s;
   height: 100%;
@@ -518,14 +518,14 @@ body {
 }
 
 .dash-card .dash-icon {
-  font-size: 2.1em;
-  width: 54px;
-  height: 54px;
-  margin: 0 auto 9px;
+  font-size: 1.8em;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 7px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16px;
+  border-radius: 14px;
   background: linear-gradient(145deg, rgba(212,175,55,0.2), rgba(11,28,61,0.25));
   border: 1px solid rgba(212,175,55,0.3);
   box-shadow: 0 8px 18px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2);
@@ -556,15 +556,15 @@ body {
 }
 
 .dash-card .dash-label {
-  font-size: 0.75em;
+  font-size: 0.70em;
   color: var(--cor-sub);
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .dash-card .dash-value {
-  font-size: 1.4em;
+  font-size: 1.28em;
   font-weight: 700;
   color: var(--dourado);
   line-height: 1.2;
@@ -574,8 +574,8 @@ body {
 .dash-card.vermelho .dash-value { color: var(--vermelho); }
 .dash-card.amarelo .dash-value  { color: var(--amarelo); }
 .dash-sub {
-  margin-top: 6px;
-  font-size: 0.72em;
+  margin-top: 5px;
+  font-size: 0.68em;
   color: var(--cor-sub);
 }
 .dash-trend {
@@ -2289,17 +2289,18 @@ thead .col-sticky-right {
   justify-self: stretch;
   min-width: 0;
   text-align: left;
+  padding: 14px 14px;
 }
 .kpi-goals-panels {
-  margin-top: 8px;
+  margin-top: 6px;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 .kpi-goal-item {
   position: relative;
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border: 1px solid rgba(255,255,255,0.16);
   background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(11,28,61,0.18));
   text-align: left;
@@ -2311,7 +2312,7 @@ thead .col-sticky-right {
     "name meta realizado margem status"
     "bar bar bar bar bar";
   align-items: center;
-  gap: 8px 10px;
+  gap: 6px 8px;
 }
 .kpi-goal-item.kpi-reservas {
   border-color: rgba(77,166,255,0.5);
@@ -2332,7 +2333,7 @@ thead .col-sticky-right {
 .kpi-goal-name {
   display: block;
   grid-area: name;
-  font-size: 0.71em;
+  font-size: 0.66em;
   text-transform: uppercase;
   letter-spacing: 0.6px;
   color: #e7f0ff;
@@ -2349,7 +2350,7 @@ thead .col-sticky-right {
 .kpi-col em {
   display: block;
   font-style: normal;
-  font-size: 0.56em;
+  font-size: 0.52em;
   color: rgba(255,255,255,0.72);
   text-transform: uppercase;
   letter-spacing: 0.45px;
@@ -2358,7 +2359,7 @@ thead .col-sticky-right {
 }
 .kpi-col strong {
   display: block;
-  font-size: 0.84em;
+  font-size: 0.78em;
   font-weight: 700;
   color: #fff;
   line-height: 1.15;
@@ -2380,8 +2381,8 @@ thead .col-sticky-right {
 }
 .kpi-goal-track {
   grid-area: bar;
-  margin-top: 8px;
-  height: 7px;
+  margin-top: 6px;
+  height: 5px;
   border-radius: 999px;
   background: rgba(3,10,26,0.34);
   overflow: hidden;
@@ -2399,7 +2400,7 @@ thead .col-sticky-right {
 .kpi-goal-gap {
   margin-top: 0;
   display: inline;
-  font-size: 0.8em;
+  font-size: 0.72em;
   font-weight: 700;
   color: #d7e5ff;
 }
@@ -2410,7 +2411,22 @@ thead .col-sticky-right {
 .kpi-goal-bar.risk { background: #ff7b72 !important; }
 .kpi-goal-bar.neutral { background: rgba(255,255,255,0.28) !important; }
 .kpi-goals-panels + .goal-edit-wrap {
-  margin-top: 12px;
+  margin-top: 8px;
+}
+
+#dash-card-kpi-goals .goal-edit-wrap {
+  gap: 5px;
+  margin-top: 8px;
+}
+
+#dash-card-kpi-goals .goal-edit-wrap input {
+  font-size: 0.74em;
+  padding: 4px 7px;
+}
+
+#dash-card-kpi-goals .goal-edit-wrap button {
+  font-size: 0.72em;
+  padding: 4px 8px;
 }
 
 @media (max-width: 1180px) {
