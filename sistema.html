@@ -12230,10 +12230,32 @@ window.gerarInsightsIAAnual = function gerarInsightsIAAnual() {
       btn.innerHTML = '<span class="ai-insights-spinner"></span> IA';
     }
 
-    fetch(SUPABASE_URL + '/functions/v1/ai-insights', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+    function _renderFallbackAnual(reason) {
+      var margemTxt = payload.margemLucro === null ? '—' : (payload.margemLucro.toFixed(1) + '%');
+      var topCanal = (payload.canais && payload.canais.length) ? payload.canais[0] : null;
+      var topCanalTxt = topCanal ? (topCanal.nome + ' (' + topCanal.pct + '% das reservas)') : 'Sem canal dominante';
+      result.innerHTML =
+        '<strong style="display:block;margin-bottom:8px;">📊 Resumo automático — ' + ano + '</strong>' +
+        '<div>• Venda total: <strong>' + formatBRL(payload.totalVenda) + '</strong></div>' +
+        '<div>• Lucro total: <strong>' + formatBRL(payload.lucroTotal) + '</strong> (margem ' + margemTxt + ')</div>' +
+        '<div>• Ticket médio: <strong>' + formatBRL(payload.ticketMedio) + '</strong></div>' +
+        '<div>• Canal em destaque: <strong>' + topCanalTxt + '</strong></div>' +
+        '<div style="margin-top:8px;color:var(--cor-sub);">⚠️ IA indisponível no momento (' + escapeHtml(reason || 'serviço temporariamente fora') + ').</div>';
+    }
+
+    var headers = { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON };
+    Promise.resolve(
+      (_supabase && _supabase.auth && typeof _supabase.auth.getSession === 'function')
+        ? _supabase.auth.getSession()
+        : null
+    ).then(function(sessionRes) {
+      var token = sessionRes && sessionRes.data && sessionRes.data.session && sessionRes.data.session.access_token;
+      if (token) headers.Authorization = 'Bearer ' + token;
+      return fetch(SUPABASE_URL + '/functions/v1/ai-insights', {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify(payload)
+      });
     })
       .then(function (res) {
         return res.text().then(function (txt) {
@@ -12252,11 +12274,11 @@ window.gerarInsightsIAAnual = function gerarInsightsIAAnual() {
               .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
               .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
         } else {
-          result.textContent = '⚠️ ' + (data.error || 'Não foi possível gerar a análise agora.');
+          _renderFallbackAnual(data.error || 'serviço indisponível');
         }
       })
       .catch(function () {
-        result.textContent = '⚠️ Falha de comunicação com o serviço de IA. Tente novamente.';
+        _renderFallbackAnual('falha de comunicação');
         if (typeof mostrarToast === 'function') mostrarToast('⚠️ Falha de comunicação com a IA.', 'error');
       })
       .finally(function () {
