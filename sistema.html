@@ -2282,92 +2282,101 @@ thead .col-sticky-right {
 ========================================== */
 #dash-card-kpi-goals {
   overflow: visible;
+  grid-column: span 2;
+  min-width: 0;
 }
 .kpi-goals-panels {
   margin-top: 8px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(165px, 1fr));
+  gap: 10px;
 }
 .kpi-goal-item {
   position: relative;
-  border-radius: 10px;
-  padding: 9px;
-  border: 1px solid rgba(255,255,255,0.12);
-  background: rgba(255,255,255,0.03);
+  border-radius: 12px;
+  padding: 10px 11px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(11,28,61,0.18));
   text-align: left;
   cursor: help;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 18px rgba(0,0,0,0.16);
 }
 .kpi-goal-item.kpi-reservas {
-  border-color: rgba(77,166,255,0.4);
-  background: rgba(77,166,255,0.08);
+  border-color: rgba(77,166,255,0.5);
+  background: linear-gradient(155deg, rgba(77,166,255,0.22), rgba(77,166,255,0.06));
 }
 .kpi-goal-item.kpi-comissao {
-  border-color: rgba(46,204,113,0.4);
-  background: rgba(46,204,113,0.08);
+  border-color: rgba(46,204,113,0.5);
+  background: linear-gradient(155deg, rgba(46,204,113,0.22), rgba(46,204,113,0.06));
 }
 .kpi-goal-item.kpi-lucro {
-  border-color: rgba(155,89,182,0.4);
-  background: rgba(155,89,182,0.1);
+  border-color: rgba(179,122,216,0.5);
+  background: linear-gradient(155deg, rgba(179,122,216,0.24), rgba(179,122,216,0.06));
 }
 .kpi-goal-item.kpi-cancelamento {
-  border-color: rgba(231,76,60,0.4);
-  background: rgba(231,76,60,0.08);
+  border-color: rgba(255,123,114,0.5);
+  background: linear-gradient(155deg, rgba(255,123,114,0.24), rgba(255,123,114,0.06));
 }
 .kpi-goal-name {
   display: block;
-  font-size: 0.68em;
+  font-size: 0.71em;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: #d7e5ff;
-  margin-bottom: 5px;
+  letter-spacing: 0.6px;
+  color: #e7f0ff;
+  margin-bottom: 7px;
+  font-weight: 700;
 }
 .kpi-goal-values {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  align-items: baseline;
+  align-items: start;
 }
 .kpi-goal-meta,
 .kpi-goal-realizado {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 .kpi-goal-values em {
   font-style: normal;
-  font-size: 0.62em;
+  font-size: 0.58em;
   color: rgba(255,255,255,0.75);
   text-transform: uppercase;
-  letter-spacing: 0.35px;
+  letter-spacing: 0.45px;
+  font-weight: 600;
 }
 .kpi-goal-values strong {
-  font-size: 0.8em;
+  font-size: 0.95em;
   font-weight: 700;
   color: #fff;
-  white-space: nowrap;
+  line-height: 1.15;
+  white-space: normal;
+  word-break: break-word;
 }
 .kpi-goal-track {
-  margin-top: 6px;
-  height: 6px;
+  margin-top: 8px;
+  height: 7px;
   border-radius: 999px;
-  background: rgba(0,0,0,0.25);
+  background: rgba(3,10,26,0.34);
   overflow: hidden;
 }
 .kpi-goal-bar {
   height: 100%;
   width: 0%;
   border-radius: 999px;
+  transition: width 0.35s ease;
 }
 .kpi-goal-item.kpi-reservas .kpi-goal-bar { background: #4da6ff; }
 .kpi-goal-item.kpi-comissao .kpi-goal-bar { background: #2ecc71; }
 .kpi-goal-item.kpi-lucro .kpi-goal-bar { background: #b37ad8; }
 .kpi-goal-item.kpi-cancelamento .kpi-goal-bar { background: #ff7b72; }
 .kpi-goal-gap {
-  margin-top: 5px;
+  margin-top: 7px;
   display: block;
-  font-size: 0.66em;
+  font-size: 0.70em;
+  font-weight: 700;
   color: #d7e5ff;
 }
 .kpi-goal-gap.ok { color: #8df0b5; }
@@ -2377,16 +2386,30 @@ thead .col-sticky-right {
 .kpi-goal-bar.risk { background: #ff7b72 !important; }
 .kpi-goal-bar.neutral { background: rgba(255,255,255,0.28) !important; }
 .kpi-goal-margin {
-  margin-top: 2px;
+  margin-top: 4px;
   display: block;
-  font-size: 0.64em;
+  font-size: 0.68em;
   color: rgba(255,255,255,0.82);
 }
 .kpi-goal-updated {
-  margin-top: 2px;
+  margin-top: 4px;
   display: block;
   font-size: 0.62em;
   color: rgba(255,255,255,0.62);
+}
+.kpi-goals-panels + .goal-edit-wrap {
+  margin-top: 12px;
+}
+
+@media (max-width: 1300px) {
+  #dash-card-kpi-goals {
+    grid-column: span 1;
+  }
+}
+@media (max-width: 520px) {
+  .kpi-goals-panels {
+    grid-template-columns: 1fr;
+  }
 }
 .kpi-goal-item::after {
   content: attr(data-tooltip);
