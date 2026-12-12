@@ -4821,10 +4821,15 @@ thead .col-sticky-right {
   <section id="mensal">
     <div class="section-title">📅 Resumo por Mês
       <span style="font-size:0.68em;color:var(--cor-sub);font-weight:400;margin-left:8px;">competência = data da venda</span>
+      <span style="margin-left:auto;display:flex;gap:8px;">
+        <button class="btn btn-secondary btn-sm" id="mensalToggleBtn" onclick="toggleResumoMensal()" title="Maximizar/Minimizar seção">▲ Maximizar</button>
+      </span>
     </div>
-    <div class="monthly-grid" id="monthlyGrid">
-      <div style="color: var(--cor-sub); font-size:0.9em; padding:10px;">
-        Nenhum dado disponível. Adicione reservas para ver o resumo mensal.
+    <div id="mensalContent" style="display:none;">
+      <div class="monthly-grid" id="monthlyGrid">
+        <div style="color: var(--cor-sub); font-size:0.9em; padding:10px;">
+          Nenhum dado disponível. Adicione reservas para ver o resumo mensal.
+        </div>
       </div>
     </div>
   </section>
@@ -20379,6 +20384,15 @@ function toggleAlertasCaptacao() {
   btn.textContent = collapsed ? '−' : '⤢';
   btn.title = collapsed ? 'Minimizar alertas' : 'Maximizar alertas';
   btn.setAttribute('aria-label', btn.title);
+}
+
+function toggleResumoMensal() {
+  var content = document.getElementById('mensalContent');
+  var btn = document.getElementById('mensalToggleBtn');
+  if (!content || !btn) return;
+  var collapsed = content.style.display === 'none';
+  content.style.display = collapsed ? '' : 'none';
+  btn.textContent = collapsed ? '▼ Minimizar' : '▲ Maximizar';
 }
 
 /* ── EXPORTAR CSV ── */
