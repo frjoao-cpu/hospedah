@@ -3826,10 +3826,11 @@ thead .col-sticky-right {
         <div class="dash-sub" id="dash-meta-dia-status">Defina a meta mensal</div>
         <div class="dash-sub" id="dash-meta-dia-detalhe">Meta — • Restam — dias</div>
       </div>
-      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('reservas')">
-        <div class="dash-icon">📋</div>
-        <div class="dash-label">Total de Reservas</div>
-        <div class="dash-value" id="dash-total">0</div>
+      <div class="dash-card verde" style="cursor:pointer;" onclick="dashDrilldown('lucro')">
+        <div class="dash-icon">📈</div>
+        <div class="dash-label">Lucro Total</div>
+        <div class="dash-value" id="dash-lucro">R$ 0,00</div>
+        <div class="dash-sub"><span id="dash-trend-lucro" class="dash-trend neu">—</span></div>
       </div>
       <div class="dash-card verde" style="cursor:pointer;" onclick="dashDrilldown('receita')">
         <div class="dash-icon">💰</div>
@@ -3868,11 +3869,10 @@ thead .col-sticky-right {
         <div class="dash-value" id="dash-noites">0</div>
         <div class="dash-sub"><span id="dash-trend-noites" class="dash-trend neu">—</span></div>
       </div>
-      <div class="dash-card verde" style="cursor:pointer;" onclick="dashDrilldown('lucro')">
-        <div class="dash-icon">📈</div>
-        <div class="dash-label">Lucro Total</div>
-        <div class="dash-value" id="dash-lucro">R$ 0,00</div>
-        <div class="dash-sub"><span id="dash-trend-lucro" class="dash-trend neu">—</span></div>
+      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('reservas')">
+        <div class="dash-icon">📋</div>
+        <div class="dash-label">Total de Reservas</div>
+        <div class="dash-value" id="dash-total">0</div>
       </div>
       <div class="dash-card vermelho" style="cursor:pointer;" onclick="dashDrilldown('canceladas')">
         <div class="dash-icon">❌</div>
