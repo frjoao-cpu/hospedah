@@ -12109,9 +12109,15 @@ function fecharModalVendasMes() {
 window.gerarInsightsIAAnual = function gerarInsightsIAAnual() {
   var btn = document.getElementById('btnInsightsIAAnual');
   var result = document.getElementById('vaAiInsightsResult');
-  if (!result) return;
-  var ano = _anoVendasAtual;
-  var campoData = _agrupVendas === 'criado' ? 'criadoEm' : 'entrada';
+  if (typeof mostrarToast === 'function') mostrarToast('🤖 Iniciando análise anual por IA…', 'info');
+  if (!result) {
+    console.warn('Elemento vaAiInsightsResult não encontrado.');
+    return;
+  }
+  var ano = (typeof _anoVendasAtual === 'number' && isFinite(_anoVendasAtual))
+    ? _anoVendasAtual
+    : new Date().getFullYear();
+  var campoData = (typeof _agrupVendas !== 'undefined' && _agrupVendas === 'criado') ? 'criadoEm' : 'entrada';
 
   try {
     var canaisMap = {};
@@ -12219,7 +12225,6 @@ window.gerarInsightsIAAnual = function gerarInsightsIAAnual() {
     result.style.display = 'block';
     result.innerHTML = '<span class="ai-insights-spinner"></span> Analisando resultados de ' + ano + '…';
     try { result.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { /* noop */ }
-    if (typeof mostrarToast === 'function') mostrarToast('🤖 Iniciando análise anual por IA…', 'info');
     if (btn) {
       btn.disabled = true;
       btn.innerHTML = '<span class="ai-insights-spinner"></span> IA';
