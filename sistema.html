@@ -4697,6 +4697,7 @@ thead .col-sticky-right {
         <button class="btn btn-secondary btn-sm" onclick="exportarVendasAnuaisCSV()" title="Exportar tabela em CSV">📥 CSV</button>
         <button class="btn btn-secondary btn-sm" onclick="abrirModalMetaAnual()" title="Configurar meta anual de vendas">🎯 Meta</button>
         <button class="btn btn-secondary btn-sm" id="btnInsightsIAAnual" onclick="gerarInsightsIAAnual()" title="Análise do ano por IA" style="display:flex;align-items:center;gap:5px;">✨ IA</button>
+        <button class="btn btn-secondary btn-sm" id="btnLimparInsightsIAAnual" onclick="limparInsightsIAAnual()" title="Limpar análise exibida" style="display:flex;align-items:center;gap:5px;">🧹 Limpar</button>
         <button class="va-min-btn" id="vaMinBtn" onclick="toggleVendasAnuais()" title="Minimizar / Expandir tabela">▲</button>
       </span>
     </div>
@@ -12196,6 +12197,14 @@ window.gerarInsightsIAAnual = function gerarInsightsIAAnual() {
         receita: dd.receita,
         receitaPct: totalVenda > 0 ? parseFloat(((dd.receita / totalVenda) * 100).toFixed(0)) : 0,
         avalMedia: null
+      };
+
+      window.limparInsightsIAAnual = function limparInsightsIAAnual() {
+        var result = document.getElementById('vaAiInsightsResult');
+        if (!result) return;
+        result.innerHTML = '';
+        result.style.display = 'none';
+        if (typeof mostrarToast === 'function') mostrarToast('🧹 Análise limpa.', 'success');
       };
     });
 
