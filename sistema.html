@@ -10150,23 +10150,19 @@ function atualizarDashboard() {
     countEl.textContent = naoCancel + (naoCancel === 1 ? ' reserva' : ' reservas');
   }
 
-  /* Meta Mensal (Lucro): usa lucro realizado do período; em "todos", usa mês atual */
-  var metaBase;
-  if (!periodo || periodo === 'all') {
-    var mesAtual = _mesKey(new Date());
-    metaBase = 0;
-    lista.forEach(function(r) {
-      var dtVenda = r.dataCaptacao || r.criadoEm || r.entrada;
-      if ((r.status || '').toLowerCase() !== 'cancelado' &&
-          dtVenda && dtVenda.slice(0, 7) === mesAtual) {
-        metaBase += parseFloat(r.lucro || 0);
-      }
-    });
-  } else {
-    metaBase = lucroTotal;
-  }
+  /* Meta Mensal (Lucro): sempre baseada no mês atual, independente do filtro */
+  var nowMeta = new Date();
+  var mesAtual = _mesKey(nowMeta);
+  var metaBase = 0;
+  (Array.isArray(reservas) ? reservas : []).forEach(function(r) {
+    var dtVenda = r.dataCaptacao || r.criadoEm || r.entrada;
+    if ((r.status || '').toLowerCase() !== 'cancelado' &&
+        dtVenda && dtVenda.slice(0, 7) === mesAtual) {
+      metaBase += parseFloat(r.lucro || 0);
+    }
+  });
 
-  var meta = parseFloat(localStorage.getItem('hospeda_meta')) || CONFIG.metaPadrao;
+  var meta = _toNumberInputBRGlobal(localStorage.getItem('hospeda_meta')) || CONFIG.metaPadrao;
   var pct  = meta > 0 ? Math.min(100, Math.round((metaBase / meta) * 100)) : 0;
   document.getElementById('dash-meta-pct').textContent = pct + '%';
   var metaGapEl = document.getElementById('dash-meta-gap');
@@ -10176,14 +10172,8 @@ function atualizarDashboard() {
   }
   var projEl = document.getElementById('dash-meta-projecao');
   if (projEl) {
-    var intervaloMeta = _computarIntervalo(periodo);
-    var deMeta = intervaloMeta.de;
-    var ateMeta = intervaloMeta.ate;
-    if ((!deMeta || !ateMeta) && (!periodo || periodo === 'all')) {
-      var agoraMeta = new Date();
-      deMeta = new Date(agoraMeta.getFullYear(), agoraMeta.getMonth(), 1);
-      ateMeta = new Date(agoraMeta.getFullYear(), agoraMeta.getMonth() + 1, 0, 23, 59, 59, 999);
-    }
+    var deMeta = new Date(nowMeta.getFullYear(), nowMeta.getMonth(), 1);
+    var ateMeta = new Date(nowMeta.getFullYear(), nowMeta.getMonth() + 1, 0, 23, 59, 59, 999);
     var projTxt = 'Projeção: —';
     var projPositiva = false;
     if (deMeta && ateMeta) {
@@ -13354,8 +13344,23 @@ function enviarWhatsApp(id) {
 /* ==========================================
    META MENSAL
 ========================================== */
+function _toNumberInputBRGlobal(v) {
+  if (v === null || v === undefined) return 0;
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  var s = String(v).trim();
+  if (!s) return 0;
+  if (s.indexOf(',') >= 0) {
+    s = s.replace(/\./g, '').replace(',', '.');
+  } else {
+    var dots = (s.match(/\./g) || []).length;
+    if (dots > 1 || /\.\d{3}$/.test(s)) s = s.replace(/\./g, '');
+  }
+  var n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+
 function salvarMeta() {
-  var val = parseFloat(document.getElementById('inputMeta').value) || 0;
+  var val = _toNumberInputBRGlobal((document.getElementById('inputMeta') || {}).value) || 0;
   localStorage.setItem('hospeda_meta', String(val));
   salvarNoSupabase('hospeda_meta', val);
   atualizarDashboard();
@@ -16162,7 +16167,7 @@ async function inicializarSistema() {
       carregarSaldoMinimoCaixa();
       var caixaDataEl = document.getElementById('caixa_data');
       if (caixaDataEl && !caixaDataEl.value) caixaDataEl.value = new Date().toISOString().slice(0, 10);
-      var metaSalva = parseFloat(localStorage.getItem('hospeda_meta')) || CONFIG.metaPadrao;
+      var metaSalva = _toNumberInputBRGlobal(localStorage.getItem('hospeda_meta')) || CONFIG.metaPadrao;
       var metaInput = document.getElementById('inputMeta');
       if (metaInput) metaInput.value = metaSalva;
       sincronizarAutomacoes(true);
