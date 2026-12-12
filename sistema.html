@@ -3962,6 +3962,13 @@ thead .col-sticky-right {
           <button class="btn btn-secondary btn-sm" data-action="salvar-meta">✔</button>
         </div>
       </div>
+      <div class="dash-card">
+        <div class="dash-icon">📅</div>
+        <div class="dash-label">Necessário por Dia</div>
+        <div class="dash-value" id="dash-meta-dia-valor">—</div>
+        <div class="dash-sub" id="dash-meta-dia-status">Defina a meta mensal</div>
+        <div class="dash-sub" id="dash-meta-dia-detalhe">Meta — • Restam — dias</div>
+      </div>
       <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('qualidade-dados')">
         <div class="dash-icon">🧪</div>
         <div class="dash-label">Qualidade de Dados</div>
@@ -9970,6 +9977,30 @@ function atualizarDashboard() {
     barEl.style.width = pct + '%';
     if (pct >= 100) barEl.classList.add('completa');
     else barEl.classList.remove('completa');
+  }
+  var metaDiaValorEl = document.getElementById('dash-meta-dia-valor');
+  var metaDiaStatusEl = document.getElementById('dash-meta-dia-status');
+  var metaDiaDetEl = document.getElementById('dash-meta-dia-detalhe');
+  if (metaDiaValorEl && metaDiaStatusEl && metaDiaDetEl) {
+    if (meta > 0) {
+      var fimMesMeta = new Date(nowMeta.getFullYear(), nowMeta.getMonth() + 1, 0);
+      var diasRestantesMeta = Math.max(1, fimMesMeta.getDate() - nowMeta.getDate() + 1);
+      var faltanteMeta = Math.max(0, meta - metaBase);
+      var necessarioDia = faltanteMeta / diasRestantesMeta;
+      metaDiaValorEl.textContent = formatBRL(necessarioDia) + '/dia';
+      metaDiaStatusEl.textContent = faltanteMeta > 0
+        ? ('Faltam ' + formatBRL(faltanteMeta) + ' para a meta')
+        : 'Meta já atingida ✅';
+      metaDiaDetEl.textContent = 'Meta ' + formatBRL(meta) + ' • Restam ' + diasRestantesMeta + ' dia(s)';
+      metaDiaValorEl.style.color = faltanteMeta > 0 ? 'var(--dourado)' : '#25D366';
+      metaDiaStatusEl.style.color = faltanteMeta > 0 ? 'var(--cor-sub)' : '#25D366';
+    } else {
+      metaDiaValorEl.textContent = '—';
+      metaDiaStatusEl.textContent = 'Defina a meta mensal';
+      metaDiaDetEl.textContent = 'Meta — • Restam — dias';
+      metaDiaValorEl.style.color = '';
+      metaDiaStatusEl.style.color = '';
+    }
   }
 
   /* ── Saldo de Caixa no período ── */
