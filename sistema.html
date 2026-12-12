@@ -3904,13 +3904,18 @@ thead .col-sticky-right {
           <div id="dash-score-fatores"></div>
         </div>
       </div>
-      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('previsao-caixa')">
-        <div class="dash-icon">🔮</div>
-        <div class="dash-label">Previsão de Caixa</div>
-        <div class="dash-mini-table">
-          <div class="dash-mini-row"><span>30 dias</span><strong id="dash-proj-30">R$ 0,00</strong></div>
-          <div class="dash-mini-row"><span>60 dias</span><strong id="dash-proj-60">R$ 0,00</strong></div>
-          <div class="dash-mini-row"><span>90 dias</span><strong id="dash-proj-90">R$ 0,00</strong></div>
+      <div class="dash-card">
+        <div class="dash-icon">🎯</div>
+        <div class="dash-label">Meta Mensal (Lucro)</div>
+        <div class="dash-value" id="dash-meta-pct">—</div>
+        <div class="goal-bar-wrap">
+          <div class="goal-bar" id="dash-meta-bar" style="width:0%"></div>
+        </div>
+        <div class="dash-sub" id="dash-meta-gap">Faltam —</div>
+        <div class="dash-sub" id="dash-meta-projecao">Projeção: —</div>
+        <div class="goal-edit-wrap">
+          <input type="number" id="inputMeta" placeholder="R$ meta..." min="0" step="100">
+          <button class="btn btn-secondary btn-sm" data-action="salvar-meta">✔</button>
         </div>
       </div>
       <div class="dash-card">
@@ -3955,18 +3960,13 @@ thead .col-sticky-right {
           <button class="btn btn-secondary btn-sm" onclick="salvarMetasKPI()">Salvar</button>
         </div>
       </div>
-      <div class="dash-card">
-        <div class="dash-icon">🎯</div>
-        <div class="dash-label">Meta Mensal (Lucro)</div>
-        <div class="dash-value" id="dash-meta-pct">—</div>
-        <div class="goal-bar-wrap">
-          <div class="goal-bar" id="dash-meta-bar" style="width:0%"></div>
-        </div>
-        <div class="dash-sub" id="dash-meta-gap">Faltam —</div>
-        <div class="dash-sub" id="dash-meta-projecao">Projeção: —</div>
-        <div class="goal-edit-wrap">
-          <input type="number" id="inputMeta" placeholder="R$ meta..." min="0" step="100">
-          <button class="btn btn-secondary btn-sm" data-action="salvar-meta">✔</button>
+      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('previsao-caixa')">
+        <div class="dash-icon">🔮</div>
+        <div class="dash-label">Previsão de Caixa</div>
+        <div class="dash-mini-table">
+          <div class="dash-mini-row"><span>30 dias</span><strong id="dash-proj-30">R$ 0,00</strong></div>
+          <div class="dash-mini-row"><span>60 dias</span><strong id="dash-proj-60">R$ 0,00</strong></div>
+          <div class="dash-mini-row"><span>90 dias</span><strong id="dash-proj-90">R$ 0,00</strong></div>
         </div>
       </div>
       <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('qualidade-dados')">
