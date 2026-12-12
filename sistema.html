@@ -10069,6 +10069,21 @@ function atualizarDashboard() {
     margemTotalIndicador += parseFloat(c.margem || 0);
   });
   comissao = margemTotalIndicador;
+  var antIntervalo = _intervaloAnterior(periodo);
+  var listaAnt = _reservasPorIntervalo(antIntervalo);
+  var mAnt = _metricsFromLista(listaAnt);
+  var comissaoAnt = mAnt.comissao;
+  (Array.isArray(cotasVendas) ? cotasVendas : []).forEach(function (c) {
+    if (c.status === 'cancelada') return;
+    var dtv = c.dataVenda || c.criadoEm;
+    if (!dtv) return;
+    var ts = _parseDateField(dtv);
+    if (!ts || isNaN(ts.getTime())) return;
+    if (antIntervalo.de && ts < antIntervalo.de) return;
+    if (antIntervalo.ate && ts > antIntervalo.ate) return;
+    comissaoAnt += parseFloat(c.margem || 0);
+  });
+  var pendenteAnt = _comissaoPendente(comissaoAnt, mAnt.comissaoRecebida);
 
   /* Atualiza Metas por Indicador cedo para não depender de blocos posteriores */
   _renderKpiGoalsStatus({
@@ -10170,6 +10185,7 @@ function atualizarDashboard() {
       ateMeta = new Date(agoraMeta.getFullYear(), agoraMeta.getMonth() + 1, 0, 23, 59, 59, 999);
     }
     var projTxt = 'Projeção: —';
+    var projPositiva = false;
     if (deMeta && ateMeta) {
       var fimDia = new Date();
       fimDia.setHours(23, 59, 59, 999);
@@ -10180,10 +10196,13 @@ function atualizarDashboard() {
       if (diasDecorridos > 0) {
         var lucroProjetado = (metaBase / diasDecorridos) * totalDias;
         var pctProj = meta > 0 ? (lucroProjetado / meta) * 100 : 0;
+        projPositiva = pctProj >= 100;
         projTxt = 'Projeção: ' + formatBRL(lucroProjetado) + ' (' + pctProj.toFixed(1) + '% da meta)';
       }
     }
     projEl.textContent = projTxt;
+    projEl.style.color = projPositiva ? '#25D366' : 'var(--cor-sub)';
+    projEl.style.fontWeight = projPositiva ? '700' : '400';
   }
   var barEl = document.getElementById('dash-meta-bar');
   if (barEl) {
