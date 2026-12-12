@@ -3920,7 +3920,7 @@ thead .col-sticky-right {
           <div class="dash-mini-row"><span>90 dias</span><strong id="dash-proj-90">R$ 0,00</strong></div>
         </div>
       </div>
-      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('reservas')">
+      <div class="dash-card">
         <div class="dash-icon">📌</div>
         <div class="dash-label">Meta por Reservas</div>
         <div class="dash-value" id="dash-kpi-reservas-pct">—</div>
@@ -3929,6 +3929,10 @@ thead .col-sticky-right {
         </div>
         <div class="dash-sub" id="dash-kpi-reservas-status">Defina a meta</div>
         <div class="dash-sub" id="dash-kpi-reservas-meta-real">Meta — • Realizado —</div>
+        <div class="goal-edit-wrap">
+          <input type="number" id="meta_kpi_reservas" placeholder="Meta por reservas" min="0" step="1" onblur="salvarMetasKPI()">
+          <button class="btn btn-secondary btn-sm" onclick="salvarMetasKPI()">Salvar</button>
+        </div>
       </div>
       <div class="dash-card">
         <div class="dash-icon">📊</div>
@@ -3939,6 +3943,10 @@ thead .col-sticky-right {
         </div>
         <div class="dash-sub" id="dash-kpi-margem-status">Defina a meta</div>
         <div class="dash-sub" id="dash-kpi-margem-meta-real">Meta — • Realizado —</div>
+        <div class="goal-edit-wrap">
+          <input type="number" id="meta_kpi_margem" placeholder="Meta de margem (%)" min="0" max="100" step="0.1" onblur="salvarMetasKPI()">
+          <button class="btn btn-secondary btn-sm" onclick="salvarMetasKPI()">Salvar</button>
+        </div>
       </div>
       <div class="dash-card vermelho">
         <div class="dash-icon">🚫</div>
@@ -3949,6 +3957,10 @@ thead .col-sticky-right {
         </div>
         <div class="dash-sub" id="dash-kpi-cancel-status">Defina a meta</div>
         <div class="dash-sub" id="dash-kpi-cancel-meta-real">Meta — • Realizado —</div>
+        <div class="goal-edit-wrap">
+          <input type="number" id="meta_kpi_cancelamento_max" placeholder="Meta taxa de cancelamento (%)" min="0" max="100" step="0.1" onblur="salvarMetasKPI()">
+          <button class="btn btn-secondary btn-sm" onclick="salvarMetasKPI()">Salvar</button>
+        </div>
       </div>
       <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('qualidade-dados')">
         <div class="dash-icon">🧪</div>
@@ -9568,14 +9580,14 @@ function _parseMetasKPI() {
     var n = parseFloat(s);
     return isFinite(n) ? n : 0;
   }
-  var padrao = { reservas: 20, margem: 15, lucro: 8000, cancelamentoMaxPct: 10 };
+  var padrao = { reservas: 0, margem: 0, lucro: 0, cancelamentoMaxPct: 0 };
   try {
     var raw = JSON.parse(localStorage.getItem(DASH_KPI_GOALS_KEY) || '{}') || {};
     var margemSalva = _toNumberInputBR(raw.margem);
     if (!(margemSalva > 0) && raw.comissaoRecebida !== undefined) {
       margemSalva = _toNumberInputBR(raw.comissaoRecebida);
     }
-    if (margemSalva > 100) margemSalva = padrao.margem;
+    if (margemSalva > 100) margemSalva = 100;
     return {
       reservas: Math.max(0, parseInt(_toNumberInputBR(raw.reservas), 10) || padrao.reservas),
       margem: Math.max(0, Math.min(100, margemSalva || padrao.margem)),
@@ -9589,6 +9601,15 @@ function _parseMetasKPI() {
 
 function _renderKpiGoalsStatus(metrics) {
   var metas = _parseMetasKPI();
+  function _setInputIfIdle(id, value) {
+    var el = document.getElementById(id);
+    if (!el || document.activeElement === el) return;
+    var next = (value > 0) ? String(value) : '';
+    if (el.value !== next) el.value = next;
+  }
+  _setInputIfIdle('meta_kpi_reservas', Math.round(metas.reservas || 0));
+  _setInputIfIdle('meta_kpi_margem', (metas.margem || 0).toFixed(1));
+  _setInputIfIdle('meta_kpi_cancelamento_max', (metas.cancelamentoMaxPct || 0).toFixed(1));
 
   var totalReservas = Math.max(0, metrics.total || 0);
   var totalCanceladas = Math.max(0, metrics.canceladas || 0);
