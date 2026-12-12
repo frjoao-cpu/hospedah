@@ -3863,39 +3863,6 @@ thead .col-sticky-right {
         <div class="dash-value" id="dash-ticket-medio">R$ 0,00</div>
         <div class="dash-sub" id="dash-ticket-base">Base: 0 venda</div>
       </div>
-      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('noites')">
-        <div class="dash-icon">🌙</div>
-        <div class="dash-label">Total de Noites</div>
-        <div class="dash-value" id="dash-noites">0</div>
-        <div class="dash-sub"><span id="dash-trend-noites" class="dash-trend neu">—</span></div>
-      </div>
-      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('reservas')">
-        <div class="dash-icon">📋</div>
-        <div class="dash-label">Total de Reservas</div>
-        <div class="dash-value" id="dash-total">0</div>
-      </div>
-      <div class="dash-card vermelho" style="cursor:pointer;" onclick="dashDrilldown('canceladas')">
-        <div class="dash-icon">❌</div>
-        <div class="dash-label">Canceladas</div>
-        <div class="dash-value" id="dash-canceladas">0</div>
-      </div>
-      <div class="dash-card">
-        <div class="dash-icon">⭐</div>
-        <div class="dash-label">Avaliação Média</div>
-        <div class="dash-value" id="dash-avaliacao">—</div>
-      </div>
-      <div class="dash-card" style="cursor:pointer;" data-action="go-to-hash" data-target-hash="#visitas-site">
-        <div class="dash-icon">👁️</div>
-        <div class="dash-label">Visitas ao Site</div>
-        <div class="dash-value" id="dash-visitas-total">—</div>
-        <div style="font-size:0.7em;color:var(--cor-sub);margin-top:4px;" id="dash-visitas-hoje">Hoje: —</div>
-      </div>
-      <div class="dash-card" id="dash-card-saldo-caixa" style="cursor:pointer;" data-action="go-to-hash" data-target-hash="#caixa">
-        <div class="dash-icon">💵</div>
-        <div class="dash-label">Saldo de Caixa</div>
-        <div class="dash-value" id="dash-saldo-caixa">R$ 0,00</div>
-        <div style="font-size:0.7em;color:var(--cor-sub);margin-top:4px;">Período filtrado</div>
-      </div>
       <div class="dash-card" id="dash-card-score" style="cursor:pointer;" data-action="toggle-score-detalhe" title="Clique para ver os fatores">
         <div class="dash-icon" id="dash-score-emoji">⚪</div>
         <div class="dash-label">Score Financeiro</div>
@@ -3959,6 +3926,39 @@ thead .col-sticky-right {
           <input type="number" id="meta_kpi_margem" placeholder="Meta de margem (%)" min="0" max="100" step="0.1" onblur="salvarMetasKPI()">
           <button class="btn btn-secondary btn-sm" onclick="salvarMetasKPI()">Salvar</button>
         </div>
+      </div>
+      <div class="dash-card" id="dash-card-saldo-caixa" style="cursor:pointer;" data-action="go-to-hash" data-target-hash="#caixa">
+        <div class="dash-icon">💵</div>
+        <div class="dash-label">Saldo de Caixa</div>
+        <div class="dash-value" id="dash-saldo-caixa">R$ 0,00</div>
+        <div style="font-size:0.7em;color:var(--cor-sub);margin-top:4px;">Período filtrado</div>
+      </div>
+      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('noites')">
+        <div class="dash-icon">🌙</div>
+        <div class="dash-label">Total de Noites</div>
+        <div class="dash-value" id="dash-noites">0</div>
+        <div class="dash-sub"><span id="dash-trend-noites" class="dash-trend neu">—</span></div>
+      </div>
+      <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('reservas')">
+        <div class="dash-icon">📋</div>
+        <div class="dash-label">Total de Reservas</div>
+        <div class="dash-value" id="dash-total">0</div>
+      </div>
+      <div class="dash-card vermelho" style="cursor:pointer;" onclick="dashDrilldown('canceladas')">
+        <div class="dash-icon">❌</div>
+        <div class="dash-label">Canceladas</div>
+        <div class="dash-value" id="dash-canceladas">0</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-icon">⭐</div>
+        <div class="dash-label">Avaliação Média</div>
+        <div class="dash-value" id="dash-avaliacao">—</div>
+      </div>
+      <div class="dash-card" style="cursor:pointer;" data-action="go-to-hash" data-target-hash="#visitas-site">
+        <div class="dash-icon">👁️</div>
+        <div class="dash-label">Visitas ao Site</div>
+        <div class="dash-value" id="dash-visitas-total">—</div>
+        <div style="font-size:0.7em;color:var(--cor-sub);margin-top:4px;" id="dash-visitas-hoje">Hoje: —</div>
       </div>
       <div class="dash-card" style="cursor:pointer;" onclick="dashDrilldown('previsao-caixa')">
         <div class="dash-icon">🔮</div>
