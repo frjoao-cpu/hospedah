@@ -15439,6 +15439,48 @@ function renderAlertasPagamentoCaptacao() {
   var formaLabel = { pix: '⚡ Pix', cartao: '💳 Cartão', boleto: '📄 Boleto', transferencia: '🏦 Transf.', dinheiro: '💵 Dinheiro' };
   var html = '';
 
+  var resumoMesMap = {};
+  alertas.forEach(function (a) {
+    var key = 'sem-data';
+    var label = 'Sem data';
+    if (a.dataVenc && !isNaN(a.dataVenc.getTime())) {
+      var ano = a.dataVenc.getFullYear();
+      var mes = String(a.dataVenc.getMonth() + 1).padStart(2, '0');
+      key = ano + '-' + mes;
+      label = mes + '/' + ano;
+    }
+    if (!resumoMesMap[key]) {
+      resumoMesMap[key] = { key: key, label: label, total: 0, vencidas: 0, valor: 0 };
+    }
+    resumoMesMap[key].total += 1;
+    resumoMesMap[key].valor += parseFloat(a.valor || 0);
+    if (a.tipo === 'vencida') resumoMesMap[key].vencidas += 1;
+  });
+
+  var resumoMes = Object.keys(resumoMesMap).map(function (k) { return resumoMesMap[k]; });
+  resumoMes.sort(function (a, b) {
+    if (a.key === 'sem-data') return 1;
+    if (b.key === 'sem-data') return -1;
+    return a.key.localeCompare(b.key);
+  });
+
+  html += '<div class="cap-alerta-grupo">';
+  html += '<div class="cap-alerta-grupo-titulo">📊 Resultado por mês <span class="cap-alerta-badge">' + alertas.length + ' / ' + totalVencidas + ' vencidas</span></div>';
+  html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">';
+  resumoMes.forEach(function (m) {
+    html +=
+      '<div style="padding:10px 12px;border:1px solid var(--borda);border-radius:10px;background:rgba(255,255,255,0.03);">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+          '<strong style="color:var(--dourado);font-size:0.9em;">' + m.label + '</strong>' +
+          '<span style="font-size:0.78em;color:' + (m.vencidas > 0 ? 'var(--vermelho)' : 'var(--cor-sub)') + ';font-weight:700;">' + m.vencidas + ' venc.</span>' +
+        '</div>' +
+        '<div style="font-size:0.82em;color:var(--cor-sub);margin-bottom:2px;">' + m.total + (m.total === 1 ? ' alerta' : ' alertas') + '</div>' +
+        '<div style="font-size:0.88em;font-weight:700;color:var(--cor-texto);">Total: ' + formatBRL(m.valor) + '</div>' +
+      '</div>';
+  });
+  html += '</div>';
+  html += '</div>';
+
   ORDEM.forEach(function (tipo) {
     if (!grupos[tipo] || !grupos[tipo].length) return;
     html += '<div class="cap-alerta-grupo">';
