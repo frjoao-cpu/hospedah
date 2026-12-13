@@ -620,6 +620,18 @@ body {
   display: flex; justify-content: space-between; gap: 10px;
   padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,0.08);
 }
+.dash-mini-row.dash-mini-row-3 {
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+.dash-mini-row .dash-rp {
+  color: var(--cor-sub);
+  font-size: 0.9em;
+  text-align: right;
+  white-space: nowrap;
+}
 .dash-mini-row:last-child { border-bottom: none; }
 .dash-mini-row .ok { color: #25D366; font-weight: 600; }
 .dash-mini-row .risk { color: #ff6b5c; font-weight: 600; }
@@ -3871,6 +3883,28 @@ thead .col-sticky-right {
           <div class="dash-mini-row"><span>60 dias</span><strong id="dash-proj-60">R$ 0,00</strong></div>
           <div class="dash-mini-row"><span>90 dias</span><strong id="dash-proj-90">R$ 0,00</strong></div>
         </div>
+      </div>
+      <div class="dash-card" id="dash-card-resultado-futuro" style="cursor:pointer;" onclick="dashDrilldown('resultado-projetado')">
+        <div class="dash-icon">⚖️</div>
+        <div class="dash-label">Resultado Futuro (Receb. × Pagtos)</div>
+        <div class="dash-mini-table">
+          <div class="dash-mini-row dash-mini-row-3">
+            <span>30 dias</span>
+            <span class="dash-rp" id="dash-res-30-rp">Rec. R$ 0,00 • Pg. R$ 0,00</span>
+            <strong id="dash-res-30">R$ 0,00</strong>
+          </div>
+          <div class="dash-mini-row dash-mini-row-3">
+            <span>60 dias</span>
+            <span class="dash-rp" id="dash-res-60-rp">Rec. R$ 0,00 • Pg. R$ 0,00</span>
+            <strong id="dash-res-60">R$ 0,00</strong>
+          </div>
+          <div class="dash-mini-row dash-mini-row-3">
+            <span>90 dias</span>
+            <span class="dash-rp" id="dash-res-90-rp">Rec. R$ 0,00 • Pg. R$ 0,00</span>
+            <strong id="dash-res-90">R$ 0,00</strong>
+          </div>
+        </div>
+        <div class="dash-sub">Base: confirmadas + cobranças em aberto</div>
       </div>
       <div class="dash-card">
         <div class="dash-icon">🎯</div>
@@ -9804,6 +9838,77 @@ function _forecastSaldoCaixa(dias, saldoAtual) {
   return saldoAtual + entradasPrevistas - saidasPrevistas;
 }
 
+function _forecastResultadoFuturo(dias) {
+  var hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  var fim = new Date(hoje.getTime() + (dias * 86400000));
+  fim.setHours(23, 59, 59, 999);
+
+  var recebimentos = 0;
+  var pagamentosAgendados = 0;
+
+  (Array.isArray(cobrancas) ? cobrancas : []).forEach(function (c) {
+    var st = (c.statusCobranca || '').toLowerCase();
+    if (st === 'pago' || st === 'cancelado') return;
+    var d = _parseDateField(c.dataVencimento || '');
+    if (!d || d > fim) return;
+    recebimentos += Math.max(0, parseFloat(c.valorTotal || c.valor || 0) - parseFloat(c.valorPago || 0));
+  });
+
+  (Array.isArray(reservas) ? reservas : []).forEach(function (r) {
+    var stReserva = (r.status || '').toLowerCase();
+    if (stReserva !== 'confirmada') return;
+
+    var parcelas = Array.isArray(r.parcelasComissao) ? r.parcelasComissao : [];
+    parcelas.forEach(function (p) {
+      if (!p || !p.mes) return;
+      var d = new Date(p.mes + '-' + String(p.dia || 1).padStart(2, '0') + 'T00:00:00');
+      if (isNaN(d.getTime()) || d < hoje || d > fim) return;
+      recebimentos += parseFloat(p.valor || 0);
+    });
+
+    if ((!parcelas || parcelas.length === 0) && r.dataPrevistaComissao) {
+      var dPrev = _parseDateField(r.dataPrevistaComissao);
+      if (dPrev && dPrev >= hoje && dPrev <= fim) {
+        recebimentos += parseFloat(r.valorComissao || r.comissao || 0);
+      }
+    }
+  });
+
+  (Array.isArray(caixaLancamentos) ? caixaLancamentos : []).forEach(function (l) {
+    var tipo = String(l.tipo || '').toLowerCase();
+    var isSaida = (tipo === 'saida' || tipo === 'saída' || tipo === 'despesa' || tipo === 'expense');
+    if (!isSaida) return;
+    var d = _parseDateField(l.data || '');
+    if (!d || d < hoje || d > fim) return;
+    pagamentosAgendados += parseFloat(l.valor || 0);
+  });
+
+  var pagamentosPrevistos = pagamentosAgendados;
+  if (pagamentosPrevistos <= 0) {
+    var limiteHistorico = new Date(hoje.getTime() - (60 * 86400000));
+    var totalSaidasHist = 0;
+    var diasComMov = new Set();
+    (Array.isArray(caixaLancamentos) ? caixaLancamentos : []).forEach(function (l) {
+      var tipo = String(l.tipo || '').toLowerCase();
+      var isSaida = (tipo === 'saida' || tipo === 'saída' || tipo === 'despesa' || tipo === 'expense');
+      if (!isSaida) return;
+      var d = _parseDateField(l.data || '');
+      if (!d || d < limiteHistorico || d > hoje) return;
+      totalSaidasHist += parseFloat(l.valor || 0);
+      if (l.data) diasComMov.add(l.data);
+    });
+    var mediaSaidaDia = diasComMov.size ? (totalSaidasHist / diasComMov.size) : 0;
+    pagamentosPrevistos = mediaSaidaDia * dias;
+  }
+
+  return {
+    recebimentos: recebimentos,
+    pagamentos: pagamentosPrevistos,
+    resultado: recebimentos - pagamentosPrevistos
+  };
+}
+
 function _renderSmartAlerts(ctx) {
   var box = document.getElementById('dashSmartAlerts');
   if (!box) return;
@@ -10042,6 +10147,33 @@ function atualizarDashboard() {
   if (p30El) p30El.textContent = (p30 < 0 ? '- ' : '') + formatBRL(Math.abs(p30));
   if (p60El) p60El.textContent = (p60 < 0 ? '- ' : '') + formatBRL(Math.abs(p60));
   if (p90El) p90El.textContent = (p90 < 0 ? '- ' : '') + formatBRL(Math.abs(p90));
+
+  /* ── Resultado Futuro (recebimentos x pagamentos) ── */
+  var r30 = _forecastResultadoFuturo(30);
+  var r60 = _forecastResultadoFuturo(60);
+  var r90 = _forecastResultadoFuturo(90);
+
+  function _renderResultadoFuturo(valorId, breakdownId, item) {
+    var valEl = document.getElementById(valorId);
+    var breakdownEl = document.getElementById(breakdownId);
+    if (breakdownEl) {
+      breakdownEl.textContent = 'Rec. ' + formatBRL(item.recebimentos) + ' • Pg. ' + formatBRL(item.pagamentos);
+    }
+    if (!valEl) return;
+    valEl.textContent = (item.resultado < 0 ? '- ' : '') + formatBRL(Math.abs(item.resultado));
+    valEl.classList.remove('ok', 'risk');
+    valEl.classList.add(item.resultado >= 0 ? 'ok' : 'risk');
+  }
+
+  _renderResultadoFuturo('dash-res-30', 'dash-res-30-rp', r30);
+  _renderResultadoFuturo('dash-res-60', 'dash-res-60-rp', r60);
+  _renderResultadoFuturo('dash-res-90', 'dash-res-90-rp', r90);
+
+  var resultadoCard = document.getElementById('dash-card-resultado-futuro');
+  if (resultadoCard) {
+    resultadoCard.classList.remove('verde', 'vermelho');
+    resultadoCard.classList.add(r90.resultado >= 0 ? 'verde' : 'vermelho');
+  }
 
   /* ── Qualidade de Dados ── */
   var falhasReserva = (Array.isArray(reservas) ? reservas : []).filter(function(r) {
@@ -13324,6 +13456,10 @@ function dashDrilldown(tipo) {
     return;
   }
   if (tipo === 'previsao-caixa') {
+    window.location.hash = '#fluxo-caixa';
+    return;
+  }
+  if (tipo === 'resultado-projetado') {
     window.location.hash = '#fluxo-caixa';
     return;
   }
