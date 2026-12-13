@@ -9915,7 +9915,7 @@ function _forecastResultadoFuturo(dias) {
       recebimentosSemData += valorAberto;
       return;
     }
-    if (d >= hoje && d <= fim) recebimentos += valorAberto;
+    if (d <= fim) recebimentos += valorAberto;
   });
 
   (Array.isArray(reservas) ? reservas : []).forEach(function (r) {
@@ -9933,14 +9933,14 @@ function _forecastResultadoFuturo(dias) {
         recebimentosSemData += valorParcela;
         return;
       }
-      if (d >= hoje && d <= fim) recebimentos += valorParcela;
+      if (d <= fim) recebimentos += valorParcela;
     });
 
     if ((!parcelas || parcelas.length === 0) && r.dataPrevistaComissao) {
       var dPrev = _parseDateField(r.dataPrevistaComissao);
       var pendenteLegado = _comissaoPendente(r.valorComissao || r.comissao, r.comissaoRecebida);
       if (pendenteLegado <= 0) return;
-      if (dPrev && dPrev >= hoje && dPrev <= fim) {
+      if (dPrev && dPrev <= fim) {
         recebimentos += pendenteLegado;
       } else if (!dPrev) {
         recebimentosSemData += pendenteLegado;
@@ -9967,7 +9967,7 @@ function _forecastResultadoFuturo(dias) {
           pagamentosSemData += saldoParc;
           return;
         }
-        if (dParc >= hoje && dParc <= fim) pagamentosAgendados += saldoParc;
+        if (dParc <= fim) pagamentosAgendados += saldoParc;
       });
       return;
     }
@@ -9979,7 +9979,7 @@ function _forecastResultadoFuturo(dias) {
       pagamentosSemData += saldoCap;
       return;
     }
-    if (dCap >= hoje && dCap <= fim) pagamentosAgendados += saldoCap;
+    if (dCap <= fim) pagamentosAgendados += saldoCap;
   });
 
   if (pagamentosSemData > 0) {
