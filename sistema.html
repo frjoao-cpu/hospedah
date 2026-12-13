@@ -626,14 +626,22 @@ body {
 }
 .dash-mini-row.dash-fut-row {
   display: grid;
-  gap: 4px;
-  padding: 6px 0;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  background: rgba(255,255,255,0.02);
+}
+.dash-mini-row.dash-fut-row:last-child {
+  margin-bottom: 0;
 }
 .dash-fut-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
 }
 .dash-fut-period {
   font-weight: 700;
@@ -645,17 +653,35 @@ body {
   text-align: right;
   white-space: nowrap;
 }
+.dash-fut-status {
+  font-size: 0.7em;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 8px;
+  border: 1px solid rgba(255,255,255,0.16);
+  color: var(--cor-sub);
+}
+.dash-fut-status.pos {
+  color: #25D366;
+  border-color: rgba(37,211,102,0.4);
+  background: rgba(37,211,102,0.09);
+}
+.dash-fut-status.neg {
+  color: #ff6b5c;
+  border-color: rgba(231,76,60,0.4);
+  background: rgba(231,76,60,0.09);
+}
 .dash-fut-detail {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  flex-wrap: wrap;
   font-size: 0.86em;
   color: var(--cor-sub);
 }
 .dash-fut-detail span {
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #dash-card-resultado-futuro .dash-mini-table {
   margin-top: 10px;
@@ -670,6 +696,14 @@ body {
 .dash-mini-row:last-child { border-bottom: none; }
 .dash-mini-row .ok { color: #25D366; font-weight: 600; }
 .dash-mini-row .risk { color: #ff6b5c; font-weight: 600; }
+.dash-fut-row.fut-pos {
+  border-color: rgba(37,211,102,0.32);
+  background: rgba(37,211,102,0.06);
+}
+.dash-fut-row.fut-neg {
+  border-color: rgba(231,76,60,0.32);
+  background: rgba(231,76,60,0.06);
+}
 .dash-actions-wrap {
   margin-top: 10px;
   display: grid;
@@ -3923,9 +3957,10 @@ thead .col-sticky-right {
         <div class="dash-icon">⚖️</div>
         <div class="dash-label">Recebimento → Pagamento → Lucro</div>
         <div class="dash-mini-table">
-          <div class="dash-mini-row dash-fut-row">
+          <div class="dash-mini-row dash-fut-row" id="dash-fut-row-30">
             <div class="dash-fut-top">
               <span class="dash-fut-period">30 dias</span>
+              <span class="dash-fut-status" id="dash-res-30-status">—</span>
               <strong class="dash-fut-result" id="dash-res-30">Lucro R$ 0,00</strong>
             </div>
             <div class="dash-fut-detail">
@@ -3933,9 +3968,10 @@ thead .col-sticky-right {
               <span id="dash-res-30-pg">Pagamento: R$ 0,00</span>
             </div>
           </div>
-          <div class="dash-mini-row dash-fut-row">
+          <div class="dash-mini-row dash-fut-row" id="dash-fut-row-60">
             <div class="dash-fut-top">
               <span class="dash-fut-period">60 dias</span>
+              <span class="dash-fut-status" id="dash-res-60-status">—</span>
               <strong class="dash-fut-result" id="dash-res-60">Lucro R$ 0,00</strong>
             </div>
             <div class="dash-fut-detail">
@@ -3943,9 +3979,10 @@ thead .col-sticky-right {
               <span id="dash-res-60-pg">Pagamento: R$ 0,00</span>
             </div>
           </div>
-          <div class="dash-mini-row dash-fut-row">
+          <div class="dash-mini-row dash-fut-row" id="dash-fut-row-90">
             <div class="dash-fut-top">
               <span class="dash-fut-period">90 dias</span>
+              <span class="dash-fut-status" id="dash-res-90-status">—</span>
               <strong class="dash-fut-result" id="dash-res-90">Lucro R$ 0,00</strong>
             </div>
             <div class="dash-fut-detail">
@@ -9901,10 +9938,7 @@ function _forecastResultadoFuturo(dias) {
   }
 
   var recebimentos = 0;
-  var recebimentosSemData = 0;
   var pagamentosCaptacoes = 0;
-  var pagamentosSemData = 0;
-  var carteiraConfirmadaPendente = 0;
 
   (Array.isArray(cobrancas) ? cobrancas : []).forEach(function (c) {
     var st = (c.statusCobranca || '').toLowerCase();
@@ -9912,17 +9946,12 @@ function _forecastResultadoFuturo(dias) {
     var valorAberto = Math.max(0, parseFloat(c.valorTotal || c.valor || 0) - parseFloat(c.valorPago || 0));
     if (valorAberto <= 0) return;
     var d = _parseDateField(c.dataVencimento || '');
-    if (!d) {
-      recebimentosSemData += valorAberto;
-      return;
-    }
+    if (!d) { recebimentos += valorAberto; return; }
     if (d <= fim) recebimentos += valorAberto;
   });
 
   (Array.isArray(reservas) ? reservas : []).forEach(function (r) {
     if (!_isReservaConfirmada(r.status)) return;
-    var pendenteReserva = _comissaoPendente(r.comissao, r.comissaoRecebida);
-    carteiraConfirmadaPendente += pendenteReserva;
 
     var parcelas = Array.isArray(r.parcelasComissao) ? r.parcelasComissao : [];
     parcelas.forEach(function (p) {
@@ -9930,10 +9959,7 @@ function _forecastResultadoFuturo(dias) {
       var d = new Date(p.mes + '-' + String(p.dia || 1).padStart(2, '0') + 'T00:00:00');
       var valorParcela = Math.max(0, (parseFloat(p.valor) || 0) - (parseFloat(p.recebido) || 0));
       if (valorParcela <= 0) return;
-      if (isNaN(d.getTime())) {
-        recebimentosSemData += valorParcela;
-        return;
-      }
+      if (isNaN(d.getTime())) { recebimentos += valorParcela; return; }
       if (d <= fim) recebimentos += valorParcela;
     });
 
@@ -9944,15 +9970,10 @@ function _forecastResultadoFuturo(dias) {
       if (dPrev && dPrev <= fim) {
         recebimentos += pendenteLegado;
       } else if (!dPrev) {
-        recebimentosSemData += pendenteLegado;
+        recebimentos += pendenteLegado;
       }
     }
   });
-
-  if (recebimentosSemData > 0) {
-    var fatorSemData = Math.max(0.2, Math.min(1, dias / 90));
-    recebimentos += recebimentosSemData * fatorSemData;
-  }
 
   /* Pagamentos previstos: somente captações confirmadas (mesma base dos alertas) */
   (Array.isArray(captacoes) ? captacoes : []).forEach(function (c) {
@@ -9964,10 +9985,7 @@ function _forecastResultadoFuturo(dias) {
         if (saldoParc <= 0) return;
         var dParc = null;
         if (p.mes) dParc = new Date(p.mes + '-' + String(p.dia || 1).padStart(2, '0') + 'T00:00:00');
-        if (!dParc || isNaN(dParc.getTime())) {
-          pagamentosSemData += saldoParc;
-          return;
-        }
+        if (!dParc || isNaN(dParc.getTime())) { pagamentosCaptacoes += saldoParc; return; }
         if (dParc <= fim) pagamentosCaptacoes += saldoParc;
       });
       return;
@@ -9976,46 +9994,11 @@ function _forecastResultadoFuturo(dias) {
     var saldoCap = Math.max(0, (parseFloat(c.valorPeriodo) || 0) - (parseFloat(c.valorPago) || 0));
     if (saldoCap <= 0) return;
     var dCap = _parseDateField(c.dataPag || c.dataFim || c.dataCaptacao || '');
-    if (!dCap) {
-      pagamentosSemData += saldoCap;
-      return;
-    }
+    if (!dCap) { pagamentosCaptacoes += saldoCap; return; }
     if (dCap <= fim) pagamentosCaptacoes += saldoCap;
   });
 
-  if (pagamentosSemData > 0) {
-    var fatorPagSemData = Math.max(0.2, Math.min(1, dias / 90));
-    pagamentosCaptacoes += pagamentosSemData * fatorPagSemData;
-  }
-
   var pagamentosPrevistos = pagamentosCaptacoes;
-
-  if (recebimentos <= 0 && carteiraConfirmadaPendente > 0) {
-    var fatorCarteira = Math.max(0.2, Math.min(1, dias / 90));
-    recebimentos = carteiraConfirmadaPendente * fatorCarteira;
-  }
-
-  /* Fallback final com histórico recente para nunca ficar zerado sem contexto */
-  if (recebimentos <= 0) {
-    var limiteHist = new Date(hoje.getTime() - (90 * 86400000));
-    var recebHist = 0;
-    var diasReceb = new Set();
-
-    (Array.isArray(reservas) ? reservas : []).forEach(function (r) {
-      if (!_isReservaConfirmada(r.status)) return;
-      var dVenda = _parseDateField(r.dataCaptacao || r.criadoEm || r.entrada || '');
-      if (!dVenda || dVenda < limiteHist || dVenda > hoje) return;
-      var vVenda = parseFloat(r.total || 0);
-      if (vVenda <= 0) return;
-      recebHist += vVenda;
-      diasReceb.add(dVenda.toISOString().slice(0, 10));
-    });
-
-    if (recebimentos <= 0 && recebHist > 0) {
-      var mediaRecDia = diasReceb.size ? (recebHist / diasReceb.size) : (recebHist / 90);
-      recebimentos = mediaRecDia * dias;
-    }
-  }
 
   return {
     recebimentos: recebimentos,
@@ -10268,21 +10251,32 @@ function atualizarDashboard() {
   var r60 = _forecastResultadoFuturo(60);
   var r90 = _forecastResultadoFuturo(90);
 
-  function _renderResultadoFuturo(valorId, recId, pgId, item) {
+  function _renderResultadoFuturo(valorId, recId, pgId, statusId, rowId, item) {
     var valEl = document.getElementById(valorId);
     var recEl = document.getElementById(recId);
     var pgEl = document.getElementById(pgId);
+    var statusEl = document.getElementById(statusId);
+    var rowEl = document.getElementById(rowId);
     if (recEl) recEl.textContent = 'Recebimento: ' + formatBRL(item.recebimentos);
     if (pgEl) pgEl.textContent = 'Pagamento: ' + formatBRL(item.pagamentos);
+    if (statusEl) {
+      statusEl.textContent = item.resultado >= 0 ? 'POSITIVO' : 'NEGATIVO';
+      statusEl.classList.remove('pos', 'neg');
+      statusEl.classList.add(item.resultado >= 0 ? 'pos' : 'neg');
+    }
+    if (rowEl) {
+      rowEl.classList.remove('fut-pos', 'fut-neg');
+      rowEl.classList.add(item.resultado >= 0 ? 'fut-pos' : 'fut-neg');
+    }
     if (!valEl) return;
     valEl.textContent = 'Lucro ' + (item.resultado < 0 ? '- ' : '') + formatBRL(Math.abs(item.resultado));
     valEl.classList.remove('ok', 'risk');
     valEl.classList.add(item.resultado >= 0 ? 'ok' : 'risk');
   }
 
-  _renderResultadoFuturo('dash-res-30', 'dash-res-30-rec', 'dash-res-30-pg', r30);
-  _renderResultadoFuturo('dash-res-60', 'dash-res-60-rec', 'dash-res-60-pg', r60);
-  _renderResultadoFuturo('dash-res-90', 'dash-res-90-rec', 'dash-res-90-pg', r90);
+  _renderResultadoFuturo('dash-res-30', 'dash-res-30-rec', 'dash-res-30-pg', 'dash-res-30-status', 'dash-fut-row-30', r30);
+  _renderResultadoFuturo('dash-res-60', 'dash-res-60-rec', 'dash-res-60-pg', 'dash-res-60-status', 'dash-fut-row-60', r60);
+  _renderResultadoFuturo('dash-res-90', 'dash-res-90-rec', 'dash-res-90-pg', 'dash-res-90-status', 'dash-fut-row-90', r90);
 
   var resultadoCard = document.getElementById('dash-card-resultado-futuro');
   if (resultadoCard) {
