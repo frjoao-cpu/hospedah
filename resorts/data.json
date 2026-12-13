@@ -129,13 +129,24 @@
       "schemaDescription": "Hospedagem premium na Praia de Juquehy com mar azul e natureza exuberante.",
       "city": "São Sebastião",
       "state": "SP",
-      "ogImage": "https://i.imgur.com/SxlktwS.jpeg",
+      "ogImage": "https://i.imgur.com/Dgdi2L6.png",
       "whatsappMessage": "Olá! Tenho interesse na Praia de Juquehy. Pode me enviar mais informações e valores?",
       "images": [
-        { "id": "SxlktwS", "ext": "jpeg" },
-        { "id": "uORu8RN", "ext": "jpeg" },
-        { "id": "6W559IH", "ext": "jpeg" },
-        { "id": "OEzuUL0", "ext": "jpeg" }
+        { "id": "Dgdi2L6", "ext": "png" },
+        { "id": "OcwRzwC", "ext": "png" },
+        { "id": "SWvpcjc", "ext": "png" },
+        { "id": "cm2X4gB", "ext": "png" },
+        { "id": "aK9yE1m", "ext": "png" },
+        { "id": "2sAuh9n", "ext": "png" },
+        { "id": "bVDofnY", "ext": "png" },
+        { "id": "HHHgrzF", "ext": "png" },
+        { "id": "f9sfXDy", "ext": "png" },
+        { "id": "qAlMtHu", "ext": "png" },
+        { "id": "eBjZK1X", "ext": "png" },
+        { "id": "hnkVUdu", "ext": "png" },
+        { "id": "NocubUw", "ext": "png" },
+        { "id": "ONAEfly", "ext": "png" },
+        { "id": "yaBCsi5", "ext": "png" }
       ]
     },
     {
