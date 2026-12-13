@@ -18673,6 +18673,48 @@ function filtrarPeriodoDash(period) {
   atualizarDashboard();
 }
 
+async function atualizarPainelDashboardAgora(btn) {
+  var botao = btn || document.querySelector('[data-action="atualizar-dashboard"]');
+  var rotuloOriginal = botao ? botao.textContent : '';
+  if (botao) {
+    if (botao.dataset.loading === '1') return;
+    botao.dataset.loading = '1';
+    botao.disabled = true;
+    botao.textContent = '⏳';
+  }
+  try {
+    if (typeof sincronizarDoSupabase === 'function') {
+      await Promise.resolve(sincronizarDoSupabase());
+    }
+
+    reservas = carregarReservas();
+    captacoes = carregarCaptacoes();
+    cotasVendas = carregarCotasVendas();
+    cobrancas = carregarCobrancas();
+    caixaLancamentos = carregarListaStorage(CAIXA_KEY);
+
+    atualizarPainelReservas({ renderGraficos: true });
+    renderTabelaCaptacao();
+    atualizarDashboardCaptacao();
+    renderTabelaCobrancas();
+    atualizarDashCobrancas();
+    renderTabelaCaixa();
+    atualizarDashCaixa();
+    renderFluxoCaixa();
+    renderCaixaGrafico();
+    mostrarToast('✅ Painel atualizado com os dados mais recentes.', 'success');
+  } catch (e) {
+    console.warn('Erro ao atualizar painel manualmente:', e);
+    mostrarToast('⚠️ Não foi possível atualizar o painel agora. Tente novamente.', 'error');
+  } finally {
+    if (botao) {
+      botao.disabled = false;
+      botao.dataset.loading = '0';
+      botao.textContent = rotuloOriginal || '🔄';
+    }
+  }
+}
+
 
 // ============================================================
 // EXPORTAR DADOS DO DASHBOARD (CSV)
@@ -18706,6 +18748,36 @@ function exportarDashboard() {
   a.click();
   URL.revokeObjectURL(url);
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+  var dash = document.getElementById('dashboard');
+  if (!dash) return;
+  dash.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-action]');
+    if (!btn || !dash.contains(btn)) return;
+    var action = btn.getAttribute('data-action');
+
+    if (action === 'atualizar-dashboard') {
+      e.preventDefault();
+      atualizarPainelDashboardAgora(btn);
+      return;
+    }
+    if (action === 'toggle-dashboard') {
+      e.preventDefault();
+      toggleDashboard();
+      return;
+    }
+    if (action === 'filtrar-periodo-dash') {
+      e.preventDefault();
+      filtrarPeriodoDash(btn.dataset.period || 'month');
+      return;
+    }
+    if (action === 'exportar-dashboard') {
+      e.preventDefault();
+      exportarDashboard();
+    }
+  });
+});
 
 // ============================================================
 // VIEWS POR ROLE — Proprietário vê disponibilidade + alertas
