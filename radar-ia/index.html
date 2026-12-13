@@ -334,6 +334,14 @@ select[multiple]{
   color:var(--muted);
 }
 
+.free-term{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:8px;
+  margin-top:8px;
+  margin-bottom:8px;
+}
+
 .preset-row{
   display:flex;
   flex-wrap:wrap;
@@ -863,9 +871,23 @@ pre{
 
         <div id="resumoAlvoEmp" class="picker-resumo"></div>
 
+        <div class="free-term">
+          <input
+            id="novoEmpreendimento"
+            placeholder="Adicionar resort/termo livre (Ex.: Hot Beach Club, Caldas Novas)"
+          >
+          <button
+            type="button"
+            class="btn light small"
+            onclick="adicionarTermoLivre('alvoEmpreendimentos','novoEmpreendimento')"
+          >
+            + adicionar
+          </button>
+        </div>
+
         <label for="alvoTipos">
           Tipos de negócio
-          (vazio = todos)
+          (vazio = todos; pode usar termos livres)
         </label>
 
         <div class="picker-tools" id="pickerTiposTools">
@@ -902,6 +924,20 @@ pre{
         </select>
 
         <div id="resumoAlvoTipos" class="picker-resumo"></div>
+
+        <div class="free-term">
+          <input
+            id="novoTipoNegocio"
+            placeholder="Adicionar tipo/termo livre (Ex.: DIARIA, REPASSE, PACOTE)"
+          >
+          <button
+            type="button"
+            class="btn light small"
+            onclick="adicionarTermoLivre('alvoTipos','novoTipoNegocio')"
+          >
+            + adicionar
+          </button>
+        </div>
 
         <label for="alvoFontes">
           Fontes
@@ -2766,8 +2802,13 @@ function popularSelects(){
     Array.from(selEmp.selectedOptions)
       .map(x=>x.value);
 
+  const extrasEmp=
+    marcados.filter(
+      n=>!emps.includes(n)
+    );
+
   selEmp.innerHTML=
-    emps.map(n=>
+    emps.concat(extrasEmp).map(n=>
       '<option>'+esc(n)+'</option>'
     ).join("");
 
@@ -2884,10 +2925,167 @@ function popularSelects(){
 
   atualizarResumoAlvo();
 
+  habilitarSelecaoMultiplaSimples(
+    "alvoEmpreendimentos"
+  );
+
+  habilitarSelecaoMultiplaSimples(
+    "alvoTipos"
+  );
+
+  habilitarSelecaoMultiplaSimples(
+    "alvoFontes"
+  );
+
 }
 
 
 // ─────────── ALVOS ───────────
+
+function habilitarSelecaoMultiplaSimples(id){
+
+  const select=
+    document.getElementById(id);
+
+  if(!select||select.dataset.toggleReady==="1")
+    return;
+
+  select.addEventListener(
+    "mousedown",
+    ev=>{
+
+      const option=
+        ev.target.closest("option");
+
+      if(!option) return;
+
+      ev.preventDefault();
+
+      option.selected=!option.selected;
+
+      atualizarResumoAlvo();
+
+    }
+  );
+
+  select.dataset.toggleReady="1";
+
+}
+
+
+function normalizarListaUnica(itens){
+
+  const mapa=new Map();
+
+  (itens||[]).forEach(item=>{
+
+    const texto=String(item||"").trim();
+
+    if(!texto) return;
+
+    const chave=normalizarBusca(texto);
+
+    if(!chave) return;
+
+    if(!mapa.has(chave))
+      mapa.set(chave,texto);
+
+  });
+
+  return [...mapa.values()];
+
+}
+
+
+function adicionarOpcaoSeAusente(
+  selectId,
+  valor,
+  selecionado
+){
+
+  const select=
+    document.getElementById(selectId);
+
+  const texto=String(valor||"").trim();
+
+  if(!select||!texto)
+    return;
+
+  const jaExiste=
+    Array.from(select.options)
+      .find(op=>
+        normalizarBusca(op.value)===
+        normalizarBusca(texto)
+      );
+
+  if(jaExiste){
+
+    if(selecionado)
+      jaExiste.selected=true;
+
+    return;
+
+  }
+
+  const op=
+    document.createElement("option");
+
+  op.value=texto;
+  op.textContent=texto;
+  op.selected=!!selecionado;
+
+  select.appendChild(op);
+
+}
+
+
+function adicionarTermoLivre(selectId,inputId){
+
+  const input=
+    document.getElementById(inputId);
+
+  const termos=
+    normalizarListaUnica(
+      String(input.value||"")
+        .split(",")
+    );
+
+  termos.forEach(t=>
+    adicionarOpcaoSeAusente(
+      selectId,
+      t,
+      true
+    )
+  );
+
+  input.value="";
+
+  atualizarResumoAlvo();
+
+}
+
+
+function selecionadosComTermosLivres(
+  selectId,
+  inputId
+){
+
+  const selecionados=
+    valoresSelecionados(selectId);
+
+  const termosDigitados=
+    normalizarListaUnica(
+      String(
+        document.getElementById(inputId)
+          .value||""
+      ).split(",")
+    );
+
+  return normalizarListaUnica(
+    selecionados.concat(termosDigitados)
+  );
+
+}
 
 function resumoSelecao(id,resumoId,rotulo){
 
@@ -3121,7 +3319,10 @@ async function salvarAlvo(){
     nome:nome,
 
     empreendimentos:
-      valoresSelecionados("alvoEmpreendimentos"),
+      selecionadosComTermosLivres(
+        "alvoEmpreendimentos",
+        "novoEmpreendimento"
+      ),
 
     cidades:
       lista(
@@ -3129,7 +3330,10 @@ async function salvarAlvo(){
       ),
 
     tipos_negocio:
-      valoresSelecionados("alvoTipos"),
+      selecionadosComTermosLivres(
+        "alvoTipos",
+        "novoTipoNegocio"
+      ),
 
     periodo_inicio:
       document.getElementById("alvoInicio").value||null,
@@ -3333,6 +3537,24 @@ function editarAlvo(id){
   document.getElementById("alvoAtivo").value=
     a.ativo===false?"false":"true";
 
+  (a.empreendimentos||[])
+    .forEach(valor=>
+      adicionarOpcaoSeAusente(
+        "alvoEmpreendimentos",
+        valor,
+        false
+      )
+    );
+
+  (a.tipos_negocio||[])
+    .forEach(valor=>
+      adicionarOpcaoSeAusente(
+        "alvoTipos",
+        valor,
+        false
+      )
+    );
+
   marcar(
     "alvoEmpreendimentos",
     a.empreendimentos||[]
@@ -3353,6 +3575,8 @@ function editarAlvo(id){
   document.getElementById("buscaAlvoEmp").value="";
   document.getElementById("buscaAlvoTipos").value="";
   document.getElementById("buscaAlvoFontes").value="";
+  document.getElementById("novoEmpreendimento").value="";
+  document.getElementById("novoTipoNegocio").value="";
 
   filtrarOpcoesAlvo(
     "alvoEmpreendimentos",
@@ -3417,6 +3641,8 @@ function limparAlvo(){
   document.getElementById("buscaAlvoEmp").value="";
   document.getElementById("buscaAlvoTipos").value="";
   document.getElementById("buscaAlvoFontes").value="";
+  document.getElementById("novoEmpreendimento").value="";
+  document.getElementById("novoTipoNegocio").value="";
 
   filtrarOpcoesAlvo(
     "alvoEmpreendimentos",

@@ -32,6 +32,8 @@ No formulário de **Alvo de monitoramento**:
 
 - filtros de lista com busca rápida para resorts, tipos e fontes;
 - ações de seleção em lote (selecionar visíveis / limpar);
+- seleção múltipla por clique simples (sem exigir Ctrl/Cmd);
+- termos livres para resorts e tipos (não fica limitado à lista);
 - presets operacionais (alta conversão, maior volume, baixo risco);
 - prévia operacional com cadência diária e nível de exigência.
 
