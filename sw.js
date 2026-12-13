@@ -1,7 +1,7 @@
 'use strict';
 
-var STATIC_CACHE = 'hospedah-static-v20';
-var PAGE_CACHE = 'hospedah-pages-v20';
+var STATIC_CACHE = 'hospedah-static-v21';
+var PAGE_CACHE = 'hospedah-pages-v21';
 var OFFLINE_URL = '/offline.html';
 // Scripts de runtime do Chat IA/Supabase devem vir sempre da rede para evitar
 // caminhos legados cacheados, especialmente ai-config.js com chave Gemini antiga.

@@ -9943,22 +9943,6 @@ function _forecastResultadoFuturo(dias) {
   var fim = new Date(hoje.getTime() + (dias * 86400000));
   fim.setHours(23, 59, 59, 999);
 
-  function _parseMesDia(mes, dia, fimDoMesSeSemDia) {
-    if (!mes) return null;
-    var p = String(mes).split('-');
-    if (p.length !== 2) return null;
-    var ano = parseInt(p[0], 10);
-    var mesNum = parseInt(p[1], 10);
-    if (!ano || !mesNum || mesNum < 1 || mesNum > 12) return null;
-    var maxDia = new Date(ano, mesNum, 0).getDate();
-    var diaNum = parseInt(dia, 10);
-    if (!diaNum || diaNum < 1) diaNum = fimDoMesSeSemDia ? maxDia : 1;
-    if (diaNum > maxDia) diaNum = maxDia;
-    var d = new Date(ano, mesNum - 1, diaNum);
-    d.setHours(0, 0, 0, 0);
-    return d;
-  }
-
   var recebimentos = 0;
   var pagamentosCaptacoes = 0;
 
@@ -9968,7 +9952,7 @@ function _forecastResultadoFuturo(dias) {
     var parcelas = Array.isArray(r.parcelasComissao) ? r.parcelasComissao : [];
     parcelas.forEach(function (p) {
       if (!p || !p.mes) return;
-      var d = _parseMesDia(p.mes, p.dia, true);
+      var d = _parseMesDiaSeguro(p.mes, p.dia, true);
       var valorParcela = Math.max(0, (parseFloat(p.valor) || 0) - (parseFloat(p.recebido) || 0));
       if (valorParcela <= 0) return;
       if (!d || isNaN(d.getTime())) { recebimentos += valorParcela; return; }
@@ -9995,7 +9979,7 @@ function _forecastResultadoFuturo(dias) {
       parcelasCap.forEach(function (p) {
         var saldoParc = Math.max(0, (parseFloat(p.valor) || 0) - (parseFloat(p.recebido) || 0));
         if (saldoParc <= 0) return;
-        var dParc = _parseMesDia(p.mes, p.dia, true);
+        var dParc = dataVencimentoParcelaCaptacao(c, p);
         if (!dParc || isNaN(dParc.getTime())) { pagamentosCaptacoes += saldoParc; return; }
         if (dParc <= fim) pagamentosCaptacoes += saldoParc;
       });
@@ -13829,13 +13813,43 @@ function _parseMesDiaSeguro(mes, dia, fimDoMesSeSemDia) {
   return d;
 }
 
+function dataVencimentoParcelaCaptacao(c, p) {
+  if (!p) return null;
+  var forma = String((c && c.formaPag) || '').toLowerCase();
+  var numParc = parseInt((c && c.numParcelas) || 0, 10) || 1;
+  var usaDataPagComoReferencia =
+    (forma === 'pix' || forma === 'dinheiro' || forma === 'transferencia') &&
+    numParc <= 1 &&
+    c && c.dataPag;
+
+  if (usaDataPagComoReferencia) {
+    var dPagRef = _parseDateField(c.dataPag);
+    if (dPagRef && !isNaN(dPagRef.getTime())) {
+      dPagRef.setHours(0, 0, 0, 0);
+      return dPagRef;
+    }
+  }
+
+  var dParc = _parseMesDiaSeguro(p.mes, p.dia, true);
+  if (dParc && !isNaN(dParc.getTime())) return dParc;
+
+  if (c && c.dataPag) {
+    var dPag = _parseDateField(c.dataPag);
+    if (dPag && !isNaN(dPag.getTime())) {
+      dPag.setHours(0, 0, 0, 0);
+      return dPag;
+    }
+  }
+  return null;
+}
+
 function dataVencimentoCaptacao(c) {
   var parcelas = Array.isArray(c && c.parcelasCapPag) ? c.parcelasCapPag : [];
   var menor = null;
   parcelas.forEach(function (p) {
     var saldo = Math.max(0, (parseFloat(p && p.valor) || 0) - (parseFloat(p && p.recebido) || 0));
     if (saldo <= 0) return;
-    var d = _parseMesDiaSeguro(p.mes, p.dia, true);
+    var d = dataVencimentoParcelaCaptacao(c, p);
     if (!d || isNaN(d.getTime())) return;
     if (!menor || d < menor) menor = d;
   });
@@ -15398,21 +15412,6 @@ function renderAlertasPagamentoCaptacao() {
 
   var hoje    = new Date(); hoje.setHours(0, 0, 0, 0);
   var alertas = [];
-  function _parseMesDia(mes, dia, fimDoMesSeSemDia) {
-    if (!mes) return null;
-    var p = String(mes).split('-');
-    if (p.length !== 2) return null;
-    var ano = parseInt(p[0], 10);
-    var mesNum = parseInt(p[1], 10);
-    if (!ano || !mesNum || mesNum < 1 || mesNum > 12) return null;
-    var maxDia = new Date(ano, mesNum, 0).getDate();
-    var diaNum = parseInt(dia, 10);
-    if (!diaNum || diaNum < 1) diaNum = fimDoMesSeSemDia ? maxDia : 1;
-    if (diaNum > maxDia) diaNum = maxDia;
-    var d = new Date(ano, mesNum - 1, diaNum);
-    d.setHours(0, 0, 0, 0);
-    return d;
-  }
 
   (captacoes || []).forEach(function (c) {
     if (isCaptacaoArquivada(c)) return;
@@ -15426,7 +15425,7 @@ function renderAlertasPagamentoCaptacao() {
         var valor = (p.valor || 0) - (p.recebido || 0);
         if (valor <= 0) return;
 
-        var dataVenc = _parseMesDia(p.mes, p.dia, true);
+        var dataVenc = dataVencimentoParcelaCaptacao(c, p);
 
         var diasDiff = dataVenc ? Math.round((dataVenc - hoje) / 86400000) : null;
         var tipo;
@@ -15441,7 +15440,7 @@ function renderAlertasPagamentoCaptacao() {
       });
     } else {
       if ((c.valorAberto || 0) <= 0) return;
-      var dataVencFallback = c.dataPag ? new Date(c.dataPag + 'T00:00:00') : null;
+      var dataVencFallback = dataVencimentoCaptacao(c);
       var diasDiffFallback = dataVencFallback ? Math.round((dataVencFallback - hoje) / 86400000) : null;
       var tipoFallback;
       if (diasDiffFallback === null)   { tipoFallback = 'sem-data'; }
