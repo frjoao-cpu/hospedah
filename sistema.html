@@ -9974,19 +9974,25 @@ function _forecastResultadoFuturo(dias) {
   /* Pagamentos previstos: somente captações confirmadas (mesma base dos alertas) */
   (Array.isArray(captacoes) ? captacoes : []).forEach(function (c) {
     if (!c || isCaptacaoArquivada(c) || String(c.statusReserva || '').toLowerCase() !== 'sim') return;
+    var saldoAbertoCap = _saldoAbertoCaptacaoLeitura(c);
+    if (saldoAbertoCap <= 0) return;
     var parcelasCap = Array.isArray(c.parcelasCapPag) ? c.parcelasCapPag : [];
     if (parcelasCap.length) {
+      var restanteGlobal = saldoAbertoCap;
       parcelasCap.forEach(function (p) {
-        var saldoParc = Math.max(0, (parseFloat(p.valor) || 0) - (parseFloat(p.recebido) || 0));
+        if (restanteGlobal <= 0) return;
+        var saldoParcRaw = Math.max(0, (parseFloat(p.valor) || 0) - (parseFloat(p.recebido) || 0));
+        var saldoParc = Math.min(saldoParcRaw, restanteGlobal);
         if (saldoParc <= 0) return;
         var dParc = dataVencimentoParcelaCaptacao(c, p);
         if (!dParc || isNaN(dParc.getTime())) { pagamentosCaptacoes += saldoParc; return; }
         if (dParc <= fim) pagamentosCaptacoes += saldoParc;
+        restanteGlobal = Math.max(0, +(restanteGlobal - saldoParc).toFixed(2));
       });
       return;
     }
 
-    var saldoCap = Math.max(0, (parseFloat(c.valorPeriodo) || 0) - (parseFloat(c.valorPago) || 0));
+    var saldoCap = saldoAbertoCap;
     if (saldoCap <= 0) return;
     var dCap = _parseDateField(c.dataPag || c.dataFim || c.dataCaptacao || '');
     if (!dCap) { pagamentosCaptacoes += saldoCap; return; }
@@ -13813,6 +13819,24 @@ function _parseMesDiaSeguro(mes, dia, fimDoMesSeSemDia) {
   return d;
 }
 
+function _saldoAbertoCaptacaoLeitura(c) {
+  var periodo = parseFloat(c && c.valorPeriodo) || 0;
+  var pago = parseFloat(c && c.valorPago) || 0;
+  var abertoCalc = Math.max(0, +(periodo - pago).toFixed(2));
+  if (periodo > 0) return abertoCalc;
+  return Math.max(0, parseFloat(c && c.valorAberto) || 0);
+}
+
+function _normalizarVencimentoCaptacaoFutura(c, dataVenc) {
+  if (!c || !dataVenc) return dataVenc;
+  var inicio = _parseDateField(c.dataIni || '');
+  if (!inicio || isNaN(inicio.getTime())) return dataVenc;
+  inicio.setHours(0, 0, 0, 0);
+  var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  if (inicio > hoje && dataVenc < inicio) return inicio;
+  return dataVenc;
+}
+
 function dataVencimentoParcelaCaptacao(c, p) {
   if (!p) return null;
   var forma = String((c && c.formaPag) || '').toLowerCase();
@@ -13826,18 +13850,18 @@ function dataVencimentoParcelaCaptacao(c, p) {
     var dPagRef = _parseDateField(c.dataPag);
     if (dPagRef && !isNaN(dPagRef.getTime())) {
       dPagRef.setHours(0, 0, 0, 0);
-      return dPagRef;
+      return _normalizarVencimentoCaptacaoFutura(c, dPagRef);
     }
   }
 
   var dParc = _parseMesDiaSeguro(p.mes, p.dia, true);
-  if (dParc && !isNaN(dParc.getTime())) return dParc;
+  if (dParc && !isNaN(dParc.getTime())) return _normalizarVencimentoCaptacaoFutura(c, dParc);
 
   if (c && c.dataPag) {
     var dPag = _parseDateField(c.dataPag);
     if (dPag && !isNaN(dPag.getTime())) {
       dPag.setHours(0, 0, 0, 0);
-      return dPag;
+      return _normalizarVencimentoCaptacaoFutura(c, dPag);
     }
   }
   return null;
@@ -13868,7 +13892,7 @@ function statusFinanceiroCaptacao(c) {
   if ((c.statusReserva || 'nao') !== 'sim') return 'sem-negociacao';
   var temTransacao = (c.valorPeriodo > 0 || c.valorPago > 0);
   if (!temTransacao) return 'sem-negociacao';
-  if ((c.valorAberto || 0) <= 0) return 'quitado';
+  if (_saldoAbertoCaptacaoLeitura(c) <= 0) return 'quitado';
   var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
   var vencRef = dataVencimentoCaptacao(c);
   if (vencRef && vencRef < hoje) return 'vencido';
@@ -15416,13 +15440,18 @@ function renderAlertasPagamentoCaptacao() {
   (captacoes || []).forEach(function (c) {
     if (isCaptacaoArquivada(c)) return;
     if (c.statusReserva !== 'sim') return;
+    var saldoAbertoCap = _saldoAbertoCaptacaoLeitura(c);
+    if (saldoAbertoCap <= 0) return;
 
     var parcelas = Array.isArray(c.parcelasCapPag) ? c.parcelasCapPag : [];
 
     if (parcelas.length > 0) {
+      var restanteGlobal = saldoAbertoCap;
       parcelas.forEach(function (p, idx) {
+        if (restanteGlobal <= 0) return;
         if ((p.status || 'pendente') === 'pago') return;
-        var valor = (p.valor || 0) - (p.recebido || 0);
+        var valorRaw = (p.valor || 0) - (p.recebido || 0);
+        var valor = Math.min(Math.max(0, valorRaw), restanteGlobal);
         if (valor <= 0) return;
 
         var dataVenc = dataVencimentoParcelaCaptacao(c, p);
@@ -15437,9 +15466,10 @@ function renderAlertasPagamentoCaptacao() {
         else { return; }
 
         alertas.push({ cap: c, parcelaIdx: idx, valor: valor, dataVenc: dataVenc, diasDiff: diasDiff, tipo: tipo });
+        restanteGlobal = Math.max(0, +(restanteGlobal - valor).toFixed(2));
       });
     } else {
-      if ((c.valorAberto || 0) <= 0) return;
+      if (saldoAbertoCap <= 0) return;
       var dataVencFallback = dataVencimentoCaptacao(c);
       var diasDiffFallback = dataVencFallback ? Math.round((dataVencFallback - hoje) / 86400000) : null;
       var tipoFallback;
@@ -15450,7 +15480,7 @@ function renderAlertasPagamentoCaptacao() {
       else if (diasDiffFallback <= 30) { tipoFallback = 'proxima-30'; }
       else { return; }
 
-      alertas.push({ cap: c, parcelaIdx: null, valor: c.valorAberto, dataVenc: dataVencFallback, diasDiff: diasDiffFallback, tipo: tipoFallback });
+      alertas.push({ cap: c, parcelaIdx: null, valor: saldoAbertoCap, dataVenc: dataVencFallback, diasDiff: diasDiffFallback, tipo: tipoFallback });
     }
   });
 
