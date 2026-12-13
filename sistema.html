@@ -5107,6 +5107,7 @@ thead .col-sticky-right {
       <span id="alertas-captacao-badge" style="display:none;background:var(--vermelho,#e74c3c);color:#fff;border-radius:20px;padding:1px 10px;font-size:0.78em;font-weight:700;"></span>
       <span id="alertas-captacao-badge-venc" class="cap-alerta-badge-venc" style="display:none;"></span>
       <span style="margin-left:auto;">
+        <button id="alertasCaptacaoToggleBtn" class="btn btn-secondary btn-sm" onclick="toggleAlertasCaptacao()" title="Minimizar ou expandir alertas">▼ Minimizar</button>
         <button class="btn btn-secondary btn-sm" onclick="renderAlertasPagamentoCaptacao()" title="Atualizar alertas">🔄 Atualizar</button>
       </span>
     </div>
@@ -15452,7 +15453,6 @@ function atualizarDashboardCaptacao() {
 function renderAlertasPagamentoCaptacao() {
   var container = document.getElementById('alertas-captacao-container');
   if (!container) return;
-  container.style.display = '';
   var btnLegacy = document.getElementById('alertasCaptacaoFloatBtn');
   if (btnLegacy) btnLegacy.style.display = 'none';
 
@@ -20843,10 +20843,11 @@ function toggleFluxoCaixa() {
 
 function toggleAlertasCaptacao() {
   var content = document.getElementById('alertas-captacao-container');
-  if (!content) return;
-  content.style.display = '';
-  var btn = document.getElementById('alertasCaptacaoFloatBtn');
-  if (btn) btn.style.display = 'none';
+  var btn = document.getElementById('alertasCaptacaoToggleBtn');
+  if (!content || !btn) return;
+  var collapsed = content.style.display === 'none';
+  content.style.display = collapsed ? '' : 'none';
+  btn.textContent = collapsed ? '▼ Minimizar' : '▲ Expandir';
 }
 
 function toggleResumoMensal() {
