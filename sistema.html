@@ -9943,6 +9943,22 @@ function _forecastResultadoFuturo(dias) {
   var fim = new Date(hoje.getTime() + (dias * 86400000));
   fim.setHours(23, 59, 59, 999);
 
+  function _parseMesDia(mes, dia, fimDoMesSeSemDia) {
+    if (!mes) return null;
+    var p = String(mes).split('-');
+    if (p.length !== 2) return null;
+    var ano = parseInt(p[0], 10);
+    var mesNum = parseInt(p[1], 10);
+    if (!ano || !mesNum || mesNum < 1 || mesNum > 12) return null;
+    var maxDia = new Date(ano, mesNum, 0).getDate();
+    var diaNum = parseInt(dia, 10);
+    if (!diaNum || diaNum < 1) diaNum = fimDoMesSeSemDia ? maxDia : 1;
+    if (diaNum > maxDia) diaNum = maxDia;
+    var d = new Date(ano, mesNum - 1, diaNum);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
   var recebimentos = 0;
   var pagamentosCaptacoes = 0;
 
@@ -9952,10 +9968,10 @@ function _forecastResultadoFuturo(dias) {
     var parcelas = Array.isArray(r.parcelasComissao) ? r.parcelasComissao : [];
     parcelas.forEach(function (p) {
       if (!p || !p.mes) return;
-      var d = new Date(p.mes + '-' + String(p.dia || 1).padStart(2, '0') + 'T00:00:00');
+      var d = _parseMesDia(p.mes, p.dia, true);
       var valorParcela = Math.max(0, (parseFloat(p.valor) || 0) - (parseFloat(p.recebido) || 0));
       if (valorParcela <= 0) return;
-      if (isNaN(d.getTime())) { recebimentos += valorParcela; return; }
+      if (!d || isNaN(d.getTime())) { recebimentos += valorParcela; return; }
       if (d <= fim) recebimentos += valorParcela;
     });
 
@@ -9979,8 +9995,7 @@ function _forecastResultadoFuturo(dias) {
       parcelasCap.forEach(function (p) {
         var saldoParc = Math.max(0, (parseFloat(p.valor) || 0) - (parseFloat(p.recebido) || 0));
         if (saldoParc <= 0) return;
-        var dParc = null;
-        if (p.mes) dParc = new Date(p.mes + '-' + String(p.dia || 1).padStart(2, '0') + 'T00:00:00');
+        var dParc = _parseMesDia(p.mes, p.dia, true);
         if (!dParc || isNaN(dParc.getTime())) { pagamentosCaptacoes += saldoParc; return; }
         if (dParc <= fim) pagamentosCaptacoes += saldoParc;
       });
@@ -10576,7 +10591,7 @@ function atualizarPrevisaoRecebimentos() {
         var parts = key.split('-');
         var venc = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(p.dia, 10));
         venc.setHours(0, 0, 0, 0);
-        if (venc <= hojeDate) isLate = true;
+        if (venc < hojeDate) isLate = true;
       }
       if (isLate) {
         atrasadoCount++;
@@ -10631,7 +10646,7 @@ function atualizarPrevisaoRecebimentos() {
       var parts = monthKey.split('-');
       var venc = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(p.dia, 10));
       venc.setHours(0, 0, 0, 0);
-      return venc <= hojeDate;
+      return venc < hojeDate;
     }
     return false;
   }
@@ -10731,7 +10746,7 @@ function carregarParcelasAtraso() {
         var parts = p.mes.split('-');
         var venc = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(p.dia, 10));
         venc.setHours(0, 0, 0, 0);
-        if (venc <= hojeDate) isLate = true;
+        if (venc < hojeDate) isLate = true;
       }
       if (!isLate) return;
 
@@ -15341,6 +15356,21 @@ function renderAlertasPagamentoCaptacao() {
 
   var hoje    = new Date(); hoje.setHours(0, 0, 0, 0);
   var alertas = [];
+  function _parseMesDia(mes, dia, fimDoMesSeSemDia) {
+    if (!mes) return null;
+    var p = String(mes).split('-');
+    if (p.length !== 2) return null;
+    var ano = parseInt(p[0], 10);
+    var mesNum = parseInt(p[1], 10);
+    if (!ano || !mesNum || mesNum < 1 || mesNum > 12) return null;
+    var maxDia = new Date(ano, mesNum, 0).getDate();
+    var diaNum = parseInt(dia, 10);
+    if (!diaNum || diaNum < 1) diaNum = fimDoMesSeSemDia ? maxDia : 1;
+    if (diaNum > maxDia) diaNum = maxDia;
+    var d = new Date(ano, mesNum - 1, diaNum);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
 
   (captacoes || []).forEach(function (c) {
     if (isCaptacaoArquivada(c)) return;
@@ -15354,11 +15384,7 @@ function renderAlertasPagamentoCaptacao() {
         var valor = (p.valor || 0) - (p.recebido || 0);
         if (valor <= 0) return;
 
-        var dataVenc = null;
-        if (p.mes) {
-          var dia = p.dia ? String(p.dia).padStart(2, '0') : '01';
-          dataVenc = new Date(p.mes + '-' + dia + 'T00:00:00');
-        }
+        var dataVenc = _parseMesDia(p.mes, p.dia, true);
 
         var diasDiff = dataVenc ? Math.round((dataVenc - hoje) / 86400000) : null;
         var tipo;
