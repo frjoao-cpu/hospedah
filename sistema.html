@@ -13813,15 +13813,51 @@ var capHistoricoChaveConfirmacao = '';
 
 /* Retorna o status financeiro de uma captação:
    'sem-negociacao' | 'quitado' | 'pendente-dia' | 'vencido' */
+function _parseMesDiaSeguro(mes, dia, fimDoMesSeSemDia) {
+  if (!mes) return null;
+  var p = String(mes).split('-');
+  if (p.length !== 2) return null;
+  var ano = parseInt(p[0], 10);
+  var mesNum = parseInt(p[1], 10);
+  if (!ano || !mesNum || mesNum < 1 || mesNum > 12) return null;
+  var maxDia = new Date(ano, mesNum, 0).getDate();
+  var diaNum = parseInt(dia, 10);
+  if (!diaNum || diaNum < 1) diaNum = fimDoMesSeSemDia ? maxDia : 1;
+  if (diaNum > maxDia) diaNum = maxDia;
+  var d = new Date(ano, mesNum - 1, diaNum);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+function dataVencimentoCaptacao(c) {
+  var parcelas = Array.isArray(c && c.parcelasCapPag) ? c.parcelasCapPag : [];
+  var menor = null;
+  parcelas.forEach(function (p) {
+    var saldo = Math.max(0, (parseFloat(p && p.valor) || 0) - (parseFloat(p && p.recebido) || 0));
+    if (saldo <= 0) return;
+    var d = _parseMesDiaSeguro(p.mes, p.dia, true);
+    if (!d || isNaN(d.getTime())) return;
+    if (!menor || d < menor) menor = d;
+  });
+  if (menor) return menor;
+  if (c && c.dataPag) {
+    var dPag = _parseDateField(c.dataPag);
+    if (dPag && !isNaN(dPag.getTime())) {
+      dPag.setHours(0, 0, 0, 0);
+      return dPag;
+    }
+  }
+  return null;
+}
+
 function statusFinanceiroCaptacao(c) {
   if ((c.statusReserva || 'nao') !== 'sim') return 'sem-negociacao';
   var temTransacao = (c.valorPeriodo > 0 || c.valorPago > 0);
   if (!temTransacao) return 'sem-negociacao';
   if ((c.valorAberto || 0) <= 0) return 'quitado';
-  if (c.dataPag) {
-    var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-    if (new Date(c.dataPag + 'T00:00:00') < hoje) return 'vencido';
-  }
+  var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  var vencRef = dataVencimentoCaptacao(c);
+  if (vencRef && vencRef < hoje) return 'vencido';
   return 'pendente-dia';
 }
 
@@ -14883,12 +14919,17 @@ function renderTabelaCaptacao() {
     } else {
       var hoje2 = new Date(); hoje2.setHours(0, 0, 0, 0);
       var avancadoTxt;
-      if (c.dataPag) {
-        var diffDias = Math.round((new Date(c.dataPag + 'T00:00:00') - hoje2) / 86400000);
-        var tip = 'Vencimento: ' + formatarData(c.dataPag);
-        avancadoTxt = statusFin === 'vencido'
-          ? '<span class="badge badge-vencido" title="' + tip + '">🔴 ' + Math.abs(diffDias) + 'd atraso</span>'
-          : '<span class="badge badge-pendente-dia" title="' + tip + '">🟡 Vence em ' + diffDias + 'd</span>';
+      var dRef = dataVencimentoCaptacao(c);
+      if (dRef) {
+        var diffDias = Math.floor((dRef - hoje2) / 86400000);
+        var tip = 'Vencimento: ' + dRef.toLocaleDateString('pt-BR');
+        if (statusFin === 'vencido') {
+          avancadoTxt = '<span class="badge badge-vencido" title="' + tip + '">🔴 ' + Math.abs(diffDias) + 'd atraso</span>';
+        } else if (diffDias === 0) {
+          avancadoTxt = '<span class="badge badge-pendente-dia" title="' + tip + '">🟡 Vence hoje</span>';
+        } else {
+          avancadoTxt = '<span class="badge badge-pendente-dia" title="' + tip + '">🟡 Vence em ' + diffDias + 'd</span>';
+        }
       } else {
         avancadoTxt = statusFin === 'vencido'
           ? '<span class="badge badge-vencido">🔴 Atrasado</span>'
@@ -15312,7 +15353,8 @@ function atualizarDashboardCaptacao() {
       totalAberto += c.valorAberto || 0;
       if ((c.valorAberto || 0) > 0) {
         comPend++;
-        if (c.dataPag && new Date(c.dataPag + 'T00:00:00') < hoje) temVencido = true;
+        var vencRef = dataVencimentoCaptacao(c);
+        if (vencRef && vencRef < hoje) temVencido = true;
       }
     }
   });
