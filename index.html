@@ -523,8 +523,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 #hospedah-experience #galeria { max-width: none; margin: 0; padding: 0; }
 #hospedah-experience #galeria > .section-title { margin: 0 0 18px; color: white; font-size: 19px; text-align: left; letter-spacing: 0; }
 #hospedah-experience #galeria .tabs { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; gap: 9px; margin: 0 -2px 20px; padding: 3px 2px 10px; scrollbar-color: #d7b36a #102b45; }
-#hospedah-experience #galeria .tab { flex: 0 0 auto; padding: 10px 16px; border: 1px solid #35516b; border-radius: 22px; background: #071a2d; color: var(--hx-muted); }
+#hospedah-experience #galeria .tab { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 16px 9px; border: 1px solid #35516b; border-radius: 22px; background: #071a2d; color: var(--hx-muted); line-height: 1.05; }
 #hospedah-experience #galeria .tab.active { border-color: var(--hx-gold); background: var(--hx-gold); color: var(--hx-navy); }
+#hospedah-experience #galeria .tab-main { font-weight: 600; font-size: 15px; }
+#hospedah-experience #galeria .tab-sub { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--hx-gold); }
+#hospedah-experience #galeria .tab.active .tab-sub { color: #8b6914; }
 #hospedah-experience #galeria .tab:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 #hospedah-experience #galeria .tab[hidden] { display: none; }
 #hospedah-experience #galeria .resort-title { margin: 0 0 10px; color: white; font-size: 21px; letter-spacing: 0; }
@@ -724,16 +727,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="section-wrap" id="galeria">
   <h2 class="section-title" data-i18n="sections.gallery">🏝️ Galeria de Resorts</h2>
   <div class="tabs" role="tablist" aria-label="Selecionar resort">
-    <button class="tab active" id="tab_hotbeach" role="tab" aria-controls="hotbeach" aria-selected="true"  tabindex="0">Hot Beach Suites</button>
-    <button class="tab"        id="tab_saopedro" role="tab" aria-controls="saopedro" aria-selected="false" tabindex="-1">São Pedro</button>
-    <button class="tab"        id="tab_olimpia"  role="tab" aria-controls="olimpia"  aria-selected="false" tabindex="-1">Olimpia Park</button>
-    <button class="tab"        id="tab_solar"    role="tab" aria-controls="solar"    aria-selected="false" tabindex="-1">Solar das Águas</button>
-    <button class="tab"        id="tab_wyndham"  role="tab" aria-controls="wyndham"  aria-selected="false" tabindex="-1">Wyndham Royal</button>
-    <button class="tab"        id="tab_juquehy"  role="tab" aria-controls="juquehy"  aria-selected="false" tabindex="-1">Juquehy</button>
-    <button class="tab"        id="tab_toninhas" role="tab" aria-controls="toninhas" aria-selected="false" tabindex="-1">Toninhas Ubatuba</button>
-    <button class="tab"        id="tab_ipioca"   role="tab" aria-controls="ipioca"   aria-selected="false" tabindex="-1">Ipioca Beach</button>
-    <button class="tab"        id="tab_portoi2"  role="tab" aria-controls="portoi2"  aria-selected="false" tabindex="-1">Porto 2 Life</button>
-    <button class="tab"        id="tab_ondaspraia" role="tab" aria-controls="ondaspraia" aria-selected="false" tabindex="-1">Ondas Praia</button>
+    <button class="tab active" id="tab_hotbeach" role="tab" aria-controls="hotbeach" aria-selected="true"  tabindex="0"><span class="tab-main">Hot Beach Suites</span><span class="tab-sub">Olímpia · SP</span></button>
+    <button class="tab"        id="tab_saopedro" role="tab" aria-controls="saopedro" aria-selected="false" tabindex="-1"><span class="tab-main">São Pedro</span><span class="tab-sub">São Pedro · SP</span></button>
+    <button class="tab"        id="tab_olimpia"  role="tab" aria-controls="olimpia"  aria-selected="false" tabindex="-1"><span class="tab-main">Olimpia Park</span><span class="tab-sub">Olímpia · SP</span></button>
+    <button class="tab"        id="tab_solar"    role="tab" aria-controls="solar"    aria-selected="false" tabindex="-1"><span class="tab-main">Solar das Águas</span><span class="tab-sub">Olímpia · SP</span></button>
+    <button class="tab"        id="tab_wyndham"  role="tab" aria-controls="wyndham"  aria-selected="false" tabindex="-1"><span class="tab-main">Wyndham Royal</span><span class="tab-sub">Olímpia · SP</span></button>
+    <button class="tab"        id="tab_juquehy"  role="tab" aria-controls="juquehy"  aria-selected="false" tabindex="-1"><span class="tab-main">Juquehy</span><span class="tab-sub">São Sebastião · SP</span></button>
+    <button class="tab"        id="tab_toninhas" role="tab" aria-controls="toninhas" aria-selected="false" tabindex="-1"><span class="tab-main">Toninhas Ubatuba</span><span class="tab-sub">Ubatuba · SP</span></button>
+    <button class="tab"        id="tab_ipioca"   role="tab" aria-controls="ipioca"   aria-selected="false" tabindex="-1"><span class="tab-main">Ipioca Beach</span><span class="tab-sub">Maceió · AL</span></button>
+    <button class="tab"        id="tab_portoi2"  role="tab" aria-controls="portoi2"  aria-selected="false" tabindex="-1"><span class="tab-main">Porto 2 Life</span><span class="tab-sub">Porto de Galinhas · PE</span></button>
+    <button class="tab"        id="tab_ondaspraia" role="tab" aria-controls="ondaspraia" aria-selected="false" tabindex="-1"><span class="tab-main">Ondas Praia</span><span class="tab-sub">Porto Seguro · BA</span></button>
   </div>
 
   <div class="gallery-block active" id="hotbeach" role="tabpanel" aria-labelledby="tab_hotbeach">

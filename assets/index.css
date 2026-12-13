@@ -1805,7 +1805,7 @@ html[data-theme="light"] .faq-btn { color: var(--azul); }
   border: 1px solid rgba(212,175,55,0.28);
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(212,175,55,0.2), rgba(212,175,55,0.08));
-  color: #f3dfa1;
+  color: var(--dourado);
   font-size: 0.62em;
   font-weight: 600;
   text-transform: uppercase;
