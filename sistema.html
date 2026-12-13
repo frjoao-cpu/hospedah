@@ -15452,6 +15452,9 @@ function atualizarDashboardCaptacao() {
 function renderAlertasPagamentoCaptacao() {
   var container = document.getElementById('alertas-captacao-container');
   if (!container) return;
+  container.style.display = '';
+  var btnLegacy = document.getElementById('alertasCaptacaoFloatBtn');
+  if (btnLegacy) btnLegacy.style.display = 'none';
 
   var hoje    = new Date(); hoje.setHours(0, 0, 0, 0);
   var alertas = [];
@@ -20840,13 +20843,10 @@ function toggleFluxoCaixa() {
 
 function toggleAlertasCaptacao() {
   var content = document.getElementById('alertas-captacao-container');
+  if (!content) return;
+  content.style.display = '';
   var btn = document.getElementById('alertasCaptacaoFloatBtn');
-  if (!content || !btn) return;
-  var collapsed = content.style.display === 'none';
-  content.style.display = collapsed ? '' : 'none';
-  btn.textContent = collapsed ? '−' : '⤢';
-  btn.title = collapsed ? 'Minimizar alertas' : 'Maximizar alertas';
-  btn.setAttribute('aria-label', btn.title);
+  if (btn) btn.style.display = 'none';
 }
 
 function toggleResumoMensal() {
