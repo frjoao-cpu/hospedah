@@ -13820,8 +13820,30 @@ function _parseMesDiaSeguro(mes, dia, fimDoMesSeSemDia) {
 }
 
 function _saldoAbertoCaptacaoLeitura(c) {
+  function _toNum(v) {
+    var n = parseFloat(v);
+    return isNaN(n) ? 0 : n;
+  }
+  function _valorPagoHistoricoCaixa(id) {
+    if (!id || !Array.isArray(caixaLancamentos)) return 0;
+    var total = 0;
+    caixaLancamentos.forEach(function (l) {
+      if (!l || String((l.tipo || '')).toLowerCase() !== 'saida') return;
+      var isDaCaptacao = String(l.reserva_id || '') === String(id);
+      if (!isDaCaptacao) {
+        var ar = String(l.autoRef || '');
+        isDaCaptacao = ar.indexOf('cap_') === 0 && ar.indexOf(String(id)) !== -1;
+      }
+      if (!isDaCaptacao) return;
+      total += Math.max(0, _toNum(l.valor));
+    });
+    return total;
+  }
+
   var periodo = parseFloat(c && c.valorPeriodo) || 0;
-  var pago = parseFloat(c && c.valorPago) || 0;
+  var pagoCadastro = _toNum(c && c.valorPago);
+  var pagoHistorico = _valorPagoHistoricoCaixa(c && c.id);
+  var pago = Math.max(pagoCadastro, pagoHistorico);
   var abertoCalc = Math.max(0, +(periodo - pago).toFixed(2));
   if (periodo > 0) return abertoCalc;
   return Math.max(0, parseFloat(c && c.valorAberto) || 0);
@@ -13840,10 +13862,8 @@ function _normalizarVencimentoCaptacaoFutura(c, dataVenc) {
 function dataVencimentoParcelaCaptacao(c, p) {
   if (!p) return null;
   var forma = String((c && c.formaPag) || '').toLowerCase();
-  var numParc = parseInt((c && c.numParcelas) || 0, 10) || 1;
   var usaDataPagComoReferencia =
     (forma === 'pix' || forma === 'dinheiro' || forma === 'transferencia') &&
-    numParc <= 1 &&
     c && c.dataPag;
 
   if (usaDataPagComoReferencia) {
