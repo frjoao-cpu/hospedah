@@ -20,6 +20,26 @@ o robô deve procurar) e FONTES (onde procurar).
 A camada de captura grava tudo em radar_capturas
 e a IA processa a fila.
 
+A aba de oportunidades possui dois modos de busca:
+
+- **Pesquisa rápida**: campo único para localizar
+  resort, cidade, tipo ou anunciante sem ruído.
+- **Pesquisa profunda**: adiciona operadores para
+  investigação avançada do robô (ex.: `score>=80`,
+  `cidade:"caldas novas"`, `tipo:VENDA`, `alvo:"Hot Beach"`).
+
+No formulário de **Alvo de monitoramento**:
+
+- filtros de lista com busca rápida para resorts, tipos e fontes;
+- ações de seleção em lote (selecionar visíveis / limpar);
+- presets operacionais (alta conversão, maior volume, baixo risco);
+- prévia operacional com cadência diária e nível de exigência.
+
+Também há dois níveis de uso do sistema:
+
+- **Visão simples (padrão)**: reduz telas e mostra só os campos essenciais.
+- **Visão avançada**: libera capturas, saúde do robô e ajustes finos.
+
 ---
 
 # 1. ESTRUTURA

@@ -75,6 +75,24 @@ header{
   opacity:.7;
 }
 
+.header-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+
+.btn.toggle{
+  background:#EEF2F7;
+  color:var(--navy);
+}
+
+.btn.toggle.on{
+  background:var(--gold);
+  color:#111;
+}
+
 .container{
   max-width:1450px;
   margin:auto;
@@ -256,6 +274,76 @@ select[multiple]{
 
 .toolbar .btn{
   width:100%;
+}
+
+.search-mode{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:8px;
+}
+
+.mode-btn{
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--navy);
+  border-radius:999px;
+  padding:10px 14px;
+  font-weight:800;
+  font-size:12px;
+  cursor:pointer;
+}
+
+.mode-btn.on{
+  background:var(--navy);
+  border-color:var(--navy);
+  color:#fff;
+}
+
+.mode-help{
+  margin-top:0;
+  margin-bottom:12px;
+}
+
+.deep-query{
+  margin-bottom:12px;
+}
+
+.toolbar.rapida{
+  grid-template-columns:1fr 170px 140px 170px;
+}
+
+.toolbar.rapida .filtro-avancado{
+  display:none;
+}
+
+.picker-tools{
+  display:grid;
+  grid-template-columns:1fr auto auto;
+  gap:8px;
+  margin-bottom:8px;
+}
+
+.picker-tools input{
+  min-width:0;
+}
+
+.picker-resumo{
+  margin-top:6px;
+  font-size:12px;
+  color:var(--muted);
+}
+
+.preset-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:14px;
+}
+
+.preset-row .btn{
+  font-size:12px;
+  padding:8px 11px;
 }
 
 .cols2{
@@ -508,6 +596,10 @@ pre{
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
 
+  .toolbar.rapida{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
   .toolbar #busca{
     grid-column:1/-1;
   }
@@ -581,12 +673,34 @@ pre{
 
   </div>
 
-  <button
-    class="btn light"
-    onclick="logout()"
-  >
-    SAIR
-  </button>
+  <div class="header-actions">
+
+    <button
+      type="button"
+      class="btn small toggle"
+      id="btnVisaoSimples"
+      onclick="definirVisaoSistema('simples')"
+    >
+      VISÃO SIMPLES
+    </button>
+
+    <button
+      type="button"
+      class="btn small toggle"
+      id="btnVisaoAvancada"
+      onclick="definirVisaoSistema('avancada')"
+    >
+      VISÃO AVANÇADA
+    </button>
+
+    <button
+      class="btn light"
+      onclick="logout()"
+    >
+      SAIR
+    </button>
+
+  </div>
 
 </header>
 
@@ -675,6 +789,34 @@ pre{
           o robô deve procurar.
         </p>
 
+        <div class="preset-row">
+
+          <button
+            type="button"
+            class="btn light small"
+            onclick="aplicarPresetAlvo('conversao')"
+          >
+            ⭐ PRESET: ALTA CONVERSÃO
+          </button>
+
+          <button
+            type="button"
+            class="btn light small"
+            onclick="aplicarPresetAlvo('volume')"
+          >
+            📈 PRESET: MAIOR VOLUME
+          </button>
+
+          <button
+            type="button"
+            class="btn light small"
+            onclick="aplicarPresetAlvo('baixo-risco')"
+          >
+            🛡️ PRESET: BAIXO RISCO
+          </button>
+
+        </div>
+
         <input id="alvoId" type="hidden">
 
         <label for="alvoNome">
@@ -691,14 +833,64 @@ pre{
           (vazio = todos)
         </label>
 
-        <select id="alvoEmpreendimentos" multiple></select>
+        <div class="picker-tools" id="pickerEmpTools">
+          <input
+            id="buscaAlvoEmp"
+            placeholder="Filtrar resorts..."
+            oninput="filtrarOpcoesAlvo('alvoEmpreendimentos','buscaAlvoEmp')"
+          >
+          <button
+            type="button"
+            class="btn light small"
+            onclick="selecionarVisiveis('alvoEmpreendimentos')"
+          >
+            Selecionar
+          </button>
+          <button
+            type="button"
+            class="btn light small"
+            onclick="limparSelecao('alvoEmpreendimentos')"
+          >
+            Limpar
+          </button>
+        </div>
+
+        <select
+          id="alvoEmpreendimentos"
+          multiple
+          onchange="atualizarResumoAlvo()"
+        ></select>
+
+        <div id="resumoAlvoEmp" class="picker-resumo"></div>
 
         <label for="alvoTipos">
           Tipos de negócio
           (vazio = todos)
         </label>
 
-        <select id="alvoTipos" multiple>
+        <div class="picker-tools" id="pickerTiposTools">
+          <input
+            id="buscaAlvoTipos"
+            placeholder="Filtrar tipos..."
+            oninput="filtrarOpcoesAlvo('alvoTipos','buscaAlvoTipos')"
+          >
+          <button
+            type="button"
+            class="btn light small"
+            onclick="selecionarVisiveis('alvoTipos')"
+          >
+            Selecionar
+          </button>
+          <button
+            type="button"
+            class="btn light small"
+            onclick="limparSelecao('alvoTipos')"
+          >
+            Limpar
+          </button>
+        </div>
+
+        <select id="alvoTipos" multiple onchange="atualizarResumoAlvo()">
           <option>VENDA_COTA</option>
           <option>VENDA_PERIODO</option>
           <option>ALUGUEL</option>
@@ -709,12 +901,38 @@ pre{
           <option>OUTRO</option>
         </select>
 
+        <div id="resumoAlvoTipos" class="picker-resumo"></div>
+
         <label for="alvoFontes">
           Fontes
           (vazio = todas as fontes automáticas)
         </label>
 
-        <select id="alvoFontes" multiple></select>
+        <div class="picker-tools" id="pickerFontesTools">
+          <input
+            id="buscaAlvoFontes"
+            placeholder="Filtrar fontes..."
+            oninput="filtrarOpcoesAlvo('alvoFontes','buscaAlvoFontes')"
+          >
+          <button
+            type="button"
+            class="btn light small"
+            onclick="selecionarVisiveis('alvoFontes')"
+          >
+            Selecionar
+          </button>
+          <button
+            type="button"
+            class="btn light small"
+            onclick="limparSelecao('alvoFontes')"
+          >
+            Limpar
+          </button>
+        </div>
+
+        <select id="alvoFontes" multiple onchange="atualizarResumoAlvo()"></select>
+
+        <div id="resumoAlvoFontes" class="picker-resumo"></div>
 
         <div class="cols2">
 
@@ -831,6 +1049,7 @@ pre{
               min="0"
               max="100"
               value="60"
+              oninput="atualizarResumoAlvo()"
             >
 
           </div>
@@ -851,6 +1070,7 @@ pre{
               min="1"
               max="5"
               value="3"
+              oninput="atualizarResumoAlvo()"
             >
 
           </div>
@@ -866,6 +1086,7 @@ pre{
               type="number"
               min="15"
               value="360"
+              oninput="atualizarResumoAlvo()"
             >
 
           </div>
@@ -893,6 +1114,8 @@ pre{
           id="alvoCidades"
           placeholder="Ex.: Olímpia, Gramado"
         >
+
+        <div id="alvoResumoImpacto" class="notice"></div>
 
         <div class="actions">
 
@@ -1139,11 +1362,53 @@ reavaliá-las com os critérios atuais do alvo."
         para visualizar os dados e negociar.
       </p>
 
-      <div class="toolbar">
+      <div class="search-mode">
+
+        <button
+          type="button"
+          class="mode-btn on"
+          id="modoPesquisaRapida"
+          onclick="definirModoPesquisa('rapida')"
+        >
+          ⚡ PESQUISA RÁPIDA
+        </button>
+
+        <button
+          type="button"
+          class="mode-btn"
+          id="modoPesquisaProfunda"
+          onclick="definirModoPesquisa('profunda')"
+        >
+          🧠 PESQUISA PROFUNDA
+        </button>
+
+      </div>
+
+      <p class="sub mode-help" id="descricaoModoPesquisa">
+        Busca simples em um único campo para achar
+        oportunidades mais rápido.
+      </p>
+
+      <div id="boxBuscaProfunda" class="deep-query hidden">
+
+        <label for="buscaProfunda">
+          Consulta profunda do robô
+          (texto livre + operadores)
+        </label>
+
+        <input
+          id="buscaProfunda"
+          placeholder="Ex.: score>=80 cidade:&quot;cotas&quot; urgencia:ALTA risco:MEDIO"
+          oninput="renderOportunidadesDepois()"
+        >
+
+      </div>
+
+      <div class="toolbar rapida" id="toolbarOportunidades">
 
         <input
           id="busca"
-          placeholder="Buscar resort, cidade, tipo, anunciante..."
+          placeholder="Pesquisar resort, cidade, tipo ou anunciante..."
           oninput="renderOportunidadesDepois()"
         >
 
@@ -1171,6 +1436,7 @@ reavaliá-las com os critérios atuais do alvo."
         </select>
 
         <select
+          class="filtro-avancado"
           id="filtroEmp"
           onchange="renderOportunidades()"
         >
@@ -1182,6 +1448,7 @@ reavaliá-las com os critérios atuais do alvo."
         </select>
 
         <select
+          class="filtro-avancado"
           id="filtroTipo"
           onchange="renderOportunidades()"
         >
@@ -1193,6 +1460,7 @@ reavaliá-las com os critérios atuais do alvo."
         </select>
 
         <select
+          class="filtro-avancado"
           id="filtroAlvo"
           onchange="renderOportunidades()"
         >
@@ -1224,6 +1492,7 @@ reavaliá-las com os critérios atuais do alvo."
 
         <input
           type="number"
+          class="filtro-avancado"
           id="filtroScoreMin"
           min="0"
           max="100"
@@ -1540,6 +1809,9 @@ const SESSAO_KEY=
 const TOKEN_KEY=
   "hospedah_radar_token";
 
+const VISAO_KEY=
+  "hospedah_radar_visao_v1";
+
 // Margem de segurança para renovar antes
 // de o token expirar de fato.
 const RENOVAR_ANTES_MS=
@@ -1592,6 +1864,10 @@ let atualizacaoTimer=null;
 let falhasAtualizacao=0;
 
 let ultimaOportunidadeVista="";
+let modoPesquisa="rapida";
+let visaoSistema=
+  localStorage.getItem(VISAO_KEY)||
+  "simples";
 
 
 // ───────────── Sessão ─────────────
@@ -2131,8 +2407,119 @@ function sessaoExpirada(){
 
 }
 
+function definirVisaoSistema(modo){
+
+  if(modo!=="simples"&&modo!=="avancada")
+    return;
+
+  visaoSistema=modo;
+
+  try{
+
+    localStorage.setItem(
+      VISAO_KEY,
+      visaoSistema
+    );
+
+  }catch{}
+
+  aplicarVisaoSistema();
+  renderOportunidadesDepois();
+
+}
+
+
+function mostrarElemento(id,visivel){
+
+  const el=document.getElementById(id);
+
+  if(el)
+    el.classList.toggle("hidden",!visivel);
+
+}
+
+
+function mostrarCampo(id,visivel){
+
+  const campo=
+    document.getElementById(id);
+
+  const label=
+    document.querySelector(
+      'label[for="'+id+'"]'
+    );
+
+  if(label)
+    label.classList.toggle("hidden",!visivel);
+
+  if(campo)
+    campo.classList.toggle("hidden",!visivel);
+
+}
+
+
+function aplicarVisaoSistema(){
+
+  const simples=
+    visaoSistema==="simples";
+
+  document
+    .getElementById("btnVisaoSimples")
+    .classList
+    .toggle("on",simples);
+
+  document
+    .getElementById("btnVisaoAvancada")
+    .classList
+    .toggle("on",!simples);
+
+  mostrarElemento(
+    "tabBtnCapturas",
+    !simples
+  );
+
+  mostrarElemento(
+    "tabBtnSaude",
+    !simples
+  );
+
+  mostrarCampo("alvoFontes",!simples);
+  mostrarElemento("pickerFontesTools",!simples);
+  mostrarElemento("resumoAlvoFontes",!simples);
+
+  mostrarCampo("alvoJanela",!simples);
+  mostrarCampo("alvoSemanas",!simples);
+  mostrarCampo("alvoValorMin",!simples);
+  mostrarCampo("alvoValorMax",!simples);
+  mostrarCampo("alvoDorm",!simples);
+  mostrarCampo("alvoCap",!simples);
+  mostrarCampo("alvoPrioridade",!simples);
+  mostrarCampo("alvoCadencia",!simples);
+  mostrarCampo("alvoCidades",!simples);
+
+  if(
+    simples&&
+    abaAtual!=="monitoramento"&&
+    abaAtual!=="oportunidades"
+  )
+
+    abrirAba("monitoramento");
+
+}
+
+
+let abaAtual="monitoramento";
 
 function abrirAba(nome){
+
+  if(
+    visaoSistema==="simples"&&
+    (nome==="capturas"||nome==="saude")
+  )
+
+    nome="monitoramento";
+
+  abaAtual=nome;
 
   const abas=[
     "monitoramento",
@@ -2480,10 +2867,195 @@ function popularSelects(){
   filtroEmp.value=empAtual;
   filtroTipo.value=tipoAtual;
 
+  filtrarOpcoesAlvo(
+    "alvoEmpreendimentos",
+    "buscaAlvoEmp"
+  );
+
+  filtrarOpcoesAlvo(
+    "alvoTipos",
+    "buscaAlvoTipos"
+  );
+
+  filtrarOpcoesAlvo(
+    "alvoFontes",
+    "buscaAlvoFontes"
+  );
+
+  atualizarResumoAlvo();
+
 }
 
 
 // ─────────── ALVOS ───────────
+
+function resumoSelecao(id,resumoId,rotulo){
+
+  const select=
+    document.getElementById(id);
+
+  const total=
+    select.options.length;
+
+  const selecionados=
+    valoresSelecionados(id);
+
+  const resumo=
+    document.getElementById(resumoId);
+
+  if(!selecionados.length){
+
+    resumo.textContent=
+      "Escopo: todos os "+
+      rotulo+
+      " ("+total+").";
+
+    return;
+
+  }
+
+  resumo.textContent=
+    selecionados.length+
+    " de "+total+" "+rotulo+
+    " selecionados.";
+
+}
+
+
+function atualizarResumoAlvo(){
+
+  resumoSelecao(
+    "alvoEmpreendimentos",
+    "resumoAlvoEmp",
+    "resorts"
+  );
+
+  resumoSelecao(
+    "alvoTipos",
+    "resumoAlvoTipos",
+    "tipos"
+  );
+
+  resumoSelecao(
+    "alvoFontes",
+    "resumoAlvoFontes",
+    "fontes"
+  );
+
+  const score=
+    numero("alvoScore")??60;
+
+  const prioridade=
+    numero("alvoPrioridade")??3;
+
+  const cadencia=
+    numero("alvoCadencia")??360;
+
+  const varredurasDia=
+    Math.max(
+      1,
+      Math.round((24*60)/Math.max(15,cadencia))
+    );
+
+  document.getElementById(
+    "alvoResumoImpacto"
+  ).innerHTML=
+    '<b>Prévia operacional:</b> '+
+    varredurasDia+
+    " varredura(s)/dia por alvo ativo"+
+    " • score mínimo "+score+
+    " • prioridade "+prioridade+".";
+
+}
+
+
+function filtrarOpcoesAlvo(selectId,buscaId){
+
+  const q=
+    normalizarBusca(
+      document.getElementById(buscaId).value
+    );
+
+  const select=
+    document.getElementById(selectId);
+
+  Array.from(select.options)
+    .forEach(op=>{
+
+      const texto=
+        normalizarBusca(op.textContent);
+
+      op.hidden=
+        !!q&&!texto.includes(q);
+
+    });
+
+  atualizarResumoAlvo();
+
+}
+
+
+function selecionarVisiveis(selectId){
+
+  const select=
+    document.getElementById(selectId);
+
+  Array.from(select.options)
+    .forEach(op=>{
+
+      if(!op.hidden)
+        op.selected=true;
+
+    });
+
+  atualizarResumoAlvo();
+
+}
+
+
+function limparSelecao(selectId){
+
+  marcar(selectId,[]);
+  atualizarResumoAlvo();
+
+}
+
+
+function aplicarPresetAlvo(tipo){
+
+  if(tipo==="conversao"){
+
+    document.getElementById("alvoScore").value="80";
+    document.getElementById("alvoPrioridade").value="5";
+    document.getElementById("alvoCadencia").value="240";
+    marcar("alvoTipos",[
+      "VENDA_COTA",
+      "VENDA_PERIODO"
+    ]);
+
+  }else if(tipo==="volume"){
+
+    document.getElementById("alvoScore").value="55";
+    document.getElementById("alvoPrioridade").value="3";
+    document.getElementById("alvoCadencia").value="120";
+    marcar("alvoTipos",[]);
+
+  }else if(tipo==="baixo-risco"){
+
+    document.getElementById("alvoScore").value="75";
+    document.getElementById("alvoPrioridade").value="4";
+    document.getElementById("alvoCadencia").value="360";
+    marcar("alvoTipos",[
+      "VENDA_COTA",
+      "VENDA_PERIODO",
+      "ALUGUEL"
+    ]);
+
+  }
+
+  atualizarResumoAlvo();
+
+}
 
 function valoresSelecionados(id){
 
@@ -2778,6 +3350,27 @@ function editarAlvo(id){
       .map(v=>v.fonte_id)
   );
 
+  document.getElementById("buscaAlvoEmp").value="";
+  document.getElementById("buscaAlvoTipos").value="";
+  document.getElementById("buscaAlvoFontes").value="";
+
+  filtrarOpcoesAlvo(
+    "alvoEmpreendimentos",
+    "buscaAlvoEmp"
+  );
+
+  filtrarOpcoesAlvo(
+    "alvoTipos",
+    "buscaAlvoTipos"
+  );
+
+  filtrarOpcoesAlvo(
+    "alvoFontes",
+    "buscaAlvoFontes"
+  );
+
+  atualizarResumoAlvo();
+
   abrirAba("monitoramento");
 
   window.scrollTo({top:0,behavior:"smooth"});
@@ -2820,6 +3413,27 @@ function limparAlvo(){
   marcar("alvoEmpreendimentos",[]);
   marcar("alvoTipos",[]);
   marcar("alvoFontes",[]);
+
+  document.getElementById("buscaAlvoEmp").value="";
+  document.getElementById("buscaAlvoTipos").value="";
+  document.getElementById("buscaAlvoFontes").value="";
+
+  filtrarOpcoesAlvo(
+    "alvoEmpreendimentos",
+    "buscaAlvoEmp"
+  );
+
+  filtrarOpcoesAlvo(
+    "alvoTipos",
+    "buscaAlvoTipos"
+  );
+
+  filtrarOpcoesAlvo(
+    "alvoFontes",
+    "buscaAlvoFontes"
+  );
+
+  atualizarResumoAlvo();
 
 }
 
@@ -4881,14 +5495,252 @@ function sinais(o){
 
 }
 
+function normalizarBusca(v){
+
+  return String(v??"")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .trim();
+
+}
+
+
+function textoBuscaOportunidade(o){
+
+  return normalizarBusca([
+    o.empreendimento,
+    o.cidade,
+    o.estado,
+    o.tipo_oportunidade,
+    o.anunciante,
+    o.status,
+    o.negociacao_status,
+    o.motivo_selecao,
+    o.risco_fraude,
+    o.urgencia,
+    o.texto_detectado,
+    o.texto_capturado,
+    nomeAlvo(o.alvo_id)
+  ]
+  .filter(Boolean)
+  .join(" "));
+
+}
+
+
+function dividirConsultaProfunda(texto){
+
+  const termos=[];
+  let atual="";
+  let aspas=null;
+
+  for(const ch of String(texto||"")){
+
+    if((ch==='"'||ch==="'")&&(!aspas||aspas===ch)){
+
+      aspas=aspas?null:ch;
+      atual+=ch;
+      continue;
+
+    }
+
+    if(/\s/.test(ch)&&!aspas){
+
+      if(atual.trim())
+        termos.push(atual.trim());
+
+      atual="";
+      continue;
+
+    }
+
+    atual+=ch;
+
+  }
+
+  if(atual.trim())
+    termos.push(atual.trim());
+
+  return termos;
+
+}
+
+
+function limparAspas(valor){
+
+  const texto=String(valor||"").trim();
+
+  if(
+    (texto.startsWith('"')&&texto.endsWith('"'))||
+    (texto.startsWith("'")&&texto.endsWith("'"))
+  )
+
+    return texto.slice(1,-1);
+
+  return texto;
+
+}
+
+
+function compararNumero(atual,op,esperado){
+
+  if(Number.isNaN(atual)||Number.isNaN(esperado))
+    return false;
+
+  if(op===">") return atual>esperado;
+  if(op===">=") return atual>=esperado;
+  if(op==="<") return atual<esperado;
+  if(op==="<=") return atual<=esperado;
+  return atual===esperado;
+
+}
+
+
+function bateTermoProfundo(o,termo){
+
+  const match=termo.match(
+    /^([a-z_]+)\s*(>=|<=|=|:|>|<)\s*(.+)$/i
+  );
+
+  if(!match)
+    return textoBuscaOportunidade(o).includes(
+      normalizarBusca(termo)
+    );
+
+  const campo=normalizarBusca(match[1]);
+  const op=match[2];
+  const valor=normalizarBusca(
+    limparAspas(match[3])
+  );
+
+  if(!valor)
+    return true;
+
+  if(campo==="score"){
+
+    const bruto=Number(o.score_oportunidade);
+    const score=
+      bruto>=0&&bruto<=1
+        ?bruto*100
+        :bruto;
+
+    if(op===":")
+      return compararNumero(
+        score,
+        ">=",
+        Number(valor)
+      );
+
+    return compararNumero(
+      score,
+      op,
+      Number(valor)
+    );
+
+  }
+
+  const textoCampos={
+    status:o.status,
+    cidade:o.cidade,
+    estado:o.estado,
+    tipo:o.tipo_oportunidade,
+    anunciante:o.anunciante,
+    resort:o.empreendimento,
+    empreendimento:o.empreendimento,
+    alvo:nomeAlvo(o.alvo_id),
+    urgencia:o.urgencia,
+    risco:o.risco_fraude,
+    periodo:[o.periodo_inicio,o.periodo_fim]
+      .filter(Boolean)
+      .join(" "),
+    motivo:o.motivo_selecao,
+    texto:o.texto_detectado||o.texto_capturado
+  };
+
+  const atual=
+    normalizarBusca(
+      textoCampos[campo]||""
+    );
+
+  if(!atual)
+    return false;
+
+  if(op==="=")
+    return atual===valor;
+
+  return atual.includes(valor);
+
+}
+
+
+function bateConsultaProfunda(o,consulta){
+
+  const termos=
+    dividirConsultaProfunda(consulta);
+
+  if(!termos.length)
+    return true;
+
+  return termos.every(t=>
+    bateTermoProfundo(o,t)
+  );
+
+}
+
+
+function definirModoPesquisa(modo){
+
+  if(modo!=="rapida"&&modo!=="profunda")
+    return;
+
+  modoPesquisa=modo;
+
+  const rapida=modo==="rapida";
+
+  document
+    .getElementById("modoPesquisaRapida")
+    .classList
+    .toggle("on",rapida);
+
+  document
+    .getElementById("modoPesquisaProfunda")
+    .classList
+    .toggle("on",!rapida);
+
+  document
+    .getElementById("toolbarOportunidades")
+    .classList
+    .toggle("rapida",rapida);
+
+  document
+    .getElementById("boxBuscaProfunda")
+    .classList
+    .toggle("hidden",rapida);
+
+  document.getElementById(
+    "descricaoModoPesquisa"
+  ).textContent=
+    rapida
+      ?"Busca simples em um único campo para achar oportunidades mais rápido."
+      :"Busca avançada com operadores. Ex.: score>=80 cidade:\"caldas novas\" tipo:VENDA alvo:\"Hot Beach\".";
+
+  if(rapida)
+    document.getElementById("buscaProfunda").value="";
+
+  renderOportunidadesDepois();
+
+}
+
 
 function renderOportunidades(){
 
   const q=
-    document
-      .getElementById("busca")
-      .value
-      .toLowerCase();
+    normalizarBusca(
+      document
+        .getElementById("busca")
+        .value
+    );
 
   const st=
     document
@@ -4896,19 +5748,25 @@ function renderOportunidades(){
       .value;
 
   const fEmp=
-    document
-      .getElementById("filtroEmp")
-      .value;
+    modoPesquisa==="profunda"
+      ?document
+         .getElementById("filtroEmp")
+         .value
+      :"";
 
   const fTipo=
-    document
-      .getElementById("filtroTipo")
-      .value;
+    modoPesquisa==="profunda"
+      ?document
+         .getElementById("filtroTipo")
+         .value
+      :"";
 
   const fAlvo=
-    document
-      .getElementById("filtroAlvo")
-      .value;
+    modoPesquisa==="profunda"
+      ?document
+         .getElementById("filtroAlvo")
+         .value
+      :"";
 
   const ord=
     document
@@ -4916,9 +5774,18 @@ function renderOportunidades(){
       .value;
 
   const scoreMinValor=
-    document
-      .getElementById("filtroScoreMin")
-      .value;
+    modoPesquisa==="profunda"
+      ?document
+         .getElementById("filtroScoreMin")
+         .value
+      :"";
+
+  const consultaProfunda=
+    modoPesquisa==="profunda"
+      ?document
+         .getElementById("buscaProfunda")
+         .value
+      :"";
 
   const scoreMinNumero=
     scoreMinValor===""
@@ -4958,10 +5825,8 @@ function renderOportunidades(){
       )
 
       .filter(o=>
-        JSON
-          .stringify(o)
-          .toLowerCase()
-          .includes(q)
+        !q||
+        textoBuscaOportunidade(o).includes(q)
       )
 
       .filter(o=>{
@@ -4999,7 +5864,14 @@ function renderOportunidades(){
           score>=scoreMin
         );
 
-      });
+      })
+
+      .filter(o=>
+        bateConsultaProfunda(
+          o,
+          consultaProfunda
+        )
+      );
 
   if(ord==="score")
 
@@ -5867,6 +6739,7 @@ function limparFiltrosOportunidades(){
 
   [
     "busca",
+    "buscaProfunda",
     "filtroStatus",
     "filtroEmp",
     "filtroTipo",
@@ -6042,6 +6915,10 @@ document
 
     }
   );
+
+
+definirModoPesquisa("rapida");
+aplicarVisaoSistema();
 
 
 // No boot a sessão só é aceita quando
