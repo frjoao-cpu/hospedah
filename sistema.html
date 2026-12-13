@@ -4595,6 +4595,7 @@ thead .col-sticky-right {
         <div class="dash-value" id="cobRes-pendentes">0</div>
       </div>
     </div>
+    <div id="cobResResumoMes" class="cap-alerta-grupo" style="display:none;margin-bottom:14px;"></div>
 
     <!-- Filtros -->
     <div class="filter-bar">
@@ -18762,8 +18763,76 @@ function atualizarDashCobrancas() {
   _s('cobRes-vencido', formatBRL(vencidoVal));
   _s('cobRes-pago-mes', formatBRL(pagoMesVal));
   _s('cobRes-pendentes', pendentesN);
+  renderResumoCobrancasReservasPorMes();
 
 
+}
+
+function renderResumoCobrancasReservasPorMes() {
+  var box = document.getElementById('cobResResumoMes');
+  if (!box) return;
+
+  var resumoMap = {};
+  var totalAlertas = 0;
+  var totalVencidas = 0;
+
+  cobrancas.filter(function (c) { return c.origemTipo === 'reserva'; }).forEach(function (c) {
+    var st = _cobStatusFromData(c);
+    if (st === 'pago' || st === 'cancelado') return;
+    var aberto = Math.max(0, (parseFloat(c.valorTotal) || 0) - (parseFloat(c.valorPago) || 0));
+    if (aberto <= 0) return;
+
+    var key = 'sem-data';
+    var label = 'Sem data';
+    if (c.dataVencimento) {
+      key = String(c.dataVencimento).slice(0, 7);
+      var partes = key.split('-');
+      if (partes.length === 2) label = partes[1] + '/' + partes[0];
+    }
+
+    if (!resumoMap[key]) {
+      resumoMap[key] = { key: key, label: label, total: 0, vencidas: 0, valor: 0 };
+    }
+    resumoMap[key].total += 1;
+    resumoMap[key].valor += aberto;
+    totalAlertas += 1;
+    if (st === 'vencido') {
+      resumoMap[key].vencidas += 1;
+      totalVencidas += 1;
+    }
+  });
+
+  var meses = Object.keys(resumoMap).map(function (k) { return resumoMap[k]; });
+  if (!meses.length) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+
+  meses.sort(function (a, b) {
+    if (a.key === 'sem-data') return 1;
+    if (b.key === 'sem-data') return -1;
+    return a.key.localeCompare(b.key);
+  });
+
+  var html = '<div class="cap-alerta-grupo-titulo">📊 Resultado por mês — Cobranças das Reservas ' +
+    '<span class="cap-alerta-badge">' + totalAlertas + ' / ' + totalVencidas + ' vencidas</span></div>';
+  html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">';
+  meses.forEach(function (m) {
+    html +=
+      '<div style="padding:10px 12px;border:1px solid var(--borda);border-radius:10px;background:rgba(255,255,255,0.03);">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+          '<strong style="color:var(--dourado);font-size:0.9em;">' + m.label + '</strong>' +
+          '<span style="font-size:0.78em;color:' + (m.vencidas > 0 ? 'var(--vermelho)' : 'var(--cor-sub)') + ';font-weight:700;">' + m.vencidas + ' venc.</span>' +
+        '</div>' +
+        '<div style="font-size:0.82em;color:var(--cor-sub);margin-bottom:2px;">' + m.total + (m.total === 1 ? ' cobrança' : ' cobranças') + '</div>' +
+        '<div style="font-size:0.88em;font-weight:700;color:var(--cor-texto);">Em aberto: ' + formatBRL(m.valor) + '</div>' +
+      '</div>';
+  });
+  html += '</div>';
+
+  box.innerHTML = html;
+  box.style.display = '';
 }
 
 /* ── RENDER TABELA COBRANÇAS ── */
