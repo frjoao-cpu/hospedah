@@ -9894,9 +9894,15 @@ function _forecastResultadoFuturo(dias) {
   var fim = new Date(hoje.getTime() + (dias * 86400000));
   fim.setHours(23, 59, 59, 999);
 
+  function _isReservaConfirmada(statusRaw) {
+    var st = String(statusRaw || '').toLowerCase().trim();
+    return st === 'confirmada' || st === 'confirmado' || st === 'pago' || st === 'sim';
+  }
+
   var recebimentos = 0;
   var recebimentosSemData = 0;
   var pagamentosAgendados = 0;
+  var pagamentosSemData = 0;
   var carteiraConfirmadaPendente = 0;
 
   (Array.isArray(cobrancas) ? cobrancas : []).forEach(function (c) {
@@ -9913,8 +9919,7 @@ function _forecastResultadoFuturo(dias) {
   });
 
   (Array.isArray(reservas) ? reservas : []).forEach(function (r) {
-    var stReserva = (r.status || '').toLowerCase();
-    if (stReserva !== 'confirmada') return;
+    if (!_isReservaConfirmada(r.status)) return;
     var pendenteReserva = _comissaoPendente(r.comissao, r.comissaoRecebida);
     carteiraConfirmadaPendente += pendenteReserva;
 
@@ -9948,6 +9953,40 @@ function _forecastResultadoFuturo(dias) {
     recebimentos += recebimentosSemData * fatorSemData;
   }
 
+  /* Pagamentos previstos também pela base de captações confirmadas */
+  (Array.isArray(captacoes) ? captacoes : []).forEach(function (c) {
+    if (!c || isCaptacaoArquivada(c) || String(c.statusReserva || '').toLowerCase() !== 'sim') return;
+    var parcelasCap = Array.isArray(c.parcelasCapPag) ? c.parcelasCapPag : [];
+    if (parcelasCap.length) {
+      parcelasCap.forEach(function (p) {
+        var saldoParc = Math.max(0, (parseFloat(p.valor) || 0) - (parseFloat(p.recebido) || 0));
+        if (saldoParc <= 0) return;
+        var dParc = null;
+        if (p.mes) dParc = new Date(p.mes + '-' + String(p.dia || 1).padStart(2, '0') + 'T00:00:00');
+        if (!dParc || isNaN(dParc.getTime())) {
+          pagamentosSemData += saldoParc;
+          return;
+        }
+        if (dParc >= hoje && dParc <= fim) pagamentosAgendados += saldoParc;
+      });
+      return;
+    }
+
+    var saldoCap = Math.max(0, (parseFloat(c.valorPeriodo) || 0) - (parseFloat(c.valorPago) || 0));
+    if (saldoCap <= 0) return;
+    var dCap = _parseDateField(c.dataPag || c.dataFim || c.dataCaptacao || '');
+    if (!dCap) {
+      pagamentosSemData += saldoCap;
+      return;
+    }
+    if (dCap >= hoje && dCap <= fim) pagamentosAgendados += saldoCap;
+  });
+
+  if (pagamentosSemData > 0) {
+    var fatorPagSemData = Math.max(0.2, Math.min(1, dias / 90));
+    pagamentosAgendados += pagamentosSemData * fatorPagSemData;
+  }
+
   (Array.isArray(caixaLancamentos) ? caixaLancamentos : []).forEach(function (l) {
     var tipo = String(l.tipo || '').toLowerCase();
     var isSaida = (tipo === 'saida' || tipo === 'saída' || tipo === 'despesa' || tipo === 'expense');
@@ -9978,6 +10017,46 @@ function _forecastResultadoFuturo(dias) {
   if (recebimentos <= 0 && carteiraConfirmadaPendente > 0) {
     var fatorCarteira = Math.max(0.2, Math.min(1, dias / 90));
     recebimentos = carteiraConfirmadaPendente * fatorCarteira;
+  }
+
+  /* Fallback final com histórico recente para nunca ficar zerado sem contexto */
+  if (recebimentos <= 0 || pagamentosPrevistos <= 0) {
+    var limiteHist = new Date(hoje.getTime() - (90 * 86400000));
+    var recebHist = 0;
+    var pagHist = 0;
+    var diasReceb = new Set();
+    var diasPag = new Set();
+
+    (Array.isArray(reservas) ? reservas : []).forEach(function (r) {
+      if (!_isReservaConfirmada(r.status)) return;
+      var dVenda = _parseDateField(r.dataCaptacao || r.criadoEm || r.entrada || '');
+      if (!dVenda || dVenda < limiteHist || dVenda > hoje) return;
+      var vVenda = parseFloat(r.total || 0);
+      if (vVenda <= 0) return;
+      recebHist += vVenda;
+      diasReceb.add(dVenda.toISOString().slice(0, 10));
+    });
+
+    (Array.isArray(caixaLancamentos) ? caixaLancamentos : []).forEach(function (l) {
+      var tipo = String(l.tipo || '').toLowerCase();
+      var isSaida = (tipo === 'saida' || tipo === 'saída' || tipo === 'despesa' || tipo === 'expense');
+      if (!isSaida) return;
+      var d = _parseDateField(l.data || '');
+      if (!d || d < limiteHist || d > hoje) return;
+      var v = parseFloat(l.valor || 0);
+      if (v <= 0) return;
+      pagHist += v;
+      diasPag.add(d.toISOString().slice(0, 10));
+    });
+
+    if (recebimentos <= 0 && recebHist > 0) {
+      var mediaRecDia = diasReceb.size ? (recebHist / diasReceb.size) : (recebHist / 90);
+      recebimentos = mediaRecDia * dias;
+    }
+    if (pagamentosPrevistos <= 0 && pagHist > 0) {
+      var mediaPagDia = diasPag.size ? (pagHist / diasPag.size) : (pagHist / 90);
+      pagamentosPrevistos = mediaPagDia * dias;
+    }
   }
 
   return {
