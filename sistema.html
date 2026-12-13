@@ -576,7 +576,9 @@ body {
 .dash-card.amarelo .dash-value  { color: var(--amarelo); }
 #dash-card-resultado-futuro {
   grid-column: span 2;
-  min-width: 420px;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
 }
 .dash-sub {
   margin-top: 5px;
@@ -637,11 +639,10 @@ body {
   margin-bottom: 0;
 }
 .dash-fut-top {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(70px, auto) auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
 }
 .dash-fut-period {
   font-weight: 700;
@@ -651,6 +652,8 @@ body {
   font-size: 0.93em;
   font-weight: 700;
   text-align: right;
+  justify-self: end;
+  min-width: 0;
   white-space: nowrap;
 }
 .dash-fut-status {
@@ -691,6 +694,14 @@ body {
   #dash-card-resultado-futuro {
     grid-column: span 1;
     min-width: 0;
+  }
+  .dash-fut-top {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+  .dash-fut-result {
+    justify-self: start;
+    text-align: left;
   }
 }
 .dash-mini-row:last-child { border-bottom: none; }
@@ -9932,26 +9943,11 @@ function _forecastResultadoFuturo(dias) {
   var fim = new Date(hoje.getTime() + (dias * 86400000));
   fim.setHours(23, 59, 59, 999);
 
-  function _isReservaConfirmada(statusRaw) {
-    var st = String(statusRaw || '').toLowerCase().trim();
-    return st === 'confirmada' || st === 'confirmado' || st === 'pago' || st === 'sim';
-  }
-
   var recebimentos = 0;
   var pagamentosCaptacoes = 0;
 
-  (Array.isArray(cobrancas) ? cobrancas : []).forEach(function (c) {
-    var st = (c.statusCobranca || '').toLowerCase();
-    if (st === 'pago' || st === 'cancelado') return;
-    var valorAberto = Math.max(0, parseFloat(c.valorTotal || c.valor || 0) - parseFloat(c.valorPago || 0));
-    if (valorAberto <= 0) return;
-    var d = _parseDateField(c.dataVencimento || '');
-    if (!d) { recebimentos += valorAberto; return; }
-    if (d <= fim) recebimentos += valorAberto;
-  });
-
   (Array.isArray(reservas) ? reservas : []).forEach(function (r) {
-    if (!_isReservaConfirmada(r.status)) return;
+    if ((r.status || '').toLowerCase() === 'cancelado') return;
 
     var parcelas = Array.isArray(r.parcelasComissao) ? r.parcelasComissao : [];
     parcelas.forEach(function (p) {
