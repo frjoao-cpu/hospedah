@@ -2802,6 +2802,11 @@ thead .col-sticky-right {
   font-size: 0.74em;
   font-weight: 600;
 }
+.previsao-resumo-chip.fim-mes {
+  border-color: rgba(77,166,255,0.35);
+  background: rgba(77,166,255,0.08);
+  color: #8ec7ff;
+}
 .previsao-grupo {
   grid-column: 1 / -1;
 }
@@ -4778,6 +4783,7 @@ thead .col-sticky-right {
     <div id="previsaoAtrasoBanner"></div>
     <div class="previsao-toolbar">
       <span id="previsaoResumoCompacto" class="previsao-resumo-chip">Sem previsões</span>
+      <span id="previsaoFimMesInfo" class="previsao-resumo-chip fim-mes">Previsão até fim do mês: R$ 0,00</span>
       <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn btn-secondary btn-sm" onclick="togglePrevisaoExpandAll()" id="previsaoExpandAllBtn" title="Expandir ou recolher detalhes">▶ Expandir detalhes</button>
       </span>
@@ -10612,19 +10618,26 @@ function atualizarPrevisaoRecebimentos() {
     grid.innerHTML = '<div style="color: var(--cor-sub); font-size:0.9em; padding:10px;">Nenhuma previsão cadastrada. Adicione parcelas de comissão nas reservas.</div>';
     var resumoVazio = document.getElementById('previsaoResumoCompacto');
     if (resumoVazio) resumoVazio.textContent = 'Sem previsões';
+    var fimMesVazio = document.getElementById('previsaoFimMesInfo');
+    if (fimMesVazio) fimMesVazio.textContent = 'Previsão até fim do mês: ' + formatBRL(0);
     carregarParcelasAtraso();
     return;
   }
 
   var resumoEl = document.getElementById('previsaoResumoCompacto');
+  var fimMesEl = document.getElementById('previsaoFimMesInfo');
   if (resumoEl) {
     var totalPrev = 0, totalRec = 0, totalPend = 0;
+    var totalFimMes = 0;
+    var mesAtual = _mesKey(new Date());
     chaves.forEach(function(k) {
       totalPrev += meses[k].totalPrevisto;
       totalRec += meses[k].totalRecebido;
       totalPend += meses[k].totalPendente;
+      if (k === mesAtual) totalFimMes += meses[k].totalPendente;
     });
     resumoEl.textContent = chaves.length + ' mês(es) • Previsto ' + formatBRL(totalPrev) + ' • Recebido ' + formatBRL(totalRec) + ' • Pendente ' + formatBRL(totalPend);
+    if (fimMesEl) fimMesEl.textContent = 'Previsão até fim do mês: ' + formatBRL(totalFimMes);
   }
   var expandBtn = document.getElementById('previsaoExpandAllBtn');
   if (expandBtn) expandBtn.textContent = uiState.expandAll ? '▼ Recolher detalhes' : '▶ Expandir detalhes';
