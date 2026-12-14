@@ -14824,11 +14824,25 @@ function levantarCaptacoesArquivamento() {
 
 function abrirVisaoCaptacoesCadastradas() {
   atualizarModoRapidoCaptacao('cadastradas');
+  var busca = document.getElementById('cf_busca');
+  if (busca) busca.value = '';
   var visao = document.getElementById('cf_visao');
   if (visao) visao.value = 'todos';
 
   var status = document.getElementById('cf_status_reserva');
   if (status) status.value = '';
+  var forma = document.getElementById('cf_forma_pag');
+  if (forma) forma.value = '';
+  var pend = document.getElementById('cf_pendente');
+  if (pend) pend.value = '';
+  var cota = document.getElementById('cf_cota');
+  if (cota) cota.value = '';
+  var dorm = document.getElementById('cf_dormitorio');
+  if (dorm) dorm.value = '';
+  var periodoIni = document.getElementById('cf_periodo_ini');
+  if (periodoIni) periodoIni.value = '';
+  var periodoFim = document.getElementById('cf_periodo_fim');
+  if (periodoFim) periodoFim.value = '';
 
   var elMes = document.getElementById('cf_mes_ref');
   if (elMes) elMes.value = '';
