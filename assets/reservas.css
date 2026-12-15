@@ -694,6 +694,31 @@ span.flatpickr-weekday {
   margin-bottom: 18px;
   line-height: 1.6;
 }
+.info-box.dismissible {
+  position: relative;
+  padding-right: 44px;
+}
+.info-box-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(122,197,255,0.35);
+  background: rgba(122,197,255,0.1);
+  color: #7ac5ff;
+  font-size: 0.95em;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+  transition: all .2s ease;
+}
+.info-box-close:hover {
+  background: rgba(122,197,255,0.2);
+  border-color: rgba(122,197,255,0.6);
+  color: #b7e5ff;
+}
 
 /* ── SMART DATES HINT ────────────────────────────────────── */
 .smart-dates-hint {

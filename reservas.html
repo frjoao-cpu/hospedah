@@ -277,6 +277,10 @@
           <span class="s-label">💲 Preço/noite</span>
           <span class="s-value" id="sumPrecoNoite">—</span>
         </div>
+        <div class="info-box dismissible" id="precoNoiteLembrete" role="note" aria-live="polite" style="margin:10px 0 8px; font-size:0.78em;">
+          💡 O valor de <strong>💲 Preço/noite</strong> é uma referência inicial. As tarifas podem variar conforme o mês e o período selecionado.
+          <button type="button" class="info-box-close" aria-label="Fechar lembrete de preço" onclick="this.closest('#precoNoiteLembrete').style.display='none'">×</button>
+        </div>
         <div class="summary-row">
           <span class="s-label">👥 Hóspedes</span>
           <span class="s-value" id="sumHospedes">—</span>
