@@ -15873,13 +15873,17 @@ function rastrearPagosEmAbertoCaptacao20dias() {
 
   out.style.display = '';
   if (!inconsistencias.length) {
-    out.innerHTML = '<strong style="color:var(--verde);">✅ Rastreio 20d:</strong> nenhuma captação com sinal de pagamento recente ainda em aberto.';
+    out.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+      '<span><strong style="color:var(--verde);">✅ Rastreio 20d:</strong> nenhuma captação com sinal de pagamento recente ainda em aberto.</span>' +
+      '<button class="btn btn-secondary btn-sm" onclick="fecharRastreioPagosEmAbertoCaptacao()">✖ Fechar rastreio</button>' +
+      '</div>';
     return;
   }
 
   var html = '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
     '<strong style="color:var(--dourado);">🧪 Rastreio 20d — possíveis inconsistências</strong>' +
     '<span style="color:var(--cor-sub);">' + inconsistencias.length + (inconsistencias.length === 1 ? ' caso' : ' casos') + '</span>' +
+    '<button class="btn btn-secondary btn-sm" onclick="fecharRastreioPagosEmAbertoCaptacao()">✖ Fechar rastreio</button>' +
     '</div>';
 
   html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;">';
@@ -15897,6 +15901,13 @@ function rastrearPagosEmAbertoCaptacao20dias() {
   });
   html += '</div>';
   out.innerHTML = html;
+}
+
+function fecharRastreioPagosEmAbertoCaptacao() {
+  var out = document.getElementById('alertas-captacao-rastreio');
+  if (!out) return;
+  out.style.display = 'none';
+  out.innerHTML = '';
 }
 
 /* Marca uma parcela de captação como paga e recalcula valores */
