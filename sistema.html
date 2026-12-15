@@ -7993,13 +7993,14 @@ function renderAuditoria() {
   var tbody = document.getElementById('auditBody');
   if (!tbody) return;
   if (!auditLogs.length) {
-    tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🔐</div><div>Nenhuma operação auditada ainda.</div></div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🔐</div><div>Nenhuma operação auditada ainda.</div><div style="font-size:0.82em;margin-top:6px;color:var(--cinza);">Operações de baixa novas passam a gerar restauração individual.</div></div></td></tr>';
     return;
   }
   tbody.innerHTML = auditLogs.slice(0, MAX_DISPLAYED_AUDIT_LOGS).map(function (a, i) {
-    var restaurarBtn = (a && a.restauracao && a.restauracao.tipo && a.restauracao.payload)
+    var restauravel = !!(a && a.restauracao && a.restauracao.tipo && a.restauracao.payload);
+    var restaurarBtn = restauravel
       ? '<button class="btn btn-secondary btn-sm" onclick="restaurarItemAuditoria(\'' + escapeHtml(a.id) + '\')" title="Restaurar estado anterior desta operação">↩️ Restaurar</button>'
-      : '<span style="color:var(--cinza);font-size:0.78em;">—</span>';
+      : '<button class="btn btn-secondary btn-sm" disabled title="Item sem snapshot restaurável (registro antigo ou ação sem backup)">⛔ Sem backup</button>';
     return '<tr>' +
       '<td>' + (i + 1) + '</td>' +
       '<td>' + escapeHtml(formatarData((a.quando || '').slice(0, 10))) + ' ' + escapeHtml((a.quando || '').slice(11, 16)) + '</td>' +
