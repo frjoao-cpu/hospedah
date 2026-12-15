@@ -13864,6 +13864,54 @@ function _parseMesDiaSeguro(mes, dia, fimDoMesSeSemDia) {
   return d;
 }
 
+function _parseNumeroParcelaSeguro(v, padrao) {
+  var n = parseInt(v, 10);
+  return isNaN(n) ? padrao : n;
+}
+
+function _normalizarParcelaCaptacaoLeitura(p) {
+  if (!p || typeof p !== 'object') return null;
+
+  var valor = parseFloat(p.valor);
+  if (isNaN(valor) || valor < 0) valor = 0;
+
+  var recebido = parseFloat(p.recebido);
+  if (isNaN(recebido) || recebido < 0) recebido = 0;
+  if (valor > 0) recebido = Math.min(recebido, valor);
+
+  var mes = '';
+  var dia = null;
+  var mesRaw = String(p.mes || '').trim();
+  if (/^\d{4}-\d{2}$/.test(mesRaw)) {
+    mes = mesRaw;
+  } else {
+    var dataRaw = String(p.data || p.vencimento || '').trim();
+    var d = _parseDateField(dataRaw);
+    if (d && !isNaN(d.getTime())) {
+      mes = String(d.getFullYear()) + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      dia = d.getDate();
+    }
+  }
+
+  if (dia == null) {
+    var diaNum = _parseNumeroParcelaSeguro(p.dia, NaN);
+    if (!isNaN(diaNum) && diaNum >= 1 && diaNum <= 31) dia = diaNum;
+  }
+
+  var statusRaw = String(p.status || '').toLowerCase();
+  var status = statusRaw === 'pago' || recebido >= (valor - 0.005) ? 'pago' : 'pendente';
+  if (status === 'pago' && valor > 0 && recebido < valor) recebido = valor;
+
+  return { mes: mes, dia: dia, valor: valor, recebido: recebido, status: status };
+}
+
+function _getNumeroParcelasCaptacao(c) {
+  var qtdPlano = _parseNumeroParcelaSeguro(c && c.numParcelas, 0);
+  var qtdParcelas = Array.isArray(c && c.parcelasCapPag) ? c.parcelasCapPag.length : 0;
+  if (qtdParcelas > 0) return Math.max(qtdPlano, qtdParcelas);
+  return qtdPlano > 0 ? qtdPlano : 1;
+}
+
 function _saldoAbertoCaptacaoLeitura(c) {
   function _toNum(v) {
     var n = parseFloat(v);
@@ -13906,19 +13954,6 @@ function _normalizarVencimentoCaptacaoFutura(c, dataVenc) {
 
 function dataVencimentoParcelaCaptacao(c, p) {
   if (!p) return null;
-  var forma = String((c && c.formaPag) || '').toLowerCase();
-  var usaDataPagComoReferencia =
-    (forma === 'pix' || forma === 'dinheiro' || forma === 'transferencia') &&
-    c && c.dataPag;
-
-  if (usaDataPagComoReferencia) {
-    var dPagRef = _parseDateField(c.dataPag);
-    if (dPagRef && !isNaN(dPagRef.getTime())) {
-      dPagRef.setHours(0, 0, 0, 0);
-      return _normalizarVencimentoCaptacaoFutura(c, dPagRef);
-    }
-  }
-
   var dParc = _parseMesDiaSeguro(p.mes, p.dia, true);
   if (dParc && !isNaN(dParc.getTime())) return _normalizarVencimentoCaptacaoFutura(c, dParc);
 
@@ -13985,6 +14020,13 @@ function carregarCaptacoes() {
     return Array.isArray(lista) ? lista.map(function (c) {
       if (!c || typeof c !== 'object') return c;
       if (typeof c.arquivado !== 'boolean') c.arquivado = false;
+      if (Array.isArray(c.parcelasCapPag)) {
+        c.parcelasCapPag = c.parcelasCapPag.map(_normalizarParcelaCaptacaoLeitura).filter(function (p) {
+          return !!p && (p.valor > 0 || p.mes || p.dia != null || p.recebido > 0);
+        });
+      } else {
+        c.parcelasCapPag = [];
+      }
       return c;
     }) : [];
   } catch (e) { return []; }
@@ -14229,6 +14271,9 @@ function adicionarCaptacao() {
   }
   if (!_confirmarAnomalias(_dupCap.avisos)) return;
 
+  var parcelasNovas = _parcelasCapPag.slice();
+  var numParcelasEfetivo = parcelasNovas.length > 0 ? Math.max(numParcelas, parcelasNovas.length) : numParcelas;
+
   var cap = {
     id:            gerarId(),
     proprietario:  proprietario,
@@ -14246,13 +14291,13 @@ function adicionarCaptacao() {
     valorAberto:   parseFloat(valorAberto.toFixed(2)),
     dataPag:       dataPag,
     formaPag:      formaPag,
-    numParcelas:   numParcelas,
+    numParcelas:   numParcelasEfetivo,
     parcelaAtual:  parcelaAtual,
     statusReserva: statusRes,
     arquivado:     false,
     dataCaptacao:  dataCaptacao,
     entradaCapPag: (parseFloat((document.getElementById('capEntradaDinheiro') || {}).value) || 0),
-    parcelasCapPag: _parcelasCapPag.slice(),
+    parcelasCapPag: parcelasNovas,
     criadoEm:      new Date().toISOString()
   };
 
@@ -15346,6 +15391,9 @@ function salvarEdicaoCaptacao() {
   }
   if (!_confirmarAnomalias(_dupCap.avisos)) return;
 
+  var parcelasEditadas = _parcelasEditCapPag.slice();
+  var numParcelasEfetivo = parcelasEditadas.length > 0 ? Math.max(numParcelas, parcelasEditadas.length) : numParcelas;
+
   captacoes[idx] = Object.assign({}, captacoes[idx], {
     proprietario:  proprietario,
     telefone:      telefone,
@@ -15362,12 +15410,12 @@ function salvarEdicaoCaptacao() {
     valorAberto:   parseFloat(valorAberto.toFixed(2)),
     dataPag:       dataPag,
     formaPag:      formaPag,
-    numParcelas:   numParcelas,
+    numParcelas:   numParcelasEfetivo,
     parcelaAtual:  parcelaAtual,
     statusReserva: statusRes,
     dataCaptacao:  dataCaptacao,
     entradaCapPag: (parseFloat((document.getElementById('editCapEntradaDinheiro') || {}).value) || 0),
-    parcelasCapPag: _parcelasEditCapPag.slice()
+    parcelasCapPag: parcelasEditadas
   });
 
   salvarCaptacoes(captacoes);
@@ -15530,7 +15578,9 @@ function renderAlertasPagamentoCaptacao() {
 
     if (parcelas.length > 0) {
       var restanteGlobal = saldoAbertoCap;
-      parcelas.forEach(function (p, idx) {
+      parcelas.forEach(function (parcelaRaw, idx) {
+        var p = _normalizarParcelaCaptacaoLeitura(parcelaRaw);
+        if (!p) return;
         if (restanteGlobal <= 0) return;
         if ((p.status || 'pendente') === 'pago') return;
         var valorRaw = (p.valor || 0) - (p.recebido || 0);
@@ -15680,7 +15730,7 @@ function renderAlertasPagamentoCaptacao() {
         else if (a.diasDiff === 0) diasTxt = 'hoje';
         else                     diasTxt = 'em ' + a.diasDiff + 'd';
       }
-      var numParc  = c.numParcelas > 0 ? c.numParcelas : 1;
+      var numParc  = _getNumeroParcelasCaptacao(c);
       var parcNum  = a.parcelaIdx !== null ? (a.parcelaIdx + 1) : null;
       var parcInfo = parcNum !== null ? ' · Parcela ' + parcNum + '/' + numParc : '';
       var formaStr = (c.formaPag ? (formaLabel[c.formaPag] || c.formaPag) : '');
