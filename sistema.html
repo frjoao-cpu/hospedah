@@ -5065,9 +5065,10 @@ thead .col-sticky-right {
                style="width:120px;padding:4px 8px;background:rgba(255,255,255,0.06);border:1px solid var(--borda);border-radius:6px;color:var(--cor-texto);font-size:0.78em;">
         <button class="btn btn-secondary btn-sm" onclick="alternarSegurancaRestauracaoAuditoria()" id="auditSecurityToggleBtn">🔒 Segurança ativa</button>
       </span>
+      <button class="btn btn-secondary btn-sm" id="auditToggleBtn" onclick="toggleAuditoria()" title="Minimizar/Expandir seção">▼ Minimizar</button>
       <button class="btn btn-secondary btn-sm" onclick="limparAuditoria()">🗑️ Limpar</button>
     </h3>
-    <div class="table-responsive">
+    <div id="auditContent" class="table-responsive">
       <table>
         <thead>
           <tr>
@@ -18341,6 +18342,15 @@ function togglePrecosDinamicos() {
 function toggleCobrancas() {
   var content = document.getElementById('cobrancasContent');
   var btn = document.getElementById('cobrancasToggleBtn');
+  if (!content || !btn) return;
+  var collapsed = content.style.display === 'none';
+  content.style.display = collapsed ? '' : 'none';
+  btn.textContent = collapsed ? '▼ Minimizar' : '▲ Expandir';
+}
+
+function toggleAuditoria() {
+  var content = document.getElementById('auditContent');
+  var btn = document.getElementById('auditToggleBtn');
   if (!content || !btn) return;
   var collapsed = content.style.display === 'none';
   content.style.display = collapsed ? '' : 'none';
