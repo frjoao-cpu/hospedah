@@ -5112,8 +5112,12 @@ thead .col-sticky-right {
       🔔 Alertas de Pagamento — Captações Confirmadas
       <span id="alertas-captacao-badge" style="display:none;background:var(--vermelho,#e74c3c);color:#fff;border-radius:20px;padding:1px 10px;font-size:0.78em;font-weight:700;"></span>
       <span id="alertas-captacao-badge-venc" class="cap-alerta-badge-venc" style="display:none;"></span>
-      <span style="margin-left:auto;">
+      <input type="text" id="alertas-captacao-busca" placeholder="🔎 Buscar por nome..." oninput="renderAlertasPagamentoCaptacao()"
+             style="margin-left:auto;min-width:220px;max-width:320px;padding:6px 10px;background:rgba(255,255,255,0.05);border:1px solid var(--borda);border-radius:8px;color:var(--cor-texto);font-size:0.82em;">
+      <span>
         <button id="alertasCaptacaoToggleBtn" class="btn btn-secondary btn-sm" onclick="toggleAlertasCaptacao()" title="Minimizar ou expandir alertas">▼ Minimizar</button>
+      </span>
+      <span>
         <button class="btn btn-secondary btn-sm" onclick="renderAlertasPagamentoCaptacao()" title="Atualizar alertas">🔄 Atualizar</button>
       </span>
     </div>
@@ -15510,6 +15514,8 @@ function renderAlertasPagamentoCaptacao() {
   if (!container) return;
   var btnLegacy = document.getElementById('alertasCaptacaoFloatBtn');
   if (btnLegacy) btnLegacy.style.display = 'none';
+  var buscaEl = document.getElementById('alertas-captacao-busca');
+  var termoBusca = ((buscaEl && buscaEl.value) || '').toLowerCase().trim();
 
   var hoje    = new Date(); hoje.setHours(0, 0, 0, 0);
   var alertas = [];
@@ -15561,12 +15567,20 @@ function renderAlertasPagamentoCaptacao() {
     }
   });
 
+  var alertasFiltrados = termoBusca
+    ? alertas.filter(function (a) {
+        var c = a.cap || {};
+        var alvo = ((c.nome || '') + ' ' + (c.proprietario || '')).toLowerCase();
+        return alvo.indexOf(termoBusca) !== -1;
+      })
+    : alertas;
+
   /* Update header badges */
-  var totalVencidas = alertas.filter(function (a) { return a.tipo === 'vencida'; }).length;
+  var totalVencidas = alertasFiltrados.filter(function (a) { return a.tipo === 'vencida'; }).length;
   var badge = document.getElementById('alertas-captacao-badge');
   if (badge) {
-    badge.textContent = alertas.length;
-    badge.style.display = alertas.length ? '' : 'none';
+    badge.textContent = alertasFiltrados.length;
+    badge.style.display = alertasFiltrados.length ? '' : 'none';
   }
   var badgeVenc = document.getElementById('alertas-captacao-badge-venc');
   if (badgeVenc) {
@@ -15579,8 +15593,13 @@ function renderAlertasPagamentoCaptacao() {
     return;
   }
 
+  if (!alertasFiltrados.length) {
+    container.innerHTML = '<div style="color:var(--cor-sub);font-size:0.88em;padding:10px 0;">Nenhum alerta encontrado para o nome pesquisado.</div>';
+    return;
+  }
+
   /* Sort by date ascending (overdue first) */
-  alertas.sort(function (a, b) {
+  alertasFiltrados.sort(function (a, b) {
     var da = a.dataVenc ? a.dataVenc.getTime() : 9999999999999;
     var db = b.dataVenc ? b.dataVenc.getTime() : 9999999999999;
     return da - db;
@@ -15596,7 +15615,7 @@ function renderAlertasPagamentoCaptacao() {
   };
 
   var grupos = {};
-  alertas.forEach(function (a) {
+  alertasFiltrados.forEach(function (a) {
     if (!grupos[a.tipo]) grupos[a.tipo] = [];
     grupos[a.tipo].push(a);
   });
