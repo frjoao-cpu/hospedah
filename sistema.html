@@ -5065,10 +5065,10 @@ thead .col-sticky-right {
                style="width:120px;padding:4px 8px;background:rgba(255,255,255,0.06);border:1px solid var(--borda);border-radius:6px;color:var(--cor-texto);font-size:0.78em;">
         <button class="btn btn-secondary btn-sm" onclick="alternarSegurancaRestauracaoAuditoria()" id="auditSecurityToggleBtn">🔒 Segurança ativa</button>
       </span>
-      <button class="btn btn-secondary btn-sm" id="auditToggleBtn" onclick="toggleAuditoria()" title="Minimizar/Expandir seção">▼ Minimizar</button>
-      <button class="btn btn-secondary btn-sm" onclick="limparAuditoria()">🗑️ Limpar</button>
+      <button class="btn btn-secondary btn-sm" id="auditToggleBtn" onclick="toggleAuditoria()" title="Minimizar/Expandir seção">▲ Expandir</button>
+      <button class="btn btn-secondary btn-sm" id="auditClearBtn" onclick="limparAuditoria()">🗑️ Limpar</button>
     </h3>
-    <div id="auditContent" class="table-responsive">
+    <div id="auditContent" class="table-responsive" style="display:none;">
       <table>
         <thead>
           <tr>
@@ -7520,11 +7520,19 @@ function _salvarEstadoSegurancaAuditoria() {
 
 function _atualizarControleSegurancaAuditoriaUI() {
   var btn = document.getElementById('auditSecurityToggleBtn');
-  if (!btn) return;
-  btn.textContent = auditRestoreSecurityLocked ? '🔒 Segurança ativa' : '🔓 Segurança desativada';
-  btn.title = auditRestoreSecurityLocked
+  if (btn) {
+    btn.textContent = auditRestoreSecurityLocked ? '🔒 Segurança ativa' : '🔓 Segurança desativada';
+    btn.title = auditRestoreSecurityLocked
     ? 'Clique para desativar a segurança de restauração'
     : 'Clique para ativar a segurança de restauração';
+  }
+  var btnLimpar = document.getElementById('auditClearBtn');
+  if (btnLimpar) {
+    btnLimpar.disabled = auditRestoreSecurityLocked;
+    btnLimpar.title = auditRestoreSecurityLocked
+      ? 'Desative a segurança com senha para liberar a limpeza do log'
+      : 'Limpar log de auditoria';
+  }
 }
 
 function alternarSegurancaRestauracaoAuditoria() {
@@ -8149,6 +8157,10 @@ function limparManutencoes() {
 }
 
 function limparAuditoria() {
+  if (auditRestoreSecurityLocked) {
+    mostrarToast('🔒 Segurança ativa. Desative com a senha para liberar a limpeza do log.', 'error');
+    return;
+  }
   if (!confirm('Deseja limpar o log de auditoria?')) return;
   auditLogs = [];
   salvarListaStorage(AUDIT_KEY, auditLogs);
