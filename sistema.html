@@ -6824,7 +6824,8 @@ thead .col-sticky-right {
 ========================================== */
 var CONFIG = {
   whatsappNumero: '',   // 📱 Seu nº WhatsApp p/ contato (ex: 5511999999999) — opcional
-  metaPadrao: 10000     // 🎯 Meta mensal padrão (R$)
+  metaPadrao: 10000,    // 🎯 Meta mensal padrão (R$)
+  senhaRestauracao: ''  // 🔐 Senha extra para permitir restauração no log de auditoria
 };
 var _roleAtualDashboard = 'admin';
 
@@ -7492,6 +7493,21 @@ function _montarRestauracaoAuditoria(tipo, payload) {
   return { tipo: tipo, payload: clone };
 }
 
+function _validarSenhaRestauracaoAuditoria() {
+  var senhaConfig = String((CONFIG && CONFIG.senhaRestauracao) || '');
+  if (!senhaConfig) {
+    mostrarToast('⚠️ Defina CONFIG.senhaRestauracao para liberar restaurações.', 'error');
+    return false;
+  }
+  var tentativa = window.prompt('🔐 Digite a senha de segurança para restaurar este item:');
+  if (tentativa === null) return false;
+  if (tentativa !== senhaConfig) {
+    mostrarToast('❌ Senha de segurança inválida.', 'error');
+    return false;
+  }
+  return true;
+}
+
 function statusLabelOnboarding(st) {
   if (st === 'aprovado') return '✅ Aprovado';
   if (st === 'rejeitado') return '❌ Rejeitado';
@@ -8001,6 +8017,7 @@ function restaurarItemAuditoria(auditId) {
     return;
   }
   if (!confirm('Restaurar o estado anterior desta operação?\nEsta ação sobrescreve os dados atuais relacionados.')) return;
+  if (!_validarSenhaRestauracaoAuditoria()) return;
 
   var rest = item.restauracao;
   var ok = false;
