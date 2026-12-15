@@ -5059,7 +5059,12 @@ thead .col-sticky-right {
     </div>
 
     <h3 style="margin:20px 0 10px; display:flex; align-items:center; gap:10px;">🔐 Log de auditoria de operações
-      <button class="btn btn-secondary btn-sm" onclick="limparAuditoria()" style="margin-left:auto;">🗑️ Limpar</button>
+      <span style="display:inline-flex;align-items:center;gap:6px;margin-left:auto;">
+        <label for="auditRestorePassword" style="font-size:0.78em;color:var(--cor-sub);">Senha restauração</label>
+        <input type="password" id="auditRestorePassword" placeholder="••••••"
+               style="width:120px;padding:4px 8px;background:rgba(255,255,255,0.06);border:1px solid var(--borda);border-radius:6px;color:var(--cor-texto);font-size:0.78em;">
+      </span>
+      <button class="btn btn-secondary btn-sm" onclick="limparAuditoria()">🗑️ Limpar</button>
     </h3>
     <div class="table-responsive">
       <table>
@@ -7499,10 +7504,16 @@ function _validarSenhaRestauracaoAuditoria() {
     mostrarToast('⚠️ Defina CONFIG.senhaRestauracao para liberar restaurações.', 'error');
     return false;
   }
-  var tentativa = window.prompt('🔐 Digite a senha de segurança para restaurar este item:');
-  if (tentativa === null) return false;
+  var input = document.getElementById('auditRestorePassword');
+  var tentativa = String((input && input.value) || '').trim();
+  if (!tentativa) {
+    mostrarToast('⚠️ Digite a senha no campo "Senha restauração".', 'error');
+    if (input) input.focus();
+    return false;
+  }
   if (tentativa !== senhaConfig) {
     mostrarToast('❌ Senha de segurança inválida.', 'error');
+    if (input) input.focus();
     return false;
   }
   return true;
