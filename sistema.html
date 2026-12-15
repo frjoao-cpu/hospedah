@@ -5069,6 +5069,7 @@ thead .col-sticky-right {
             <th>Quando</th>
             <th>Ação</th>
             <th>Detalhes</th>
+            <th>Ações</th>
           </tr>
         </thead>
         <tbody id="auditBody"></tbody>
@@ -7465,15 +7466,30 @@ function sincronizarDoSupabase() {
 
 function registrarAuditoria(acao, detalhes) {
   if (!acao) return;
-  auditLogs.unshift({
+  var entrada = {
     id: gerarId(),
     quando: new Date().toISOString(),
     acao: acao,
     detalhes: detalhes || ''
-  });
+  };
+  var meta = arguments.length > 2 ? arguments[2] : null;
+  if (meta && meta.restauracao && meta.restauracao.tipo && meta.restauracao.payload) {
+    entrada.restauracao = meta.restauracao;
+  }
+  auditLogs.unshift(entrada);
   if (auditLogs.length > MAX_AUDIT_LOGS) auditLogs = auditLogs.slice(0, MAX_AUDIT_LOGS);
   salvarListaStorage(AUDIT_KEY, auditLogs);
   renderAuditoria();
+}
+
+function _clonarAuditoriaPayload(obj) {
+  try { return JSON.parse(JSON.stringify(obj)); } catch (e) { return null; }
+}
+
+function _montarRestauracaoAuditoria(tipo, payload) {
+  var clone = _clonarAuditoriaPayload(payload);
+  if (!tipo || !clone) return null;
+  return { tipo: tipo, payload: clone };
 }
 
 function statusLabelOnboarding(st) {
@@ -7961,17 +7977,80 @@ function renderAuditoria() {
   var tbody = document.getElementById('auditBody');
   if (!tbody) return;
   if (!auditLogs.length) {
-    tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">🔐</div><div>Nenhuma operação auditada ainda.</div></div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🔐</div><div>Nenhuma operação auditada ainda.</div></div></td></tr>';
     return;
   }
   tbody.innerHTML = auditLogs.slice(0, MAX_DISPLAYED_AUDIT_LOGS).map(function (a, i) {
+    var restaurarBtn = (a && a.restauracao && a.restauracao.tipo && a.restauracao.payload)
+      ? '<button class="btn btn-secondary btn-sm" onclick="restaurarItemAuditoria(\'' + escapeHtml(a.id) + '\')" title="Restaurar estado anterior desta operação">↩️ Restaurar</button>'
+      : '<span style="color:var(--cinza);font-size:0.78em;">—</span>';
     return '<tr>' +
       '<td>' + (i + 1) + '</td>' +
       '<td>' + escapeHtml(formatarData((a.quando || '').slice(0, 10))) + ' ' + escapeHtml((a.quando || '').slice(11, 16)) + '</td>' +
       '<td>' + escapeHtml(a.acao || '—') + '</td>' +
       '<td>' + escapeHtml(a.detalhes || '—') + '</td>' +
+      '<td class="actions">' + restaurarBtn + '</td>' +
       '</tr>';
   }).join('');
+}
+
+function restaurarItemAuditoria(auditId) {
+  var item = auditLogs.find(function (x) { return x && x.id === auditId; });
+  if (!item || !item.restauracao) {
+    mostrarToast('⚠️ Este item não possui restauração disponível.', 'error');
+    return;
+  }
+  if (!confirm('Restaurar o estado anterior desta operação?\nEsta ação sobrescreve os dados atuais relacionados.')) return;
+
+  var rest = item.restauracao;
+  var ok = false;
+
+  if (rest.tipo === 'reserva_baixa_local') {
+    var reservaAntes = rest.payload && rest.payload.reservaAntes;
+    var reservaId = rest.payload && rest.payload.reservaId;
+    if (reservaAntes && reservaId) {
+      var idxRes = reservas.findIndex(function (r) { return r.id === reservaId; });
+      if (idxRes >= 0) reservas[idxRes] = reservaAntes;
+      else reservas.push(reservaAntes);
+      salvarReservas(reservas);
+      ok = true;
+    }
+  } else if (rest.tipo === 'captacao_baixa') {
+    var captacaoAntes = rest.payload && rest.payload.captacaoAntes;
+    var capId = rest.payload && rest.payload.capId;
+    var autoRef = rest.payload && rest.payload.autoRef;
+    if (captacaoAntes && capId) {
+      var idxCap = captacoes.findIndex(function (c) { return c.id === capId; });
+      if (idxCap >= 0) captacoes[idxCap] = captacaoAntes;
+      else captacoes.push(captacaoAntes);
+      if (autoRef) {
+        caixaLancamentos = (caixaLancamentos || []).filter(function (l) { return l.autoRef !== autoRef; });
+        salvarCaixaStorage(caixaLancamentos);
+      }
+      salvarCaptacoes(captacoes);
+      ok = true;
+    }
+  }
+
+  if (!ok) {
+    mostrarToast('⚠️ Não foi possível restaurar este item.', 'error');
+    return;
+  }
+
+  atualizarPrevisaoRecebimentos();
+  atualizarDashboard();
+  atualizarMensal();
+  atualizarVendasAnuais();
+  renderTabelaCaptacao();
+  atualizarDashboardCaptacao();
+  renderTabelaCaixa();
+  atualizarDashCaixa();
+  renderFluxoCaixa();
+  renderCaixaGrafico();
+  renderAuditoria();
+
+  registrarAuditoria('Restauração via auditoria', (item.acao || 'Operação') + ' revertida com sucesso');
+  mostrarToast('✅ Operação restaurada com sucesso.', 'success');
 }
 
 function limparAutomacoes() {
@@ -11046,6 +11125,10 @@ async function confirmarBaixaParcelaLocal() {
     mostrarToast('⚠️ Reserva não encontrada.', 'error');
     return;
   }
+  var snapshotBaixaLocal = _montarRestauracaoAuditoria('reserva_baixa_local', {
+    reservaId: reserva.id,
+    reservaAntes: _clonarAuditoriaPayload(reserva)
+  });
 
   var formaPag  = (document.getElementById('inputFormaPagBaixa') || {}).value || '';
   var difOpcao  = _lerOpcaoDiferenca();
@@ -11125,6 +11208,9 @@ async function confirmarBaixaParcelaLocal() {
         : ' · Diferença de ' + fmtMoney(difOpcao.diferenca) + ' mantida em aberto')
     : '';
   if (typeof mostrarToast === 'function') mostrarToast('✅ Baixa de ' + fmtMoney(valorBaixa) + ' registrada!' + msgExtra, 'success');
+  registrarAuditoria('Baixa de parcela (local)', 'Reserva ' + reserva.id + ' · ' + fmtMoney(valorBaixa), {
+    restauracao: snapshotBaixaLocal
+  });
   atualizarPrevisaoRecebimentos();
   if (typeof atualizarDashboard    === 'function') atualizarDashboard();
   if (typeof atualizarMensal       === 'function') atualizarMensal();
@@ -15914,6 +16000,11 @@ function fecharRastreioPagosEmAbertoCaptacao() {
 function marcarParcelaCapPaga(capId, parcelaIdx) {
   var c = captacoes.find(function (x) { return x.id === capId; });
   if (!c || !Array.isArray(c.parcelasCapPag) || !c.parcelasCapPag[parcelaIdx]) return;
+  var rest = _montarRestauracaoAuditoria('captacao_baixa', {
+    capId: c.id,
+    captacaoAntes: _clonarAuditoriaPayload(c),
+    autoRef: 'cap_parcela_' + capId + '_' + parcelaIdx
+  });
   var p = c.parcelasCapPag[parcelaIdx];
   p.status   = 'pago';
   p.recebido = p.valor;
@@ -15926,7 +16017,7 @@ function marcarParcelaCapPaga(capId, parcelaIdx) {
   atualizarDashboard();
   renderTabelaCaptacao();
   atualizarDashboardCaptacao();
-  registrarAuditoria('Parcela captação paga', c.proprietario + ' • ' + c.nome + ' · parcela ' + (parcelaIdx + 1));
+  registrarAuditoria('Parcela captação paga', c.proprietario + ' • ' + c.nome + ' · parcela ' + (parcelaIdx + 1), { restauracao: rest });
   mostrarToast('✅ Parcela marcada como paga!', 'success');
 }
 
@@ -15934,6 +16025,11 @@ function marcarParcelaCapPaga(capId, parcelaIdx) {
 function marcarCaptacaoQuitada(capId) {
   var c = captacoes.find(function (x) { return x.id === capId; });
   if (!c) return;
+  var rest = _montarRestauracaoAuditoria('captacao_baixa', {
+    capId: c.id,
+    captacaoAntes: _clonarAuditoriaPayload(c),
+    autoRef: 'cap_quit_' + capId
+  });
   c.valorPago   = c.valorPeriodo;
   c.valorAberto = 0;
   salvarCaptacoes(captacoes);
@@ -15943,7 +16039,7 @@ function marcarCaptacaoQuitada(capId) {
   atualizarDashboard();
   renderTabelaCaptacao();
   atualizarDashboardCaptacao();
-  registrarAuditoria('Captação quitada', c.proprietario + ' • ' + c.nome);
+  registrarAuditoria('Captação quitada', c.proprietario + ' • ' + c.nome, { restauracao: rest });
   mostrarToast('✅ Captação marcada como quitada!', 'success');
 }
 
@@ -15951,6 +16047,12 @@ function marcarCaptacaoQuitada(capId) {
 function pagarValorParcialCap(capId, parcelaIdx, inputId) {
   var c = captacoes.find(function (x) { return x.id === capId; });
   if (!c || !Array.isArray(c.parcelasCapPag) || !c.parcelasCapPag[parcelaIdx]) return;
+  var autoRefParcial = 'cap_parcial_' + capId + '_' + parcelaIdx + '_' + Date.now();
+  var rest = _montarRestauracaoAuditoria('captacao_baixa', {
+    capId: c.id,
+    captacaoAntes: _clonarAuditoriaPayload(c),
+    autoRef: autoRefParcial
+  });
   var p = c.parcelasCapPag[parcelaIdx];
   var inputEl = document.getElementById(inputId);
   var valorAbater = inputEl ? parseFloat(inputEl.value) : NaN;
@@ -15962,12 +16064,12 @@ function pagarValorParcialCap(capId, parcelaIdx, inputId) {
   _recalcularValoresCaptacao(c);
   salvarCaptacoes(captacoes);
   var dataParc = p.mes ? (p.mes + '-' + (p.dia ? String(p.dia).padStart(2, '0') : '01')) : new Date().toISOString().slice(0, 10);
-  _autoSaidaCaixaCaptacao(c, 'cap_parcial_' + capId + '_' + parcelaIdx + '_' + Date.now(), valorAbater, dataParc);
+  _autoSaidaCaixaCaptacao(c, autoRefParcial, valorAbater, dataParc);
   _refreshCaixaViews();
   atualizarDashboard();
   renderTabelaCaptacao();
   atualizarDashboardCaptacao();
-  registrarAuditoria('Pagamento parcial captação', c.proprietario + ' • ' + c.nome + ' · parcela ' + (parcelaIdx + 1) + ' · ' + formatBRL(valorAbater));
+  registrarAuditoria('Pagamento parcial captação', c.proprietario + ' • ' + c.nome + ' · parcela ' + (parcelaIdx + 1) + ' · ' + formatBRL(valorAbater), { restauracao: rest });
   mostrarToast('💲 Abatimento de ' + formatBRL(valorAbater) + ' registrado!', 'success');
   renderAlertasPagamentoCaptacao();
 }
@@ -15976,6 +16078,12 @@ function pagarValorParcialCap(capId, parcelaIdx, inputId) {
 function pagarValorParcialCapSemParcela(capId, inputId) {
   var c = captacoes.find(function (x) { return x.id === capId; });
   if (!c) return;
+  var autoRefParcial = 'cap_parcial_' + capId + '_' + Date.now();
+  var rest = _montarRestauracaoAuditoria('captacao_baixa', {
+    capId: c.id,
+    captacaoAntes: _clonarAuditoriaPayload(c),
+    autoRef: autoRefParcial
+  });
   var inputEl = document.getElementById(inputId);
   var valorAbater = inputEl ? parseFloat(inputEl.value) : NaN;
   if (!valorAbater || valorAbater <= 0) { mostrarToast('⚠️ Informe um valor válido para abater.', 'error'); return; }
@@ -15984,12 +16092,12 @@ function pagarValorParcialCapSemParcela(capId, inputId) {
   c.valorPago   = parseFloat(Math.min((c.valorPago || 0) + valorAbater, c.valorPeriodo).toFixed(2));
   c.valorAberto = parseFloat(Math.max(0, c.valorPeriodo - c.valorPago).toFixed(2));
   salvarCaptacoes(captacoes);
-  _autoSaidaCaixaCaptacao(c, 'cap_parcial_' + capId + '_' + Date.now(), valorAbater, c.dataPag || new Date().toISOString().slice(0, 10));
+  _autoSaidaCaixaCaptacao(c, autoRefParcial, valorAbater, c.dataPag || new Date().toISOString().slice(0, 10));
   _refreshCaixaViews();
   atualizarDashboard();
   renderTabelaCaptacao();
   atualizarDashboardCaptacao();
-  registrarAuditoria('Pagamento parcial captação', c.proprietario + ' • ' + c.nome + ' · ' + formatBRL(valorAbater));
+  registrarAuditoria('Pagamento parcial captação', c.proprietario + ' • ' + c.nome + ' · ' + formatBRL(valorAbater), { restauracao: rest });
   mostrarToast('💲 Abatimento de ' + formatBRL(valorAbater) + ' registrado!', 'success');
   renderAlertasPagamentoCaptacao();
 }
