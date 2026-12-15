@@ -5118,11 +5118,12 @@ thead .col-sticky-right {
         <button id="alertasCaptacaoToggleBtn" class="btn btn-secondary btn-sm" onclick="toggleAlertasCaptacao()" title="Minimizar ou expandir alertas">▼ Minimizar</button>
       </span>
       <span>
-        <button class="btn btn-secondary btn-sm" onclick="rastrearPagosEmAbertoCaptacao20dias()" title="Rastrear pagamentos recentes ainda em aberto">🧪 Rastrear 20d</button>
-      </span>
-      <span>
         <button class="btn btn-secondary btn-sm" onclick="renderAlertasPagamentoCaptacao()" title="Atualizar alertas">🔄 Atualizar</button>
       </span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 2px;">
+      <button class="btn btn-secondary btn-sm" onclick="rastrearPagosEmAbertoCaptacao20dias()" title="Rastrear pagamentos recentes ainda em aberto">🧪 Rastrear 20d</button>
+      <span style="font-size:0.8em;color:var(--cor-sub);">Mostra captações com sinal de pagamento nos últimos 20 dias ainda em aberto.</span>
     </div>
     <div id="alertas-captacao-rastreio" style="display:none;margin:8px 0 2px;padding:10px 12px;border:1px dashed var(--borda);border-radius:8px;background:rgba(255,255,255,0.02);font-size:0.84em;"></div>
     <div id="alertas-captacao-container">
