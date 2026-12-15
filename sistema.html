@@ -5063,6 +5063,7 @@ thead .col-sticky-right {
         <label for="auditRestorePassword" style="font-size:0.78em;color:var(--cor-sub);">Senha restauração</label>
         <input type="password" id="auditRestorePassword" placeholder="••••••"
                style="width:120px;padding:4px 8px;background:rgba(255,255,255,0.06);border:1px solid var(--borda);border-radius:6px;color:var(--cor-texto);font-size:0.78em;">
+        <button class="btn btn-secondary btn-sm" onclick="alternarSegurancaRestauracaoAuditoria()" id="auditSecurityToggleBtn">🔒 Segurança ativa</button>
       </span>
       <button class="btn btn-secondary btn-sm" onclick="limparAuditoria()">🗑️ Limpar</button>
     </h3>
@@ -7371,6 +7372,7 @@ var ONB_KEY   = 'hospeda_onboarding';
 var MAINT_KEY = 'hospeda_manutencoes';
 var FAQ_KEY   = 'hospeda_faq';
 var AUDIT_KEY = 'hospeda_auditoria';
+var AUDIT_SECURITY_LOCKED_KEY = 'hospeda_audit_restore_security_locked';
 var CAIXA_KEY = 'hospeda_caixa';
 var CAIXA_SALDO_MINIMO_KEY = 'hospedah_caixa_saldo_minimo';
 var automacoes = [];
@@ -7379,6 +7381,7 @@ var manutencoes = [];
 var faqRespostas = [];
 var auditLogs = [];
 var caixaLancamentos = [];
+var auditRestoreSecurityLocked = true;
 var MAX_AUDIT_LOGS = 500;
 var MAX_DISPLAYED_AUDIT_LOGS = 150;
 var AUTO_CHECKIN_WINDOW_DAYS = 2;
@@ -7498,22 +7501,60 @@ function _montarRestauracaoAuditoria(tipo, payload) {
   return { tipo: tipo, payload: clone };
 }
 
-function _validarSenhaRestauracaoAuditoria() {
+function _carregarEstadoSegurancaAuditoria() {
+  try {
+    var raw = localStorage.getItem(AUDIT_SECURITY_LOCKED_KEY);
+    if (raw === null) return true;
+    return raw !== 'false';
+  } catch (e) {
+    return true;
+  }
+}
+
+function _salvarEstadoSegurancaAuditoria() {
+  try {
+    localStorage.setItem(AUDIT_SECURITY_LOCKED_KEY, auditRestoreSecurityLocked ? 'true' : 'false');
+  } catch (e) {}
+}
+
+function _atualizarControleSegurancaAuditoriaUI() {
+  var btn = document.getElementById('auditSecurityToggleBtn');
+  if (!btn) return;
+  btn.textContent = auditRestoreSecurityLocked ? '🔒 Segurança ativa' : '🔓 Segurança desativada';
+  btn.title = auditRestoreSecurityLocked
+    ? 'Clique para desativar a segurança de restauração'
+    : 'Clique para ativar a segurança de restauração';
+}
+
+function alternarSegurancaRestauracaoAuditoria() {
   var senhaConfig = String((CONFIG && CONFIG.senhaRestauracao) || '');
   if (!senhaConfig) {
-    mostrarToast('⚠️ Defina CONFIG.senhaRestauracao para liberar restaurações.', 'error');
-    return false;
+    mostrarToast('⚠️ Defina CONFIG.senhaRestauracao para controlar a segurança.', 'error');
+    return;
   }
   var input = document.getElementById('auditRestorePassword');
   var tentativa = String((input && input.value) || '').trim();
   if (!tentativa) {
     mostrarToast('⚠️ Digite a senha no campo "Senha restauração".', 'error');
     if (input) input.focus();
-    return false;
+    return;
   }
   if (tentativa !== senhaConfig) {
     mostrarToast('❌ Senha de segurança inválida.', 'error');
     if (input) input.focus();
+    return;
+  }
+  auditRestoreSecurityLocked = !auditRestoreSecurityLocked;
+  _salvarEstadoSegurancaAuditoria();
+  _atualizarControleSegurancaAuditoriaUI();
+  if (input) input.value = '';
+  mostrarToast(auditRestoreSecurityLocked ? '🔒 Segurança da restauração ativada.' : '🔓 Segurança da restauração desativada.', 'success');
+  renderAuditoria();
+}
+
+function _validarSenhaRestauracaoAuditoria() {
+  if (auditRestoreSecurityLocked) {
+    mostrarToast('🔒 Segurança ativa. Use a senha para desativar o bloqueio antes de restaurar.', 'error');
     return false;
   }
   return true;
@@ -8003,6 +8044,7 @@ async function salvarAiConfig(chave) {
 function renderAuditoria() {
   var tbody = document.getElementById('auditBody');
   if (!tbody) return;
+  _atualizarControleSegurancaAuditoriaUI();
   if (!auditLogs.length) {
     tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🔐</div><div>Nenhuma operação auditada ainda.</div><div style="font-size:0.82em;margin-top:6px;color:var(--cinza);">Operações de baixa novas passam a gerar restauração individual.</div></div></td></tr>';
     return;
@@ -8010,7 +8052,10 @@ function renderAuditoria() {
   tbody.innerHTML = auditLogs.slice(0, MAX_DISPLAYED_AUDIT_LOGS).map(function (a, i) {
     var restauravel = !!(a && a.restauracao && a.restauracao.tipo && a.restauracao.payload);
     var restaurarBtn = restauravel
-      ? '<button class="btn btn-secondary btn-sm" onclick="restaurarItemAuditoria(\'' + escapeHtml(a.id) + '\')" title="Restaurar estado anterior desta operação">↩️ Restaurar</button>'
+      ? '<button class="btn btn-secondary btn-sm" ' + (auditRestoreSecurityLocked ? 'disabled ' : '') +
+        'onclick="restaurarItemAuditoria(\'' + escapeHtml(a.id) + '\')" title="' +
+        (auditRestoreSecurityLocked ? 'Segurança ativa: desative para restaurar' : 'Restaurar estado anterior desta operação') +
+        '">↩️ Restaurar</button>'
       : '<button class="btn btn-secondary btn-sm" disabled title="Item sem snapshot restaurável (registro antigo ou ação sem backup)">⛔ Sem backup</button>';
     return '<tr>' +
       '<td>' + (i + 1) + '</td>' +
@@ -16828,6 +16873,7 @@ async function inicializarSistema() {
       manutencoes = carregarListaStorage(MAINT_KEY);
       faqRespostas = carregarListaStorage(FAQ_KEY);
       auditLogs = carregarListaStorage(AUDIT_KEY);
+      auditRestoreSecurityLocked = _carregarEstadoSegurancaAuditoria();
       renderTabela();
       atualizarDashboard();
       atualizarMensal();
