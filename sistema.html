@@ -5118,9 +5118,13 @@ thead .col-sticky-right {
         <button id="alertasCaptacaoToggleBtn" class="btn btn-secondary btn-sm" onclick="toggleAlertasCaptacao()" title="Minimizar ou expandir alertas">▼ Minimizar</button>
       </span>
       <span>
+        <button class="btn btn-secondary btn-sm" onclick="rastrearPagosEmAbertoCaptacao20dias()" title="Rastrear pagamentos recentes ainda em aberto">🧪 Rastrear 20d</button>
+      </span>
+      <span>
         <button class="btn btn-secondary btn-sm" onclick="renderAlertasPagamentoCaptacao()" title="Atualizar alertas">🔄 Atualizar</button>
       </span>
     </div>
+    <div id="alertas-captacao-rastreio" style="display:none;margin:8px 0 2px;padding:10px 12px;border:1px dashed var(--borda);border-radius:8px;background:rgba(255,255,255,0.02);font-size:0.84em;"></div>
     <div id="alertas-captacao-container">
       <p style="color:var(--cor-sub);font-size:0.85em;">Carregando alertas...</p>
     </div>
@@ -15795,6 +15799,103 @@ function renderAlertasPagamentoCaptacao() {
   });
 
   container.innerHTML = html;
+}
+
+function rastrearPagosEmAbertoCaptacao20dias() {
+  var out = document.getElementById('alertas-captacao-rastreio');
+  if (!out) return;
+
+  var hoje = new Date();
+  hoje.setHours(23, 59, 59, 999);
+  var limite = new Date(hoje);
+  limite.setDate(limite.getDate() - 20);
+  limite.setHours(0, 0, 0, 0);
+
+  function _dataLancamentoRef(l) {
+    var d = _parseDateField(l && l.criado_em);
+    if (d && !isNaN(d.getTime())) return d;
+    d = _parseDateField(l && l.data);
+    if (d && !isNaN(d.getTime())) return d;
+    return null;
+  }
+
+  var inconsistencias = [];
+  (captacoes || []).forEach(function (c) {
+    if (!c || isCaptacaoArquivada(c) || c.statusReserva !== 'sim') return;
+
+    var saldoAberto = _saldoAbertoCaptacaoLeitura(c);
+    if (saldoAberto <= 0.005) return;
+
+    var parcelas = Array.isArray(c.parcelasCapPag) ? c.parcelasCapPag : [];
+    var pagasNoCadastro = [];
+    var abertoParcelado = 0;
+    parcelas.forEach(function (parcelaRaw, idx) {
+      var p = _normalizarParcelaCaptacaoLeitura(parcelaRaw);
+      if (!p) return;
+      var saldoParcela = Math.max(0, (p.valor || 0) - (p.recebido || 0));
+      abertoParcelado += saldoParcela;
+      if (p.valor > 0 && ((p.status || '') === 'pago' || p.recebido >= (p.valor - 0.005))) {
+        pagasNoCadastro.push({ idx: idx, valor: p.valor || 0, recebido: p.recebido || 0 });
+      }
+    });
+
+    var lancamentosRecentes = (Array.isArray(caixaLancamentos) ? caixaLancamentos : []).filter(function (l) {
+      if (!l || String((l.tipo || '')).toLowerCase() !== 'saida') return false;
+      var mesmaCaptacao = String(l.reserva_id || '') === String(c.id);
+      if (!mesmaCaptacao) {
+        var ar = String(l.autoRef || '');
+        mesmaCaptacao = ar.indexOf('cap_') === 0 && ar.indexOf(String(c.id)) !== -1;
+      }
+      if (!mesmaCaptacao) return false;
+      var dRef = _dataLancamentoRef(l);
+      if (!dRef) return false;
+      dRef.setHours(0, 0, 0, 0);
+      return dRef >= limite && dRef <= hoje;
+    });
+
+    var valorRecente = lancamentosRecentes.reduce(function (s, l) {
+      return s + Math.max(0, parseFloat(l.valor) || 0);
+    }, 0);
+
+    var possuiSinalPagamento = pagasNoCadastro.length > 0 || valorRecente > 0;
+    if (!possuiSinalPagamento) return;
+
+    inconsistencias.push({
+      cap: c,
+      saldoAberto: saldoAberto,
+      abertoParcelado: abertoParcelado,
+      valorRecente: valorRecente,
+      qtdLancRecentes: lancamentosRecentes.length,
+      qtdParcelasPagas: pagasNoCadastro.length
+    });
+  });
+
+  out.style.display = '';
+  if (!inconsistencias.length) {
+    out.innerHTML = '<strong style="color:var(--verde);">✅ Rastreio 20d:</strong> nenhuma captação com sinal de pagamento recente ainda em aberto.';
+    return;
+  }
+
+  var html = '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+    '<strong style="color:var(--dourado);">🧪 Rastreio 20d — possíveis inconsistências</strong>' +
+    '<span style="color:var(--cor-sub);">' + inconsistencias.length + (inconsistencias.length === 1 ? ' caso' : ' casos') + '</span>' +
+    '</div>';
+
+  html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;">';
+  inconsistencias.forEach(function (it) {
+    var c = it.cap;
+    html += '<div style="padding:9px 10px;border:1px solid var(--borda);border-radius:8px;background:rgba(255,255,255,0.03);">' +
+      '<div style="font-weight:700;">' + escapeHtml(c.nome || 'Sem nome') + '</div>' +
+      '<div style="color:var(--cor-sub);font-size:0.92em;">👤 ' + escapeHtml(c.proprietario || '—') + '</div>' +
+      '<div style="margin-top:5px;">⚠️ Em aberto: <strong>' + formatBRL(it.saldoAberto) + '</strong></div>' +
+      '<div>💳 Pagamentos (20d): <strong>' + formatBRL(it.valorRecente) + '</strong> · ' + it.qtdLancRecentes + ' lanç.</div>' +
+      '<div>✅ Parcelas marcadas como pagas: <strong>' + it.qtdParcelasPagas + '</strong></div>' +
+      '<div>📌 Saldo aberto nas parcelas: <strong>' + formatBRL(it.abertoParcelado) + '</strong></div>' +
+      '<div style="margin-top:7px;"><button class="btn btn-secondary btn-sm" onclick="editarCaptacao(\'' + escapeHtml(c.id) + '\')">✏️ Revisar cadastro</button></div>' +
+      '</div>';
+  });
+  html += '</div>';
+  out.innerHTML = html;
 }
 
 /* Marca uma parcela de captação como paga e recalcula valores */
