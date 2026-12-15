@@ -7385,6 +7385,7 @@ var caixaLancamentos = [];
 var auditRestoreSecurityLocked = true;
 var MAX_AUDIT_LOGS = 500;
 var MAX_DISPLAYED_AUDIT_LOGS = 150;
+var AUDIT_RETENTION_DAYS = 90;
 var AUTO_CHECKIN_WINDOW_DAYS = 2;
 var AUTO_CHECKOUT_WINDOW_DAYS = 1;
 var AUTO_SURVEY_TRIGGER_WINDOW_START = 2;
@@ -7476,6 +7477,7 @@ function sincronizarDoSupabase() {
 
 function registrarAuditoria(acao, detalhes) {
   if (!acao) return;
+  _aplicarRetencaoAuditoria();
   var entrada = {
     id: gerarId(),
     quando: new Date().toISOString(),
@@ -7490,6 +7492,22 @@ function registrarAuditoria(acao, detalhes) {
   if (auditLogs.length > MAX_AUDIT_LOGS) auditLogs = auditLogs.slice(0, MAX_AUDIT_LOGS);
   salvarListaStorage(AUDIT_KEY, auditLogs);
   renderAuditoria();
+}
+
+function _aplicarRetencaoAuditoria() {
+  if (!Array.isArray(auditLogs) || !auditLogs.length) return false;
+  var limite = new Date();
+  limite.setHours(0, 0, 0, 0);
+  limite.setDate(limite.getDate() - AUDIT_RETENTION_DAYS);
+
+  var antes = auditLogs.length;
+  auditLogs = auditLogs.filter(function (a) {
+    var d = _parseDateField((a && a.quando) || '');
+    if (!d || isNaN(d.getTime())) return true;
+    d.setHours(0, 0, 0, 0);
+    return d >= limite;
+  });
+  return auditLogs.length !== antes;
 }
 
 function _clonarAuditoriaPayload(obj) {
@@ -16886,6 +16904,7 @@ async function inicializarSistema() {
       manutencoes = carregarListaStorage(MAINT_KEY);
       faqRespostas = carregarListaStorage(FAQ_KEY);
       auditLogs = carregarListaStorage(AUDIT_KEY);
+      if (_aplicarRetencaoAuditoria()) salvarListaStorage(AUDIT_KEY, auditLogs);
       auditRestoreSecurityLocked = _carregarEstadoSegurancaAuditoria();
       renderTabela();
       atualizarDashboard();
