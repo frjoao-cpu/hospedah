@@ -13917,6 +13917,16 @@ function _saldoAbertoCaptacaoLeitura(c) {
     var n = parseFloat(v);
     return isNaN(n) ? 0 : n;
   }
+  function _valorPagoParcelasCadastro(cap) {
+    if (!cap || !Array.isArray(cap.parcelasCapPag) || !cap.parcelasCapPag.length) return 0;
+    var entrada = Math.max(0, _toNum(cap.entradaCapPag));
+    var recebidoParcelas = cap.parcelasCapPag.reduce(function (s, parcelaRaw) {
+      var p = _normalizarParcelaCaptacaoLeitura(parcelaRaw);
+      if (!p) return s;
+      return s + Math.max(0, _toNum(p.recebido));
+    }, 0);
+    return entrada + recebidoParcelas;
+  }
   function _valorPagoHistoricoCaixa(id) {
     if (!id || !Array.isArray(caixaLancamentos)) return 0;
     var total = 0;
@@ -13935,8 +13945,9 @@ function _saldoAbertoCaptacaoLeitura(c) {
 
   var periodo = parseFloat(c && c.valorPeriodo) || 0;
   var pagoCadastro = _toNum(c && c.valorPago);
+  var pagoParcelasCadastro = _valorPagoParcelasCadastro(c);
   var pagoHistorico = _valorPagoHistoricoCaixa(c && c.id);
-  var pago = Math.max(pagoCadastro, pagoHistorico);
+  var pago = Math.max(pagoCadastro, pagoParcelasCadastro, pagoHistorico);
   var abertoCalc = Math.max(0, +(periodo - pago).toFixed(2));
   if (periodo > 0) return abertoCalc;
   return Math.max(0, parseFloat(c && c.valorAberto) || 0);
