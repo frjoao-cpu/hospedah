@@ -13955,7 +13955,7 @@ function _normalizarVencimentoCaptacaoFutura(c, dataVenc) {
 function dataVencimentoParcelaCaptacao(c, p) {
   if (!p) return null;
   var dParc = _parseMesDiaSeguro(p.mes, p.dia, true);
-  if (dParc && !isNaN(dParc.getTime())) return _normalizarVencimentoCaptacaoFutura(c, dParc);
+  if (dParc && !isNaN(dParc.getTime())) return dParc;
 
   if (c && c.dataPag) {
     var dPag = _parseDateField(c.dataPag);
